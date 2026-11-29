@@ -1199,11 +1199,8 @@ function resendApplication(deal) {
   }
   return true;
 }
-/* a loan under $10,000 is subject to bank approval: the owner's note of 2026-09-28, since each bank sets its own
-   minimum by the term and the loan's value */
-function bankApproval(r) {
-  return !!r && r.dealType === "finance" && r.amountFinanced > 0 && r.amountFinanced < RIDE_PRICE_DATA.bankApprovalUnder;
-}
+/* a loan under $10,000 is subject to bank approval: the rule is the grid's (desk-grid.js) */
+function bankApproval(r) { return RIDE_PRICE_GRID.bankApproval(r); }
 /* everyone already on the deal is filtered out at the SOURCE, so a duplicate
    can never be offered rather than being offered and then refused */
 function buyersFind(deal, query) {
@@ -1847,7 +1844,7 @@ let routerPrevHash = null, routerCurHash = null;
    A customer's own page launches nothing: the trainer's pill is a switch of side, and a Close that went back to John's page
    would leave the advisor between two pages that each leave only by the other. */
 const launchedFrom = Object.create(null);
-const customerPage = (h) => /^#\/(clientlink|idverify)(\/|$)/.test(h) || /^#\/snapall\/[^/]+\/client(\/|$)/.test(h);
+const customerPage = (h) => /^#\/(clientlink|idverify|clientsign)(\/|$)/.test(h) || /^#\/snapall\/[^/]+\/client(\/|$)/.test(h);
 function noteLaunch(from, to) {
   if (!from || !to || from === to || launchedFrom[from] === to) return;
   if (customerPage(from)) delete launchedFrom[to]; else launchedFrom[to] = from;
@@ -9565,19 +9562,10 @@ route("desk/:id", ({ id }) => {
   document.body.dataset.screen = "desk";
   document.body.dataset.canvas = "kit";
 
-  /* the board's grid: three terms across, three cash-down rows. Three
-     columns, never four — three is a choice, four is a spreadsheet (§15). */
-  const GRID_TERMS = [48, 60, 72];
-  const GRID_DOWNS = [1000, 3000, 5000];
-  /* the rows the grid shows: the board's three, unless the pencil's cash down is not one of them. Then it is the
-     middle row, with $2,000 less and $2,000 more beside it, so three rows stay three (the owner's answer A of
-     2026-09-28, Desking's DK-034: the $8,000 down Ashley pencilled became the grid's $1,000 when John chose). Under
-     $2,000 it is the first row, since no row goes below $0 */
-  const gridDowns = () => {
-    const down = deal.desk.downPayment || 0;
-    if (GRID_DOWNS.includes(down)) return GRID_DOWNS;
-    return down >= 2000 ? [down - 2000, down, down + 2000] : [down, down + 2000, down + 4000];
-  };
+  /* the board's grid: its maths is RIDE_PRICE_GRID (desk-grid.js) — three terms across, three cash-down rows
+     centred on the pencil's cash down (DK-034). The names below are this deal's view of it */
+  const gridTerms = () => RIDE_PRICE_GRID.terms(deal);
+  const gridDowns = () => RIDE_PRICE_GRID.downs(deal);
   /* a row's cash down as typed, dollars or dollars and cents: downLabel, shared at the top of this file */
 
   const timeUS = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -9616,33 +9604,12 @@ route("desk/:id", ({ id }) => {
   }
 
   /* ---------- the numbers ---------- */
-  /* every grid cell is the real calculator run on a clone of this deal, so a
-     cell can never drift from the pencil it sits under */
-  function cellResult(down, term) {
-    const clone = JSON.parse(JSON.stringify(deal));
-    clone.dealType = "finance";
-    clone.desk.downPayment = down; clone.desk.term = term;
-    return RIDE_PRICE_CALC.finance(clone, v);
-  }
+  /* every grid cell is the real calculator run on a copy of this deal; a row the deal cannot take is not offered
+     (DK-026); the Recommended cell is the one Ashley pencilled. The rules and their history are in desk-grid.js */
+  function cellResult(down, term) { return RIDE_PRICE_GRID.cell(deal, v, down, term); }
   const cellPayment = (down, term) => cellResult(down, term).payment;
-  /* a row whose cash down is more than the deal can take is no choice at all: its cells are not offered (the owner's
-     answer C of 2026-09-28, Desking's DK-026) */
-  function gridCells() {
-    const out = [];
-    gridDowns().forEach(down => GRID_TERMS.forEach(term => { const r = cellResult(down, term);
-      out.push({ down, term, payment: r.payment, beyond: r.cashBeyond > 0, bank: bankApproval(r) }); }));
-    return out;
-  }
-  /* The recommended cell is the one Ashley pencilled, as the kit draws it. It followed the payment the customer
-     named until the owner's cut of 2026-10-05 took that field off the Game plan; the grid's rows already centre on
-     the pencil's cash down (DK-034), so the pencilled cell is always on it unless the deal cannot take its cash */
-  function recommended() {
-    const cells = gridCells().filter((x) => !x.beyond);
-    /* none left: every row asks more cash than the deal can take, and the pencil says so first */
-    if (!cells.length) return null;
-    return cells.find(x => x.down === deal.desk.downPayment && x.term === deal.desk.term)
-      || cells.find(x => x.down === 1000 && x.term === 60) || cells[0];
-  }
+  function gridCells() { return RIDE_PRICE_GRID.cells(deal, v); }
+  function recommended() { return RIDE_PRICE_GRID.recommended(deal, v); }
 
   const incentive = RIDE_PRICE_DATA.financeIncentive;
   /* the incentive's real end date, and only while the deal is actually
@@ -9766,8 +9733,8 @@ route("desk/:id", ({ id }) => {
   function grid(present) {
     const rec = recommended();
     const sel = ui.sel, cells = gridCells();
-    const head = `<div class="rp-grid__hdr"><span>Cash down</span>${GRID_TERMS.map(t => `<span>${t} mo</span>`).join("")}</div>`;
-    const rows = gridDowns().map(down => `<div class="rp-grid__row"><span class="rp-grid__down">${downLabel(down)}</span>${GRID_TERMS.map(term => {
+    const head = `<div class="rp-grid__hdr"><span>Cash down</span>${gridTerms().map(t => `<span>${esc(t)} mo</span>`).join("")}</div>`;
+    const rows = gridDowns().map(down => `<div class="rp-grid__row"><span class="rp-grid__down">${downLabel(down)}</span>${gridTerms().map(term => {
       const x = cells.find((y) => y.down === down && y.term === term);
       /* more cash down than the deal can take: not a choice (DK-026) */
       if (x.beyond) return `<div class="rp-grid__cell" data-beyond="${down}-${term}"><span>—</span></div>`;
@@ -9934,7 +9901,7 @@ route("desk/:id", ({ id }) => {
       ${isCash() ? cashColumn() : ""}
       ${isCash() || isLease() || beyondCash ? "" : `<div class="rp-group"><button type="button" class="rp-row" id="dkOptions">
         <span class="rp-row__body"><span class="rp-row__title">Payment options</span>
-        <span class="rp-row__sub">${GRID_TERMS.join(" / ")} months × ${downLabel(gridDowns()[0])}–${downLabel(gridDowns()[2])} down</span></span>
+        <span class="rp-row__sub">${esc(gridTerms().join(" / "))} months × ${downLabel(gridDowns()[0])}–${downLabel(gridDowns()[2])} down</span></span>
         <span class="rp-row__chevron"></span></button></div>`}
       ${accordions(r)}`;
 
@@ -10243,7 +10210,12 @@ route("desk/:id", ({ id }) => {
       const err = ui.termsErr[id], shown = id in ui.termsDraft ? ui.termsDraft[id] : String(value);
       return `<div class="rp-field${err ? " rp-field--error" : ""}"><label class="rp-field__label" for="${id}">${esc(label)}</label><input class="rp-field__input" id="${id}" type="number" step="${step}" inputmode="decimal" value="${esc(shown)}"${err ? ` aria-invalid="true" aria-describedby="${id}Err"` : ""}>${err ? `<div class="rp-field__err" id="${id}Err">${esc(err)}</div>` : ""}</div>`;
     };
-    const three = (html) => `<div class="rp-segment" style="grid-template-columns:repeat(3,1fr)">${html}</div>`;
+    const segs = (n, html) => `<div class="rp-segment" style="grid-template-columns:repeat(${esc(n)},1fr)">${html}</div>`;
+    const three = (html) => segs(3, html);
+    /* the terms the pencil may quote: every one the store's tables carry. Finance 36 to 84 months (the owner's answer
+       B on DK-204), a lease 24, 36, 39 or 48 (B on DK-205: the residual table already holds 48); the grid still shows
+       three of them (desk-grid.js) */
+    const termButtons = (attr, list, now) => segs(list.length, list.map(t => opt(attr, t, t + " mo", now === t)).join(""));
     /* New York's tax on a lease, paid at signing or rolled into the lease (the owner's answer A on DK-054, "paid or
        rolled in"): Ashley's choice, on the kit's two-item segment, with the other segments and before the typed
        fields. A new lease opens at signing. A one-pay always pays it at signing, so it is not offered there */
@@ -10254,11 +10226,11 @@ route("desk/:id", ({ id }) => {
     return `${chSheetHead("Change terms")}
       <p class="rp-sheet__sub">${esc(custName)} · ${esc(vehicleShort)}</p>
       ${isCash() ? "" : isLease()
-        ? `<div class="rp-field"><span class="rp-field__label">Term</span>${three(RIDE_PRICE_DATA.leaseTerms.slice(0, 3).map(t => opt("lterm", t, t + " mo", deal.desk.leaseTerm === t)).join(""))}</div>
+        ? `<div class="rp-field"><span class="rp-field__label">Term</span>${termButtons("lterm", RIDE_PRICE_DATA.leaseTerms, deal.desk.leaseTerm)}</div>
            <div class="rp-field"><span class="rp-field__label">Miles per year</span>${three(RIDE_PRICE_DATA.milesOptions.map(m2 => opt("miles", m2, (m2 / 1000) + "k", deal.desk.milesPerYear === m2)).join(""))}</div>
            ${taxWay}
            ${deal.dealType === "onepay" ? "" : termsField("dkDas", "Due at signing", "100", deal.desk.dueAtSigning)}`
-        : `<div class="rp-field"><span class="rp-field__label">Term</span>${three(GRID_TERMS.map(t => opt("term", t, t + " mo", deal.desk.term === t)).join(""))}</div>
+        : `<div class="rp-field"><span class="rp-field__label">Term</span>${termButtons("term", RIDE_PRICE_DATA.financeTerms, deal.desk.term)}</div>
            ${termsField("dkApr", "APR %", "0.1", deal.desk.apr)}
            ${termsField("dkDown", "Cash down", "100", deal.desk.downPayment)}`}
       ${termsField("dkRebate", "Rebate — customer cash", "100", deal.trade.rebates || 0)}
@@ -12374,6 +12346,9 @@ route("menu/:id", ({ id }) => {
         ${M.ackSigned ? "" : `<button type="button" class="rp-row" data-sheet-open="ack"><span class="rp-tile">${rpGlyph("document")}</span>
           <span class="rp-row__body"><span class="rp-row__title">Client signs the acknowledgment</span><span class="rp-row__sub">On this device</span></span>
           <span class="rp-row__chevron"></span></button>`}
+        ${deal.forms.selected.filter(fid => esignForm(fid) && dealFormFits(deal, fid)).map(fid => ((S, r) => `<a class="rp-row" id="fmSign-${esc(fid)}" href="#/esign/${esc(deal.id)}/${esc(fid)}"><span class="rp-tile">${rpGlyph("document")}</span>
+          <span class="rp-row__body"><span class="rp-row__title">Client signs the ${esc(S.label.toLowerCase())}</span><span class="rp-row__sub">${esc(r ? S.rowDone(r) : "On this device")}</span></span>
+          <span class="rp-row__chevron"></span></a>`)(esignForm(fid), esignSigned(deal, fid))).join("")}
         <button type="button" class="rp-row" data-sheet-open="catalog"><span class="rp-tile">${rpGlyph("document")}</span>
           <span class="rp-row__body"><span class="rp-row__title">Choose additional forms</span><span class="rp-row__sub">Anything the trade requires is already selected</span></span>
           <span class="rp-row__chevron"></span></button>
@@ -12659,9 +12634,10 @@ route("menu/:id", ({ id }) => {
     if (ui.sheet === "catalog") {
       const reqForms = requiredTradeForms(deal);
       const groups = {};
-      RIDE_PRICE_DATA.dealForms.forEach(f => { (groups[f.group] = groups[f.group] || []).push(f); });
-      const picked = deal.forms.selected;
-      const adding = picked.filter(fid => !jacketState(deal, "form-" + fid)).length;
+      dealFormsFor(deal).forEach(f => { (groups[f.group] = groups[f.group] || []).push(f); });
+      const picked = deal.forms.selected.filter(fid => dealFormFits(deal, fid));
+      /* a form signed on screen is filed by its signing, never by being picked (CodeRabbit on #275) */
+      const adding = picked.filter(fid => !esignForm(fid) && !jacketState(deal, "form-" + fid)).length;
       return `${chSheetHead("Additional deal forms")}
         <p class="rp-sheet__sub">Anything the trade requires is selected here and locked to the deal</p>
         ${Object.entries(groups).map(([g, list]) => `<div class="rp-section">${esc(g)}</div>
@@ -12769,7 +12745,7 @@ route("menu/:id", ({ id }) => {
     if (formsGo) formsGo.onclick = () => {
       /* the action states how many are being added, so the chip's new count
          has a stated cause (§22a) */
-      deal.forms.selected.forEach(fid => { if (!jacketState(deal, "form-" + fid)) jacketReceive(deal, "form-" + fid, "app", "Selected from the catalog"); });
+      deal.forms.selected.forEach(fid => { if (!esignForm(fid) && !jacketState(deal, "form-" + fid)) jacketReceive(deal, "form-" + fid, "app", "Selected from the catalog"); });
       Store.save(); ui.sheet = null; sheets.close(); draw();
     };
   }
@@ -13004,12 +12980,29 @@ function tradeNeedsLienRelease(deal) {
   return ownOf(deal).lienOnTitle === true;
 }
 
+/* a used car is known by its stock number (RIDE_PRICE_DATA.dealership.usedStockPrefix), as the owner asked; a form
+   marked usedOnly (the Buyers Guide) belongs to a deal only when its car has one. dealFormsFor() is the catalogue a
+   deal is offered, and every list of forms on a deal reads it, so a new car never shows a used car's form */
+function stockIsUsed(stock) {
+  const p = String(RIDE_PRICE_DATA.dealership.usedStockPrefix || "").toUpperCase();
+  return !!p && String(stock || "").trim().toUpperCase().startsWith(p);
+}
+function dealFormFits(deal, fid) {
+  const f = RIDE_PRICE_DATA.dealForms.find(x => x.id === fid);
+  /* and a trade-in's form belongs to a deal only when it has a trade-in */
+  /* a new car's form needs a car: a deal with no car chosen yet is not a new car. The stock number is the deal's, or
+     its own vehicle snapshot's where the deal carries its car that way (the funded seed) (CodeRabbit on #275) */
+  const snap = vehicleSnapshot(deal), stock = String(deal.stock || (snap && snap.stock) || "").trim();
+  return !!f && (!f.usedOnly || stockIsUsed(stock)) && (!f.newOnly || (!!stock && !stockIsUsed(stock))) && (!f.tradeOnly || !!(deal.trade && deal.trade.has));
+}
+const dealFormsFor = (deal) => RIDE_PRICE_DATA.dealForms.filter(f => dealFormFits(deal, f.id));
+
 /* the documents an advisor can attach by hand: the catalogue minus the
    required package, minus whatever is already on the deal. Derived, so the
    sheet states its own number and it cannot drift from the list it offers. */
 function jacketOptionalCatalog(deal) {
   const have = jacketDocs(deal).map(d => d.id);
-  return RIDE_PRICE_DATA.dealForms.map(f => "form-" + f.id)
+  return dealFormsFor(deal).map(f => "form-" + f.id)
     .filter(id => have.indexOf(id) < 0).map(id => docMeta(id)).filter(Boolean);
 }
 
@@ -13026,6 +13019,9 @@ function menuChosenProducts(deal) {
 
 function jacketState(deal, docId) {
   const filed = jacketRead(deal).docs[docId] || null;
+  /* an official form filed by its signing is in the jacket only while that signature still counts: one gone stale (a
+     changed car, another buyer) prints unsigned, so the jacket must not call it complete (CodeRabbit on #275) */
+  if (filed && filed.how === "esign" && docId.indexOf("form-") === 0 && esignForm(docId.slice(5)) && !esignSigned(deal, docId.slice(5))) return null;
   if (docId !== "form-license" || !filed) return filed;
   const progress = licenseProgress(deal);
   return progress.ready && Array.isArray(filed.subjects) && filed.subjects.length === progress.buyers.length && progress.buyers.every(b => filed.subjects.some(s => s.customerId === b.customerId && s.receiptRevision === b.record.receiptRevision)) ? filed : null;
@@ -16652,6 +16648,733 @@ function docData(deal) {
 }
 
 /* ============================================================
+   A SIGNATURE DRAWN WITH A FINGER — the pad, and the ink it leaves
+   ============================================================
+   The owner, 2026-11-10: "drawing signature with a finger is the number one option always. Please add that function
+   anytime a signature is required." (RULES.md §3). One pad for every paper: sigPad() turns a <canvas> into a place
+   to draw with a finger, a pen or a mouse, and hands back the ink; inkSvg() draws that ink wherever the signature
+   belongs, on a screen or on paper.
+
+   Ink is a record, never a picture: { w, h, d }, the strokes as one SVG path in whole numbers, cut to the
+   signature's own edges and scaled so its longer side is about 1000. A signature is some 2 KB, so a deal's papers
+   stay inside the one saved blob (architecture.md: the jacket stores a record, never a file). */
+function sigPad(canvas, onInk) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const g = canvas.getContext("2d");
+  g.scale(dpr, dpr); g.lineWidth = 2.4; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#0b2a6b"; g.fillStyle = "#0b2a6b";
+  let strokes = [], cur = null, count = 0;
+  /* where on the pad, whatever the page is scaled by (a zoomed form, a preview frame) */
+  const where = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height)]; };
+  canvas.onpointerdown = (e) => {
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* a pointer that cannot be captured still draws */ }
+    cur = [where(e)]; strokes.push(cur); count++;
+    g.beginPath(); g.arc(cur[0][0], cur[0][1], 1.2, 0, Math.PI * 2); g.fill();
+    if (onInk) onInk();
+  };
+  canvas.onpointermove = (e) => {
+    if (!cur) return;
+    const p = where(e), q = cur[cur.length - 1];
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 2 || count >= 1500) return;
+    g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(p[0], p[1]); g.stroke();
+    cur.push(p); count++;
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { cur = null; };
+  return {
+    clear() { strokes = []; cur = null; count = 0; g.clearRect(0, 0, w, h); },
+    /* the ink, or null while there is too little to be a signature (a stray touch) */
+    ink() {
+      const pts = strokes.reduce((all, st) => all.concat(st), []);
+      if (count < 6) return null;
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
+      if (bw < 8 && bh < 8) return null;
+      const k = Math.min(1000 / Math.max(bw, 1), 1000 / Math.max(bh, 1));
+      const d = strokes.map(st => "M" + (st.length > 1 ? st : [st[0], st[0]]).map(q => Math.round((q[0] - x0) * k) + " " + Math.round((q[1] - y0) * k)).join("L")).join("");
+      return { w: Math.max(1, Math.round(bw * k)), h: Math.max(1, Math.round(bh * k)), d };
+    }
+  };
+}
+/* the ink as a drawing that sits on its line: bottom-left, as tall as the place it is given. Ink comes back out of
+   localStorage, so it is checked as well as escaped: a path of whole-number moves and lines, or nothing */
+function inkSvg(ink) {
+  if (!ink || !/^[ML0-9 ]+$/.test(String(ink.d || ""))) return "";
+  const w = Math.max(1, Number(ink.w) | 0) + 40, h = Math.max(1, Number(ink.h) | 0) + 40;
+  return `<svg class="of-ink" viewBox="-20 -20 ${esc(String(w))} ${esc(String(h))}" preserveAspectRatio="xMinYMax meet" style="aspect-ratio:${esc(String(w))} / ${esc(String(h))}" aria-hidden="true"><path d="${esc(ink.d)}"/></svg>`;
+}
+
+/* ============================================================
+   OFFICIAL FORMS SIGNED ON SCREEN — one engine for every form
+   ============================================================
+   A form the app prints as its publisher made it (RIDE_PRICE_DATA.officialForms) is pre-filled, chosen on and
+   signed on the form itself, by finger, on the advisor's tablet or on the customer's own phone by a text, in every
+   language the library holds it in (the owner, 2026-11-10; RULES.md §3). This is that one way, for every such form.
+   What differs between forms is said once, in SIGN_FORMS below: its title, whether the customer first chooses
+   between boxes, who signs and on which line, what it pre-fills, and what makes a signature go stale.
+
+   The record lives on the deal, per form: deal.esign[formId] = {
+     lang:   the language the advisor chose for it (else English),
+     link:   { sentAt, to }, the text sent to the buyer's phone,
+     signed: { choice?, lang, signedAt, how ("store" | "link"), stock, coBuyerId, signers: [{ role, party, name, ink }] }
+   }. Each signer taps their own line and draws on the pad there (sigPad); `ink` is the drawing, `name` who drew it,
+   `party` the person as the record named them then (LS-119), so the paper prints who signed. The advisor's screen is
+   #/esign/:id/:form; the customer's is #/clientsign/:id/:form; either may sign first, the other then shows it signed. */
+
+const SIGN_FORMS = {
+  /* the city's used car contract cancellation option: Accept or Decline, then the buyer and any co-buyer sign under
+     the box chosen. A signature is given for one vehicle and one set of buyers. */
+  cancelopt: {
+    label: "Cancellation option", eyebrow: "Delivery forms",
+    choices: ["accept", "decline"],
+    signers: (deal) => esignBuyers(deal, true),
+    lineKey: (choice, role) => choice + (role === "buyer" ? "Buyer" : "Co"),
+    fillPage: 0, signPage: 0,
+    stale: (deal, r) => r.stock !== deal.stock || (r.coBuyerId || null) !== (deal.coBuyerId || null),
+    hero: (r, who) => `${who} ${r.choice === "accept" ? "accepted" : "declined"} the cancellation option`,
+    rowDone: (r) => (r.choice === "accept" ? "Accepted" : "Declined") + " · signed",
+    readyNote: (ui, t) => ui.choice === "accept" ? t.accepting : t.declining,
+    thanksSub: (r, t) => r.choice === "accept" ? t.youAccepted : t.youDeclined,
+    /* the boxes the library's filled sample fills (01, pages 6 and 7): the parties, the vehicle, the date of sale and
+       the deadline. No deal or customer number (the owner, 2026-11-10) */
+    fills: ({ deal, c, co, v, ds, F, at, two }) => {
+      const B = F.boxes;
+      const { sold, due } = cancelOptDates(deal, ds);
+      return [
+        at(B.buyer, two(esignBuyerName(deal, c), esignAddrOf(c)), "of-v--two"),
+        co ? at(B.cobuyer, two(esignNameOf(co), esignAddrOf(co)), "of-v--two") : "",
+        at(B.dealer, two(ds.name, ds.address), "of-v--two"),
+        at(B.license, esc(ds.dcwpLicense || "")),
+        /* the vehicle's four boxes are the form's narrowest (a translation's model box is 72 points wide): one size smaller */
+        v ? at(B.year, esc(String(v.year)), "of-v--sm") + at(B.make, esc(v.make), "of-v--sm") + at(B.model, esc([v.model, v.trim].filter(Boolean).join(" ")), "of-v--sm") + at(B.vin, esc(v.vin), "of-v--sm") : "",
+        at(B.sold, esc(sold.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }))),
+        at(B.deadline, esc(cancelOptWhen(due, F.locale)), "of-v--strong")
+      ].join("");
+    }
+  },
+  /* the city's Used Car Consumer Bill of Rights: nothing of the deal is written on it; the buyer signs or initials
+     the one line at the foot of page 2. It acknowledges receiving the rights, so no change to the deal outdates it. */
+  billrights: {
+    label: "Consumer Bill of Rights", eyebrow: "Delivery forms",
+    choices: null,
+    signers: (deal) => esignBuyers(deal, false),
+    lineKey: () => "sign",
+    fillPage: 0, signPage: 1,
+    stale: () => false,
+    hero: (r, who) => `${who} signed the Consumer Bill of Rights`,
+    rowDone: () => "Signed",
+    readyNote: (ui, t) => t.title,
+    thanksSub: (r, t) => t.title,
+    fills: () => ""
+  },
+  /* the FTC Buyers Guide. The deal fills the vehicle on the front, the warranty New York requires (or As Is where it
+     requires none), the non-dealer warranties from the vehicle, and the dealership on the back; the buyer signs the
+     receipt line on the back. A Buyers Guide is for one vehicle, so a changed car outdates the signature. */
+  buyersguide: {
+    label: "Buyers Guide", eyebrow: "Delivery forms",
+    choices: null,
+    signers: (deal) => esignBuyers(deal, false),
+    lineKey: () => "sign",
+    fillPage: 0, signPage: 1,
+    stale: (deal, r) => r.stock !== deal.stock,
+    hero: (r, who) => `${who} signed for the Buyers Guide`,
+    /* the sentence is printed small to fit the complaints-contact space, so the pad shows it at reading size: the
+       buyer reads what the signature acknowledges while drawing it */
+    padNote: () => "I hereby acknowledge receipt of the Buyers Guide at the closing of this sale.",
+    rowDone: () => "Signed",
+    readyNote: (ui, t) => t.title,
+    thanksSub: (r, t) => t.title,
+    fills: ({ deal, v, ds, F, at }) => {
+      const B = F.boxes, X = (box, big) => at(box, "✕", "of-v--mark" + (big ? "" : " of-v--mark-sm"));
+      /* the warranty section: New York's warranty where its law requires one; As Is where it requires none. A business
+         buyer is not buying for personal use, so the law decides nothing and the section is left to the advisor. A
+         new car never gets here: the guide is offered only on a used stock number (dealFormFits) */
+      /* a signed copy keeps the warranty it was signed with (v.nyWarranty, kept by esignSnapshot), whatever the rule's
+         table says later */
+      const w = v && stockIsUsed(deal.stock) && !dealBusiness(deal) ? { law: "nyWarranty" in v ? v.nyWarranty : RIDE_PRICE_CALC.nyUsedWarranty(v.miles, v.selling) } : null;
+      const warranty = !w ? "" : w.law
+        ? X(B.dealer, true) + X(B.limited) + at(B.labor, esc(String(w.law.labor)), "of-v--c") + at(B.parts, esc(String(w.law.parts)), "of-v--c")
+          /* the form's own lines: the systems two to a line, the duration on the first two */
+          + (() => { /* as many systems to a line as its width holds, a comma carrying on to the next line */
+            const lines = []; w.law.systems.forEach(x => { const last = lines[lines.length - 1]; if (last && (last + ", " + x).length <= 34) lines[lines.length - 1] = last + ", " + x; else lines.push(x); });
+            return B.systemsLines.map((box, n) => lines[n] ? at(box, esc(lines[n] + (n < lines.length - 1 ? "," : ""))) : "").join(""); })()
+          + at(B.durationLines[0], esc(`${w.law.days} days or ${w.law.miles.toLocaleString("en-US")} miles,`)) + at(B.durationLines[1], "whichever comes first")
+        : X(B.asIs, true);
+      const front = [
+        /* the model box is narrow: a long model and trim go on two lines, the model above its trim */
+        v ? at(B.make, esc(v.make))
+          + ([v.model, v.trim].filter(Boolean).join(" ").length > 16 && v.trim
+            ? at(B.model, `<span>${esc(v.model)}</span><span>${esc(v.trim)}</span>`, "of-v--two of-v--tight")
+            : at(B.model, esc([v.model, v.trim].filter(Boolean).join(" "))))
+          + at(B.year, esc(String(v.year))) + at(B.vin, esc(v.vin)) : "",
+        warranty,
+        /* the non-dealer warranties: the factory's, where the vehicle's record says it still runs; a certified car's
+           used vehicle warranty; and a service contract, which Ride Price sells in the Finance Menu */
+        v && v.factoryWarranty ? X(B.mfr) : "",
+        v && v.type === "CPO" ? X(B.mfrUsed) : "",
+        X(B.service)
+      ].join("");
+      const back = [
+        at(B.dealerName, esc(ds.name)), at(B.address, esc(ds.address)), at(B.phone, esc(ds.phone)),
+        /* the federal rule's own words for the optional receipt line, in the complaints-contact space as the FTC's
+           dealer guide requires; the form's own line there is the line the buyer signs on */
+        `<span class="of-text of-text--fine" style="${ofPos(F, B.ack)}">I hereby acknowledge receipt of the Buyers Guide at the closing of this sale.</span>`,
+        `<span class="of-text of-text--label" style="${ofPos(F, B.ackLabel)}">Buyer signature</span>`
+      ].join("");
+      return [front, back];
+    }
+  }
+};
+/* the DMV's Odometer and Damage Disclosure Statement (MV-103) for the car the customer buys: the dealership is the
+   seller, the buyer the new owner. The deal fills the reading, the vehicle and both parties; the seller's check boxes
+   come from the car's record and the advisor can change them on the form (`marks`); the buyer signs the new owner's
+   line. The seller's signature and date are the pen's. A statement is for one vehicle. */
+SIGN_FORMS.mv103 = {
+  label: "Odometer statement", eyebrow: "Delivery forms",
+  choices: null,
+  /* what the seller certifies, one option of each group; the car's record decides unless the advisor taps another.
+     A car's record says otherwise with odometerDigits (5), odometerStatus ("exceeds", "notActual") or salvage */
+  marks: [
+    { key: "digits", options: ["five", "six"], from: (v) => v && v.odometerDigits === 5 ? "five" : "six" },
+    { key: "mileage", options: ["actual", "exceeds", "notActual"], from: (v) => v && ["exceeds", "notActual"].includes(v.odometerStatus) ? v.odometerStatus : "actual" },
+    { key: "damage", options: ["damaged", "notDamaged"], from: (v) => v && v.salvage ? "damaged" : "notDamaged" }
+  ],
+  signers: (deal) => esignBuyers(deal, false),
+  lineKey: () => "sign",
+  fillPage: 0, signPage: 0,
+  stale: (deal, r) => r.stock !== deal.stock,
+  hero: (r, who) => `${who} signed the odometer statement`,
+  rowDone: () => "Signed",
+  readyNote: (ui, t) => t.title,
+  thanksSub: (r, t) => t.title,
+  fills: ({ deal, c, v, ds, F, at }) => mv103Fills({ F, at, car: v ? { year: String(v.year), make: v.make, model: [v.model, v.trim].filter(Boolean).join(" "), body: v.body, vin: v.vin, miles: v.miles } : null,
+    seller: mv103Dealer(ds), owner: mv103Person(c, deal), dateBox: "ownerDate", signedAt: (esignSigned(deal, "mv103") || {}).signedAt })
+};
+/* Ride Price's own New Car Lemon Law Bill of Rights: the law's notice word for word, and under it the buyer's name,
+   the vehicle and the buyer's signature for receiving it. It is given for one vehicle. */
+SIGN_FORMS.lemonlaw = {
+  label: "New Car Lemon Law Bill of Rights", eyebrow: "Delivery forms",
+  choices: null,
+  signers: (deal) => esignBuyers(deal, false),
+  lineKey: () => "sign",
+  fillPage: 0, signPage: 0,
+  stale: (deal, r) => r.stock !== deal.stock,
+  hero: (r, who) => `${who} signed the New Car Lemon Law Bill of Rights`,
+  rowDone: () => "Signed",
+  readyNote: (ui, t) => t.title,
+  thanksSub: (r, t) => t.title,
+  fills: ({ deal, c, v, F, at }) => {
+    const B = F.boxes, r = esignSigned(deal, "lemonlaw");
+    return [
+      c ? at(B.buyer, esc(esignBuyerName(deal, c)), "of-v--sm") : "",
+      v ? at(B.vehicle, esc([v.year, v.make, v.model, v.trim].filter(Boolean).join(" ")), "of-v--sm of-v--fit") + at(B.vin, esc(v.vin), "of-v--sm") : "",
+      r ? at(B.date, esc(new Date(r.signedAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })), "of-v--sm") : ""
+    ].join("");
+  }
+};
+
+/* Ride Price's own Limited Power of Attorney: the customer appoints the dealership to apply for the title and
+   registration of the vehicle described. A notary witnesses the signature, so it is signed in the store only
+   (storeOnly: no text link, and the customer's signing link does not open it). It is given for one vehicle. */
+SIGN_FORMS.lpoa = {
+  label: "Limited Power of Attorney", eyebrow: "Motor vehicle forms",
+  choices: null, storeOnly: true,
+  signers: (deal) => esignBuyers(deal, false),
+  lineKey: () => "sign",
+  fillPage: 0, signPage: 0,
+  stale: (deal, r) => r.stock !== deal.stock,
+  hero: (r, who) => `${who} signed the Limited Power of Attorney`,
+  rowDone: () => "Signed",
+  readyNote: (ui, t) => t.title,
+  thanksSub: (r, t) => t.title,
+  fills: ({ deal, c, v, ds, F, at }) => {
+    const B = F.boxes, r = esignSigned(deal, "lpoa");
+    return [
+      c ? at(B.giver, esc(esignBuyerName(deal, c))) + at(B.giverAddr, esc(esignAddrOf(c))) : "",
+      at(B.agent, esc(ds.name)), at(B.agentAddr, esc(ds.address)),
+      v ? at(B.year, esc(String(v.year))) + at(B.make, esc(v.make)) + at(B.vin, esc(v.vin)) : "",
+      r ? at(B.date, esc(new Date(r.signedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))) : ""
+    ].join("");
+  }
+};
+
+/* The library's two privacy notices, pre-filled as they are: the dealership's name wherever the scan had a name
+   blacked out (F.names), and the lines at the end. The notice is about the dealership's practices, not one car, so no
+   change of vehicle outdates a signature. */
+const privacyNames = (F, at, ds) => [0, 1].map(n => (F.names || []).filter(x => x.page === n).map(x => at(x.box, esc(ds.name), "of-v--print")).join(""));
+SIGN_FORMS.privacy1 = {
+  label: "Privacy Notice (Reference 1)", eyebrow: "Delivery forms",
+  choices: null,
+  signers: (deal) => esignBuyers(deal, false),
+  lineKey: () => "sign",
+  fillPage: 0, signPage: 1,
+  stale: () => false,
+  hero: (r, who) => `${who} signed the Privacy Notice`,
+  rowDone: () => "Signed",
+  readyNote: (ui, t) => t.title,
+  thanksSub: (r, t) => t.title,
+  fills: ({ c, ds, F, at }) => { const p = privacyNames(F, at, ds); p[1] += c ? at(F.boxes.consumer, esc(esignNameOf(c)), "of-v--print") : ""; return p; }
+};
+SIGN_FORMS.privacy2 = {
+  label: "Privacy Notice (Reference 2)", eyebrow: "Delivery forms",
+  choices: null,
+  signers: (deal) => esignBuyers(deal, true),
+  lineKey: (choice, role) => role === "buyer" ? "sign" : "coSign",
+  fillPage: 0, signPage: 1,
+  stale: (deal, r) => (r.coBuyerId || null) !== (deal.coBuyerId || null),
+  hero: (r, who) => `${who} signed the Privacy Notice`,
+  rowDone: () => "Signed",
+  readyNote: (ui, t) => t.title,
+  thanksSub: (r, t) => t.title,
+  fills: ({ deal, ds, F, at }) => { const p = privacyNames(F, at, ds), r = esignSigned(deal, "privacy2");
+    p[1] += r ? at(F.boxes.received, esc(new Date(r.signedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })), "of-v--print") : ""; return p; }
+};
+
+/* the MV-103's values, whichever way the car is going: the reading a digit to a cell, the vehicle, the seller and the
+   new owner, each a { name, street, city, state, zip }, and the date of the one who signed on screen */
+function mv103Fills({ F, at, car, seller, owner, dateBox, signedAt }) {
+  const B = F.boxes, sm = (box, x) => at(box, esc(x || ""), "of-v--sm");
+  /* the reading as the odometer shows it, no tenths, filled from the right */
+  const miles = car && isFinite(Number(car.miles)) && String(car.miles).trim() !== "" ? String(Math.floor(Number(car.miles))) : "";
+  const cells = miles && miles.length <= 6 ? miles.padStart(6, " ").split("").map(x => `<span>${esc(x.trim())}</span>`).join("") : "";
+  const party = (p, k) => p ? sm(B[k + "Name"], p.name) + sm(B[k + "Street"], p.street) + sm(B[k + "City"], p.city) + sm(B[k + "State"], p.state) + sm(B[k + "Zip"], p.zip) : "";
+  return [
+    at(B.reading, cells, "of-v--comb"),
+    car ? sm(B.year, car.year) + sm(B.make, car.make) + at(B.model, esc(car.model || ""), "of-v--sm of-v--fit") + sm(B.body, car.body) + sm(B.vin, car.vin) : "",
+    party(seller, "seller"), party(owner, "owner"),
+    signedAt ? sm(B[dateBox], new Date(signedAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })) : ""
+  ].join("");
+}
+/* the dealership and a customer as the MV-103 names a party. The dealership's address is one line in the data:
+   street, city, "ST 00000" */
+function mv103Dealer(ds) {
+  const [street, city, sz] = String(ds.address || "").split(",").map(x => x.trim()), [state, zip] = String(sz || "").split(" ");
+  return { name: ds.name, street, city, state, zip };
+}
+const mv103Person = (c, deal) => c ? { name: esignBuyerName(deal, c), street: c.address, city: c.city, state: c.state, zip: c.zip } : null;
+/* the trade-in as the form's vehicle: its year, make and model are read from its one-line description ("2016 Toyota
+   RAV4"), the year from its own field when the Trade-In screen took one; the app holds no body type for a trade */
+function mv103Trade(deal) {
+  const t = deal.trade || {}, parts = String(t.desc || "").trim().split(" ").filter(Boolean);
+  const year = t.year || (/^(19|20)[0-9][0-9]$/.test(parts[0] || "") ? parts[0] : "");
+  const rest = /^(19|20)[0-9][0-9]$/.test(parts[0] || "") ? parts.slice(1) : parts;
+  return { year: year ? String(year) : "", make: rest[0] || "", model: rest.slice(1).join(" "), body: "", vin: t.vin || "", miles: t.miles };
+}
+/* the DMV's MV-103 for the trade-in: the customer is the seller, the dealership the new owner. The statements are the
+   seller's, so the customer makes them on the form (marksBy "signer"): the six-digit box comes checked, the mileage
+   and wrecked statements come open. The customer signs the seller's line; the dealership's line is the pen's. A
+   statement is for one vehicle at one reading. */
+SIGN_FORMS.odometer = {
+  label: "Trade-in odometer statement", eyebrow: "Trade-in forms",
+  choices: null,
+  marksBy: "signer",
+  marks: [
+    { key: "digits", options: ["five", "six"], from: () => "six" },
+    { key: "mileage", options: ["actual", "exceeds", "notActual"], from: () => null },
+    { key: "damage", options: ["damaged", "notDamaged"], from: () => null }
+  ],
+  signers: (deal) => esignBuyers(deal, false),
+  lineKey: () => "sign",
+  fillPage: 0, signPage: 0,
+  snap: (deal) => [(deal.trade || {}).vin || "", (deal.trade || {}).miles === undefined ? "" : (deal.trade || {}).miles].join("|"),
+  stale: (deal, r) => r.snap !== SIGN_FORMS.odometer.snap(deal),
+  hero: (r, who) => `${who} signed the trade-in odometer statement`,
+  rowDone: () => "Signed",
+  readyNote: (ui, t) => t.title,
+  thanksSub: (r, t) => t.title,
+  fills: ({ deal, c, ds, F, at }) => mv103Fills({ F, at, car: mv103Trade(deal), seller: mv103Person(c, deal), owner: mv103Dealer(ds),
+    dateBox: "sellerDate", signedAt: (esignSigned(deal, "odometer") || {}).signedAt })
+};
+
+/* what a form's seller certifies, one option per group (SIGN_FORMS.<form>.marks): as it was signed; else what the
+   advisor tapped; else what the car's record says */
+function esignMarks(deal, formId) {
+  const S = esignForm(formId), out = {};
+  if (!S || !S.marks) return out;
+  /* what the advisor or the seller tapped holds only for the vehicle it was tapped for: another car starts from its
+     own record again (CodeRabbit on #275) */
+  const E = esignOf(deal, formId), r = esignSigned(deal, formId), v = Store.vehicle(deal.stock);
+  const set = E.marks && E.marksFor === esignAbout(deal, formId) ? E.marks : {};
+  S.marks.forEach(g => {
+    const k = r && r.marks ? r.marks[g.key] : set[g.key];
+    out[g.key] = g.options.includes(k) ? k : g.from(v);
+  });
+  return out;
+}
+/* the groups still without a mark: only a form whose signer makes the statements leaves any open */
+const esignMarksOpen = (deal, formId) => { const S = esignForm(formId), m = esignMarks(deal, formId); return (S && S.marks || []).filter(g => !m[g.key]); };
+/* a mark in one of a form's check boxes, sized to the box */
+const esignMarkCls = (box) => "of-v--mark" + (box[3] - box[1] < 12 ? " of-v--mark-sm" : box[3] - box[1] < 22 ? " of-v--mark-md" : "");
+
+/* a box in PDF points (bottom-left origin) as a place on a form's page, for a fill that is not a value */
+function ofPos(F, [x1, y1, x2, y2]) {
+  const [W, H] = F.size, pct = (n) => esc((n * 100).toFixed(3)) + "%";
+  return `left:${pct(x1 / W)};top:${pct((H - y2) / H)};width:${pct((x2 - x1) / W)};height:${pct((y2 - y1) / H)}`;
+}
+const esignForm = (formId) => Object.prototype.hasOwnProperty.call(SIGN_FORMS, formId) ? SIGN_FORMS[formId] : null;
+const esignNameOf = (r) => r ? [r.first, r.middle, r.last].filter(Boolean).join(" ") : "";
+const esignAddrOf = (r) => r && r.address ? [r.address, [r.city, r.state].filter(Boolean).join(", ") + (r.zip ? " " + r.zip : "")].join(", ") : "";
+
+/* who signs: the buyer, and the co-buyer when the form asks for one and there is one (a dangling co-buyer pointer is
+   no co-buyer) */
+function esignBuyers(deal, withCo) {
+  const c = Store.customer(deal.customerId);
+  const co = withCo && deal.coBuyerId ? Store.customer(deal.coBuyerId) : null;
+  return [c && { role: "buyer", c }, co && { role: "cobuyer", c: co }].filter(Boolean);
+}
+const esignSigners = (deal, formId) => esignForm(formId).signers(deal);
+
+/* this form's part of the deal's record: read without writing, or made when about to write */
+function esignOf(deal, formId, write) {
+  if (write) { deal.esign = deal.esign || {}; return (deal.esign[formId] = deal.esign[formId] || {}); }
+  return (deal && deal.esign && deal.esign[formId]) || {};
+}
+/* the signed record while it still describes this deal; one gone stale prints unsigned and asks to be signed again,
+   and nothing is written until it is */
+function esignSigned(deal, formId) {
+  const r = esignOf(deal, formId).signed;
+  if (!r || !r.signedAt) return null;
+  /* a signature is its signer's: when the deal's buyer or co-buyer is no longer the person who signed in that role,
+     the record is stale whatever the form's own rule says (CodeRabbit on #275: a new primary buyer was shown the old
+     buyer's signature on the forms that only watch the car) */
+  const now = esignSigners(deal, formId), was = r.signers || [];
+  const same = now.length === was.length && now.every((x, i) => was[i] && was[i].role === x.role && (!was[i].party || was[i].party.id === x.c.id));
+  return !same || esignForm(formId).stale(deal, r) ? null : r;
+}
+/* what a form's statements are about: the trade-in and its reading where the form names one (snap), else the car */
+const esignAbout = (deal, formId) => { const S = esignForm(formId); return S && S.snap ? S.snap(deal) : String(deal.stock || ""); };
+/* the buyer as a form names them: the business on a business deal (the person signs for it), else the person */
+const esignBuyerName = (deal, c) => { const b = dealBusiness(deal); return b ? b.name : esignNameOf(c); };
+/* the deal as it stood when a form was signed. A signed copy prints from this, never from today's records: a
+   corrected address, a later DMS date or a changed trade-in must not rewrite what was signed (CodeRabbit on #275) */
+function esignSnapshot(deal) {
+  const v = Store.vehicle(deal.stock), ds = RIDE_PRICE_DATA.dealership, t = deal.trade || {};
+  return {
+    c: partyOf(Store.customer(deal.customerId)), co: deal.coBuyerId ? partyOf(Store.customer(deal.coBuyerId)) : null,
+    v: v ? { stock: v.stock, year: v.year, make: v.make, model: v.model, trim: v.trim, body: v.body, vin: v.vin, miles: v.miles, selling: v.selling, type: v.type, factoryWarranty: !!v.factoryWarranty,
+      /* the warranty New York's rule gave this car on the day of signing: the Buyers Guide's signed copy prints this */
+      nyWarranty: RIDE_PRICE_CALC.nyUsedWarranty(v.miles, v.selling) } : null,
+    ds: { name: ds.name, address: ds.address, phone: ds.phone, dcwpLicense: ds.dcwpLicense, weekdayClose: ds.weekdayClose,
+      holidays: RIDE_PRICE_DATA.nyLegalHolidays.map(h => Object.assign({}, h)) },
+    trade: { has: !!t.has, desc: t.desc, vin: t.vin, miles: t.miles, year: t.year },
+    business: dealBusiness(deal) ? { name: deal.business.name, signerTitle: deal.business.signerTitle } : null,
+    dmsAt: deal.dms && deal.dms.at ? deal.dms.at : null
+  };
+}
+const esignStale = (deal, formId) => !!(esignOf(deal, formId).signed && !esignSigned(deal, formId));
+
+/* which language this form is in for this deal: the one it was signed in, else the advisor's choice, else English;
+   and that language's pages, boxes, zones and words (the shared words, then the form's own), with the page size */
+function esignLang(deal, formId) {
+  const L = RIDE_PRICE_DATA.officialForms[formId].langs, r = esignSigned(deal, formId);
+  const k = (r && r.lang) || esignOf(deal, formId).lang;
+  return Object.prototype.hasOwnProperty.call(L, k) ? k : "en";
+}
+function esignSpec(deal, formId) {
+  const F = RIDE_PRICE_DATA.officialForms[formId], key = esignLang(deal, formId), lang = F.langs[key];
+  return Object.assign({ key, size: F.size, paper: F.paper, own: !!F.own }, lang, { t: Object.assign({}, RIDE_PRICE_DATA.formWords[key] || RIDE_PRICE_DATA.formWords.en, lang.t) });
+}
+const esignStamp = (iso) => { const d = new Date(iso); return d.toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+const esignWhen = (d, locale) => d.toLocaleDateString(locale || "en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+  + " · " + d.toLocaleTimeString(locale || "en-US", { hour: "numeric", minute: "2-digit" });
+
+/* the cancellation option's own dates: the day the deal went to the DMS once it has; before that, the day the option
+   was signed, which is signed with the sales contract; before that, today. The deadline is the earliest the city
+   allows */
+function cancelOptDates(deal, ds) {
+  const r = esignSigned(deal, "cancelopt");
+  const sold = deal.dms && deal.dms.at ? new Date(deal.dms.at) : r ? new Date(r.signedAt) : new Date();
+  /* the closing time is the dealership's as the caller holds it: a signed copy hands in the one it was signed
+     under, with the holiday table of that day, so a later change of hours or holidays does not move a signed
+     deadline (CodeRabbit on #275) */
+  return { sold, due: RIDE_PRICE_CALC.cancelDeadline(sold, (ds || RIDE_PRICE_DATA.dealership).weekdayClose, ds && ds.holidays) };
+}
+const cancelOptWhen = esignWhen;
+
+/* what the signing still needs, said in the form's own language (the person holding the screen is the one signing) */
+function esignState(deal, formId, ui) {
+  const S = esignForm(formId), t = esignSpec(deal, formId).t;
+  const missing = esignSigners(deal, formId).filter(x => !(ui.inks || {})[x.role]);
+  const open = esignMarksOpen(deal, formId).length;
+  const ready = (!S.choices || !!ui.choice) && !open && !missing.length;
+  const note = S.choices && !ui.choice ? t.choose
+    : open ? t.checkBoxes
+    : missing.length ? missing.map(x => x.c.first).join(t.and) + (missing.length > 1 ? t.signMany : t.signOne)
+    : S.readyNote(ui, t);
+  return { ready, note, t, rtl: !!esignSpec(deal, formId).rtl };
+}
+
+/* the page body both places draw, the advisor's screen and the customer's phone. Unsigned, it is the form and nothing
+   else, chosen and signed on the form itself; signed, what was chosen, and the form as it prints. `ui` is the
+   screen's unsaved state: { choice, inks: { buyer, cobuyer }, pad (whose pad is open), zoom }. */
+function esignBody(deal, formId, ui) {
+  const S = esignForm(formId), rec = esignSigned(deal, formId);
+  if (rec) {
+    return { ready: true, note: "", html: `<div class="rp-hero" id="coSigned"><div class="rp-hero__mark">${rpGlyph("check")}</div>
+        <div class="rp-hero__title">${esc(S.hero(rec, partyName(rec.signers[0].party)))}</div>
+        <div class="rp-hero__sub">Signed ${esc(esignWhen(new Date(rec.signedAt)))}</div></div>
+      ${printDocs(deal).official(formId)}` };
+  }
+  return Object.assign(esignState(deal, formId, ui), { html: `${esignStale(deal, formId) ? `<div class="rp-notice rp-notice--working" id="coStale" role="status"><strong>Sign again</strong>The vehicle or the buyers changed after it was signed.</div>` : ""}
+    <div class="of-zoomwrap${ui.zoom ? " of-zoomwrap--in" : ""}" id="coZoom">${printDocs(deal).official(formId, ui)}</div>` });
+}
+/* the dock while it is unsigned: what is still needed (in the form's language and direction), Finish, and, on a phone
+   zoomed in to sign, the way back out */
+const esignDock = (b, signId) => chGateDock(`<span dir="${b.rtl ? "rtl" : "auto"}">${esc(b.note)}</span>`, `<button type="button" class="rp-primary" id="${signId}"${b.ready ? "" : " disabled"}>${esc(b.t.finish)}</button>`,
+  `<button type="button" class="rp-link" id="coFit" hidden>${esc(b.t.fit)}</button>`);
+
+/* wires a drawn body. A tap changes the form's live layer and the dock where they are, never by drawing the page
+   again: a redraw would carry the customer back to the top of a long form. On a phone the whole page fits the
+   screen, which leaves a signature line a few millimetres tall; so choosing (or, on a form with no choice, tapping
+   the line) zooms the form until that part fills the screen, and Fit page in the dock zooms back out. */
+function esignWire(root, deal, formId, ui, signId) {
+  const S = esignForm(formId);
+  const live = $("[data-live]", root), wrap = $("#coZoom", root);
+  if (!live) return;
+  const narrow = () => window.matchMedia("(max-width: 720px)").matches;
+  const focusSel = () => S.choices ? `[data-choice="${ui.choice}"]` : `[data-sig]`;
+  const redock = () => {
+    const st = esignState(deal, formId, ui), btn = $("#" + signId), gn = $(".rp-gatenote span"), fit = $("#coFit");
+    if (btn) btn.disabled = !st.ready;
+    if (gn) gn.textContent = st.note;
+    if (fit && fit.hidden === !!ui.zoom) { fit.hidden = !ui.zoom; chFitDock(".rp-dock"); }
+  };
+  /* zoomed, the form is exactly as wide as makes the part being signed fill the phone's screen, edge to edge: each
+     form and language lays itself out differently, so the scale is worked out from that part's own zone */
+  /* `group`: zoom to one group of the seller's statements instead (a phone, where a check box on the whole page is
+     too small to tap) */
+  const zoom = (on, to, group) => {
+    ui.zoom = on; ui.zoomGroup = on && group ? group : null;
+    ui.zoomKey = on && !group && !S.choices ? S.lineKey(null, ui.pad || "buyer") : null;
+    if (wrap) {
+      const doc = $(".of-doc", wrap);
+      wrap.classList.toggle("of-zoomwrap--in", on);
+      wrap.style.marginLeft = wrap.style.marginRight = ""; if (doc) doc.style.width = "";
+      if (on && doc) {
+        /* a form with a line for each signer zooms to the line being signed */
+        const F = esignSpec(deal, formId), z = group ? F.zones["group_" + group] : S.choices ? (F.zones[ui.choice] || F.zones[S.choices[0]]) : F.zones[S.lineKey(null, ui.pad || "buyer")];
+        /* out to the page's own edges, whatever its padding (and a desktop browser's scrollbar) leaves */
+        const r = wrap.getBoundingClientRect(), host = wrap.parentElement, hr = host.getBoundingClientRect();
+        wrap.style.marginLeft = `-${Math.max(0, Math.round(r.left - hr.left))}px`;
+        wrap.style.marginRight = `-${Math.max(0, Math.round(hr.left + host.clientWidth - r.right))}px`;
+        doc.style.width = Math.round(wrap.clientWidth * F.size[0] / (z[2] - z[0])) + "px";
+      }
+    }
+    redock();
+    const el = $(to, root);
+    if (el) el.scrollIntoView({ block: "center", inline: on ? "start" : "nearest" });
+  };
+  function paint() {
+    live.innerHTML = printDocs(deal).esignLive(formId, ui);
+    $$("[data-choice]", live).forEach(b => b.onclick = () => {
+      /* a signature is given under one statement: changing the choice takes the signatures off */
+      if (ui.choice !== b.dataset.choice) { ui.choice = b.dataset.choice; ui.inks = {}; ui.pad = null; }
+      paint(); redock();
+      if (narrow()) zoom(true, focusSel());
+    });
+    $$("[data-mark]", live).forEach(b => b.onclick = () => {
+      /* the advisor changes what the seller certifies; it is kept on the deal, and a signature already drawn under
+         the other statement comes off */
+      const [g, k] = b.dataset.mark.split(":");
+      /* on a phone the first tap brings that group of boxes up to a size a finger can choose between */
+      if (narrow() && ui.zoomGroup !== g && esignSpec(deal, formId).zones["group_" + g]) return zoom(true, `[data-mark="${g}:${k}"]`, g);
+      const E = esignOf(deal, formId, true);
+      if (esignMarks(deal, formId)[g] === k) return;
+      const about = esignAbout(deal, formId);
+      E.marks = Object.assign({}, E.marksFor === about ? E.marks : {}, { [g]: k }); E.marksFor = about; Store.save();
+      ui.inks = {}; ui.pad = null;
+      paint(); redock();
+    });
+    $$("[data-sig]", live).forEach(b => b.onclick = () => {
+      ui.pad = b.dataset.sig;
+      /* a phone on the whole page zooms in first: a pad is drawn at the form's scale */
+      /* and one zoomed to another signer's line moves to this one's */
+      const key = S.choices ? null : S.lineKey(null, ui.pad);
+      if (narrow() && (!ui.zoom || ui.zoomGroup || (key && ui.zoomKey !== key))) zoom(true, S.choices ? focusSel() : `[data-sig="${ui.pad}"]`);
+      paint();
+    });
+    const host = $("[data-pad]", live);
+    if (!host) return;
+    const role = host.dataset.pad;
+    let cleared = false;
+    const pad = sigPad($("canvas", host));
+    $("[data-pad-clear]", host).onclick = () => { pad.clear(); cleared = true; };
+    $("[data-pad-done]", host).onclick = () => {
+      /* new ink replaces the old; Clear and then Done takes the signature off; Done alone keeps what was there */
+      const ink = pad.ink();
+      if (ink) ui.inks[role] = ink; else if (cleared) delete ui.inks[role];
+      ui.pad = null; paint(); redock();
+    };
+    /* the pad is brought clear of the bars only when one of them covers it; otherwise nothing moves */
+    const r = host.getBoundingClientRect(), dock = $(".rp-dock"), top = $(".rp-topbar, .rp-linkbar");
+    const lo = dock ? dock.getBoundingClientRect().top : window.innerHeight, hi = top ? top.getBoundingClientRect().bottom : 0;
+    if (r.bottom > lo - 8 || r.top < hi + 8) host.scrollIntoView({ block: "center", inline: "nearest" });
+  }
+  paint(); redock();
+  const fit = $("#coFit");
+  if (fit) fit.onclick = () => zoom(false, S.choices && ui.choice ? `[data-choice="${ui.choice}"]` : "[data-live]");
+}
+
+/* records the signature and files the paper, by the act of signing, as the other papers signed in the app are */
+function esignSign(deal, formId, ui, how) {
+  const S = esignForm(formId), signers = esignSigners(deal, formId);
+  if ((S.choices && !ui.choice) || esignMarksOpen(deal, formId).length || signers.some(x => !(ui.inks || {})[x.role])) return false;
+  esignOf(deal, formId, true).signed = Object.assign(S.choices ? { choice: ui.choice } : {}, S.marks ? { marks: esignMarks(deal, formId) } : {}, S.snap ? { snap: S.snap(deal) } : {}, { snapshot: esignSnapshot(deal) }, {
+    lang: esignLang(deal, formId), signedAt: new Date().toISOString(), how, stock: deal.stock, coBuyerId: deal.coBuyerId || null,
+    signers: signers.map(x => ({ role: x.role, party: partyOf(x.c), name: x.c.first + " " + x.c.last, ink: ui.inks[x.role] }))
+  });
+  if (!deal.forms.selected.includes(formId)) deal.forms.selected.push(formId);
+  jacketReceive(deal, "form-" + formId, "esign", how === "link" ? "Signed on the customer's phone" : "Signed on this device");
+  return true;
+}
+
+/* the two routes the cancellation option had before the engine: kept, so a link already open still lands */
+route("cancelopt/:id", ({ id }) => redirect(`#/esign/${id}/cancelopt`));
+route("clientsign/:id", ({ id }) => redirect(`#/clientsign/${id}/cancelopt`));
+
+/* ============================================================
+   VIEW: an official form, signed on the advisor's device
+   ============================================================ */
+route("esign/:id/:form", ({ id, form }) => {
+  const deal = Store.deal(id); if (!deal || !deal.stock) return redirect("#/deals");
+  const S = esignForm(form); if (!S || !dealFormFits(deal, form)) return redirect(`#/forms/${id}`);
+  const c = Store.customer(deal.customerId);
+  renderChrome(S.label, "", "");
+  document.body.dataset.screen = "esign";
+  document.body.dataset.canvas = "kit";
+  /* canMark: this is the advisor's screen, where what the seller certifies on a form can be changed */
+  const ui = { choice: null, inks: {}, pad: null, zoom: false, canMark: true };
+  let sheets = null;
+  const close = () => navigate(launcherOf(`#/menu/${deal.id}`));
+  /* another language is another form: what was chosen and drawn on this one does not carry over */
+  const reset = () => { ui.choice = null; ui.inks = {}; ui.pad = null; ui.zoom = false; };
+  function draw() {
+    const b = esignBody(deal, form, ui);
+    const rec = esignSigned(deal, form), E = esignOf(deal, form);
+    const L = E.link, phone = c && c.phone;
+    const textRow = rec || !phone || S.storeOnly ? "" : `<div class="rp-group" style="margin-top:14px">${L
+      ? `<button type="button" class="rp-row" id="coSent" style="width:100%"><span class="rp-tile">${rpGlyph("upload")}</span><span class="rp-row__body"><span class="rp-row__title">Sent to ${esc(c.first)}’s phone</span><span class="rp-row__sub">${esc(L.to)} · ${esc(jacketStamp(L.sentAt))} · Waiting</span></span><span class="rp-row__chevron"></span></button>`
+      : `<button type="button" class="rp-row" id="coText" style="width:100%"><span class="rp-tile">${rpGlyph("upload")}</span><span class="rp-row__body"><span class="rp-row__title">Text it to ${esc(c.first)}’s phone</span><span class="rp-row__sub">${esc(phone)}</span></span><span class="rp-row__chevron"></span></button>`}</div>`;
+    const rows = rec ? `<div class="rp-group" style="margin-top:14px">
+        <a class="rp-row" id="coPrint" href="#/print/${esc(deal.id)}/form-${esc(form)}"><span class="rp-tile">${rpIconGlyph("page")}</span><span class="rp-row__body"><span class="rp-row__title">Print for deal folder</span><span class="rp-row__sub">The signed form</span></span><span class="rp-row__chevron"></span></a>
+        <button type="button" class="rp-row" id="coAgain" style="width:100%"><span class="rp-tile">${rpIconGlyph("swap")}</span><span class="rp-row__body"><span class="rp-row__title">Sign again</span><span class="rp-row__sub">Voids this signature</span></span><span class="rp-row__chevron"></span></button>
+      </div>` : "";
+    /* the form must be in the language the contract was negotiated in: the advisor says which, before it is signed.
+       A row naming the language, which opens the list (a form can come in 11) */
+    const langs = RIDE_PRICE_DATA.officialForms[form].langs, lang = esignLang(deal, form);
+    const langRow = rec || Object.keys(langs).length < 2 ? "" : `<div class="rp-group" style="margin-bottom:12px"><button type="button" class="rp-row" id="coLang" style="width:100%">
+        <span class="rp-row__body"><span class="rp-row__title">Form language</span><span class="rp-row__sub" lang="${esc(lang)}">${esc(langs[lang].label)}</span></span>
+        <span class="rp-row__chevron"></span></button></div>`;
+    view().innerHTML = chShell({ template: "task", title: buyerName(deal, c), closeId: "coClose", cls: rec ? "" : "rp-screen--gate" },
+      `<div class="rp-eyebrow">${esc(S.eyebrow)}</div><h1 class="rp-title">${esc(S.label)}</h1>
+      <div class="rp-chiprow">${chJacketChip(deal)}</div>${langRow}${b.html}${textRow}${rows}`,
+      rec ? chDock(`<button type="button" class="rp-primary" id="coDone">Done</button>`) : esignDock(b, "coSign"), { scrim: "coScrim", sheet: "coSheet" });
+    chFitDock(".rp-dock");
+    sheets = chSheetOpener("coScrim", "coSheet");
+    $("#coClose").onclick = close;
+    esignWire(view(), deal, form, ui, "coSign");
+    const go = $("#coSign");
+    if (go) go.onclick = () => { if (esignSign(deal, form, ui, "store")) { Store.save(); ui.zoom = false; draw(); } };
+    const done = $("#coDone"); if (done) done.onclick = close;
+    const lr = $("#coLang");
+    if (lr) lr.onclick = () => sheets.open(`${chSheetHead("Form language")}
+      ${Object.keys(langs).map(k => `<button type="button" class="rp-option${k === lang ? " rp-option--on" : ""}" data-lang="${esc(k)}" aria-pressed="${k === lang}"><span><span class="rp-option__title" lang="${esc(k)}">${esc(langs[k].label)}</span></span><span class="rp-radio${k === lang ? " rp-radio--on" : ""}">${k === lang ? rpGlyph("check") : ""}</span></button>`).join("")}`, (sh) => {
+      $$("[data-lang]", sh).forEach(o => o.onclick = () => {
+        sheets.close();
+        if (o.dataset.lang === esignLang(deal, form)) return;
+        esignOf(deal, form, true).lang = o.dataset.lang; Store.save();
+        reset(); draw();
+      });
+    });
+    const text = $("#coText"); if (text) text.onclick = () => sendText();
+    const sent = $("#coSent"); if (sent) sent.onclick = () => sentSheet();
+    const again = $("#coAgain");
+    if (again) again.onclick = () => chDialog(sheets, `Sign the ${S.label.toLowerCase()} again?`,
+      "The signature is voided and the form is taken out of the deal jacket until it is signed again.", "Sign again", () => {
+        const E2 = esignOf(deal, form, true); delete E2.signed; delete E2.link;
+        jacketRemove(deal, "form-" + form);
+        reset(); draw();
+      }, "Not now");
+  }
+  /* the text goes once, through the services layer (so the testers' switches reach it); a text that does not go
+     out says so in the sheet with its way on, never a sheet left on "Sending…" */
+  function sendText() {
+    const to = c.phone;
+    sheets.open(`${chSheetHead("Sending the secure link…")}`);
+    const here = () => location.hash === `#/esign/${deal.id}/${form}`;
+    RIDE_PRICE_SERVICES.call("links", () => ({ channel: "sms", to })).then(() => {
+      if (!here()) return;
+      esignOf(deal, form, true).link = { sentAt: new Date().toISOString(), to };
+      Store.save(); sheets.close(); draw();
+    }, (err) => {
+      if (!here()) return;
+      /* a session that ended is its own failure with its own way on, as the app's other links have it */
+      if (err && err.kind === "session") {
+        return sheets.open(`${chSheetHead("Your session ended")}
+          <p class="rp-sheet__sub">Sign in again to send the link. Nothing is lost.</p>
+          <button type="button" class="rp-primary" id="coSignIn">Sign in again</button>`, (sh) => { $("#coSignIn", sh).onclick = () => { RIDE_PRICE_SERVICES.signIn(); sendText(); }; });
+      }
+      sheets.open(`${chSheetHead("The text did not go out")}
+        <p class="rp-sheet__sub">Nothing was sent to ${esc(to)}.</p>
+        <button type="button" class="rp-primary" id="coRetry">Try again</button>`, (sh) => { $("#coRetry", sh).onclick = () => sendText(); });
+    });
+  }
+  /* what was sent and, in the demo, the customer's phone: played by this same browser, as the jacket's is */
+  function sentSheet() {
+    const L = esignOf(deal, form).link;
+    sheets.open(`${chSheetHead("Sent to " + c.first + "’s phone")}
+      <div class="rp-kv">
+        <div class="rp-kv__row"><span>Text sent</span><span>${esc(jacketStamp(L.sentAt))}</span></div>
+        <div class="rp-kv__row"><span>To</span><span>${esc(L.to)}</span></div>
+        <div class="rp-kv__row"><span>Signed</span><span>Waiting</span></div>
+      </div>
+      <button type="button" class="rp-primary" id="coOpenPhone">Open the customer's phone</button>
+      <button type="button" class="rp-link" id="coResend">Resend the text to ${esc(c.first)}</button>`, (sh) => {
+      $("#coOpenPhone", sh).onclick = () => { sheets.close(); navigate(`#/clientsign/${deal.id}/${form}`); };
+      $("#coResend", sh).onclick = () => sendText();
+    });
+  }
+  draw();
+});
+
+/* ============================================================
+   VIEW: an official form on the customer's own phone (the text link)
+   ============================================================
+   The kit's customer link page (§27, chLinkShell): the wordmark and one Help, no Close, no demo band. The same
+   form, choice and signatures as the advisor's screen (esignBody), in the form's language; a finish that thanks
+   the customer by name. The trainer's way back is the "Demo · advisor view" pill, as on John's other pages. */
+route("clientsign/:id/:form", ({ id, form }) => {
+  const deal = Store.deal(id); if (!deal || !deal.stock) return redirect("#/deals");
+  /* a form signed before a notary is signed in the store: the customer's link does not open it */
+  const S = esignForm(form); if (!S || S.storeOnly || !dealFormFits(deal, form)) return redirect(`#/clientlink/${id}`);
+  const c = Store.customer(deal.customerId);
+  renderChrome("", "", "");
+  document.body.dataset.screen = "clientsign";
+  document.body.dataset.canvas = "kit";
+  const ui = { choice: null, inks: {}, pad: null, zoom: false };
+  const exit = `<button type="button" class="dr-demoexit" id="csExit">Demo · advisor view</button>`;
+  function draw() {
+    const rec = esignSigned(deal, form), F = esignSpec(deal, form), t = F.t, dir = F.rtl ? "rtl" : "ltr";
+    const b = esignBody(deal, form, ui);
+    const content = rec
+      ? `<div class="rp-hero" id="csThanks" lang="${esc(F.key)}" dir="${dir}"><div class="rp-hero__mark">${rpGlyph("check")}</div>
+          <div class="rp-hero__title">${esc(t.thanks + (c ? c.first : ""))}</div>
+          <div class="rp-hero__sub">${esc(S.thanksSub(rec, t))}</div></div>${exit}`
+      : `<div class="rp-eyebrow">${esc(RIDE_PRICE_DATA.dealership.name)}</div><h1 class="rp-title" lang="${esc(F.key)}" dir="${dir}">${esc(t.title)}</h1>${b.html}${exit}`;
+    const dock = rec ? "" : esignDock(b, "csSign");
+    view().innerHTML = chLinkShell({}, content, dock, { scrim: "csScrim", sheet: "csSheet" });
+    if (dock) chFitDock(".rp-dock");
+    const sheets = chSheetOpener("csScrim", "csSheet");
+    const help = $(".rp-linkbar__help"); if (help) help.onclick = () => chLinkHelp(sheets, Store.s.advisor);
+    $("#csExit").onclick = () => navigate(`#/esign/${deal.id}/${form}`);
+    esignWire(view(), deal, form, ui, "csSign");
+    const go = $("#csSign");
+    if (go) go.onclick = () => { if (esignSign(deal, form, ui, "link")) { Store.save(); ui.zoom = false; draw(); } };
+  }
+  draw();
+});
+
+/* ============================================================
    VIEW: Print Center + printable deal documents
    ============================================================ */
 
@@ -16663,7 +17386,10 @@ function docData(deal) {
    Like JACKET_OUTSIDE this is a derived list, not a stored field: classifying
    another form is one edit here and no saved deal needs migrating. Ids are
    dealForms ids, with or without the print route's "form-" prefix. */
-const GOV_FORMS = ["reg"];
+/* "cancelopt", "billrights" and "buyersguide" (2026-11-10): the city's and the FTC's own forms, pre-filled; on a public demo a filled copy must not
+   pass for the one a dealer is required to hand over. docs.official() draws the treatment itself (a band in the
+   margin and a watermark), since the page is the city's and shell() would wrap it in ours */
+const GOV_FORMS = ["reg", "cancelopt", "billrights", "buyersguide", "mv103", "odometer"];
 const isGovForm = (docId) => GOV_FORMS.includes(String(docId || "").replace(/^form-/, ""));
 
 function printDocs(deal) {
@@ -16807,7 +17533,7 @@ function printDocs(deal) {
 
   docs.delivery = () => {
     const groups = {};
-    RIDE_PRICE_DATA.dealForms.forEach(f => { (groups[f.group] = groups[f.group] || []).push(f); });
+    dealFormsFor(deal).forEach(f => { (groups[f.group] = groups[f.group] || []).push(f); });
     return shell("Delivery Checklist", Object.entries(groups).map(([g, forms]) => `
       <h3 class="pd-h3">${esc(g)}</h3>
       <ul class="pd-checks">${forms.map(f => `<li><i>${deal.forms.selected.includes(f.id) ? "✓" : ""}</i>${esc(f.label)}</li>`).join("")}</ul>`).join("") +
@@ -16937,8 +17663,89 @@ function printDocs(deal) {
       ${sig("", "Registrant")}`, "form-reg");
   };
 
+  /* An official form, printed as its publisher made it and pre-filled (RIDE_PRICE_DATA.officialForms; the forms'
+     differences in SIGN_FORMS). Its pages are the publisher's, in the deal's language for it (esignSpec); the app
+     adds only what the library's filled samples show a dealer's system adding: the values in the redacted boxes,
+     and nothing else. No deal number and no customer number (the owner, 2026-11-10), and no deal jacket barcode (the
+     owner, 2026-11-11: "I don't want these barcode on ANY FORMS."): a signed form files itself in the jacket by the
+     act of signing, so it needs no marker to be scanned back. Once signed, a chosen box is checked and each signature sits on its line with its time. The
+     TRAINING SAMPLE treatment (GOV_FORMS) is a band in the top margin and a watermark.
+     live: the screen's unsaved signing state while it is signed on screen; the signing page then carries the layer
+     the customer taps (esignLive) in place of a signed record's marks. */
+  docs.official = (formId, live) => {
+    const S = esignForm(formId), F = esignSpec(deal, formId);
+    const [W, H] = F.size, B = F.boxes;
+    const rec = esignSigned(deal, formId);
+    const pct = (n) => esc((n * 100).toFixed(3)) + "%";
+    /* a box in PDF points (bottom-left origin) as a place on the page; `html` is markup, escaped by the caller */
+    const pos = ([x1, y1, x2, y2]) => `left:${pct(x1 / W)};top:${pct((H - y2) / H)};width:${pct((x2 - x1) / W)};height:${pct((y2 - y1) / H)}`;
+    const at = (box, html, cls) => html ? `<span class="of-v${cls ? " " + cls : ""}" style="${pos(box)}">${html}</span>` : "";
+    const two = (a, b) => `<span>${esc(a)}</span><span>${esc(b)}</span>`;
+    const sellerMarks = S.marks ? Object.values(esignMarks(deal, formId)).filter(Boolean).map(k => at(B[k], "✕", esignMarkCls(B[k]))).join("") : "";
+    const marks = live ? `<span class="of-live" data-live>${docs.esignLive(formId, live)}</span>`
+      : sellerMarks + (rec ? (S.choices ? at(B[rec.choice], "✕", "of-v--mark") : "") + rec.signers.map(x => at(B[S.lineKey(rec.choice, x.role)],
+        `${inkSvg(x.ink) || `<span class="of-script">${esc(x.name)}</span>`}<span class="of-when">${esc(esignStamp(rec.signedAt))}</span>`, "of-v--sig")).join("") : "");
+    /* a form's fills are one block for its fillPage, or one per page */
+    /* a signed copy is filled from the deal as it stood when it was signed (rec.snapshot); a record older than the
+       snapshot, and an unsigned form, from the deal as it is */
+    const sn = rec && rec.snapshot;
+    const asSigned = sn ? Object.assign(Object.create(deal), { trade: sn.trade, business: sn.business, dms: sn.dmsAt ? { at: sn.dmsAt } : null }) : deal;
+    const fl = S.fills({ deal: asSigned, c: sn ? sn.c : c, co: sn ? sn.co : (deal.coBuyerId ? Store.customer(deal.coBuyerId) : null),
+      v: sn ? sn.v : v, ds: sn ? Object.assign({}, ds, sn.ds) : ds, F, at, two });
+    const fillFor = (n) => Array.isArray(fl) ? (fl[n] || "") : (n === S.fillPage ? fl : "");
+    const page = (n) => `<div class="of-page" style="aspect-ratio:${esc(String(W))} / ${esc(String(H))}">
+        <img class="of-img" src="${esc(F.pages[n])}" alt="${esc(`${F.t.title}, page ${n + 1} of ${F.pages.length}`)}">
+        ${F.own ? "" : `<span class="of-band">Training Sample — not a government document</span>`}
+        ${fillFor(n)}${n === S.signPage ? marks : ""}
+        ${F.own ? "" : `<span class="of-wm" aria-hidden="true"><span>TRAINING SAMPLE</span></span>`}
+      </div>`;
+    return `<article class="print-doc of-doc${F.paper === "letter" ? " of-doc--letter" : ""}" lang="${esc(F.key)}">${F.pages.map((p, n) => page(n)).join("")}</article>`;
+  };
+
+  /* The layer a customer taps while signing an official form on screen (owner, 2026-11-10: "clicking to select
+     decline or accept and signing in place"). A form with a choice: its own boxes are the choice, and the signature
+     lines under the chosen box appear after it. Every form: each signer's line, where a tap opens the pad, the
+     signer draws with a finger, and Done leaves the ink on the line. A gold tag marks what is still to be tapped, as
+     the paper flags of a signing do. Drawn again by itself on every tap (esignWire), so the page never moves under
+     the customer's finger. */
+  docs.esignLive = (formId, ui) => {
+    const S = esignForm(formId), F = esignSpec(deal, formId), t = F.t;
+    const [W, H] = F.size, B = F.boxes, Z = F.zones;
+    const pct = (n) => esc((n * 100).toFixed(3)) + "%";
+    const pos = ([x1, y1, x2, y2]) => `left:${pct(x1 / W)};top:${pct((H - y2) / H)};width:${pct((x2 - x1) / W)};height:${pct((y2 - y1) / H)}`;
+    const choice = (k) => `<button type="button" class="of-hot" data-choice="${esc(k)}" role="radio" aria-checked="${ui.choice === k}" aria-label="${esc(t[k + "Label"] || k)}" style="${pos(Z[k])}"></button>
+      ${ui.choice === k ? `<span class="of-v of-v--mark" style="${pos(B[k])}">✕</span>` : ui.choice ? "" : `<span class="of-tag" style="${pos(B[k])}"></span>`}`;
+    let pad = "";
+    /* the signature comes after the statements it is given under: its line appears once every one is made */
+    const lines = (!S.choices || ui.choice) && !esignMarksOpen(deal, formId).length ? esignSigners(deal, formId).map(x => {
+      const key = S.lineKey(ui.choice, x.role), ink = (ui.inks || {})[x.role], who = x.c.first + " " + x.c.last;
+      /* the pad opens on the line itself: room to draw, the line running through it where the signature will sit,
+         and a strip under it for Clear and Done; it is kept on the page sideways whichever side the line is on */
+      if (ui.pad === x.role) {
+        /* a form whose line is too small for a pad of its own size names the pad's box (F.pads) */
+        const [x1, y, x2] = B[key], P = (F.pads && F.pads[key]) || [Math.max(4, x1 - 4), y - 70, Math.min(W - 4, x2 + 4), y + 96];
+        pad = `<span class="of-pad" data-pad="${esc(x.role)}" dir="ltr" style="${pos(P)}">
+          <canvas class="of-pad__ink" aria-label="${esc(who + t.signsHere)}"></canvas><span class="of-pad__base" aria-hidden="true"></span>
+          ${S.padNote ? `<span class="of-pad__note">${esc(S.padNote(t))}</span>` : ""}
+          <span class="of-pad__bar"><button type="button" class="of-pad__btn" data-pad-clear>${esc(t.clear)}</button><button type="button" class="of-pad__btn of-pad__btn--go" data-pad-done>${esc(t.done)}</button></span>
+        </span>`;
+      }
+      return `${ink ? `<span class="of-v of-v--sig" role="img" aria-label="${esc(t.signatureOf + who)}" style="${pos(B[key])}">${inkSvg(ink)}</span>`
+          : `<span class="of-tag of-tag--sign" style="${pos(B[key])}" dir="${F.rtl ? "rtl" : "ltr"}">${esc(t.sign)}</span>`}
+        <button type="button" class="of-hot" data-sig="${esc(x.role)}" aria-label="${esc(who + t.signsHere)}" style="${pos(Z[key])}"></button>`;
+    }).join("") + pad : "";
+    /* what the seller certifies: the marks as they stand, and on the advisor's screen (ui.canMark) each option's
+       own words as the place to tap to change it. The customer's phone shows them and cannot change them */
+    const set = esignMarks(deal, formId);
+    const seller = (S.marks || []).map(g => `<span role="radiogroup" aria-label="${esc(g.key)}">${g.options.map(k =>
+      `${set[g.key] === k ? `<span class="of-v ${esignMarkCls(B[k])}" style="${pos(B[k])}">✕</span>` : set[g.key] ? "" : `<span class="of-tag" style="${pos(B[k])}"></span>`}${ui.canMark || S.marksBy === "signer"
+        ? `<button type="button" class="of-hot" data-mark="${esc(g.key)}:${esc(k)}" role="radio" aria-checked="${set[g.key] === k}" aria-label="${esc(k)}" style="${pos(Z[k])}"></button>` : ""}`).join("")}</span>`).join("");
+    return `${S.choices ? `<span role="radiogroup" aria-label="${esc(t.title)}">${S.choices.map(choice).join("")}</span>` : ""}${seller}${lines}`;
+  };
+
   docs.generic = (formId) => {
     if (formId === "reg") return docs.mv82();
+    if (esignForm(formId)) return docs.official(formId);
     const f = RIDE_PRICE_DATA.dealForms.find(x => x.id === formId) || { label: formId, group: "Deal Forms" };
     return shell(esc(f.label), `
       <p class="pd-note">This ${esc(f.group.toLowerCase().replace(/s$/, ""))} is part of the deal packet for the transaction referenced above.
@@ -17004,7 +17811,7 @@ function printCentreDocs(deal) {
   ];
   if (deal.trade.rebates > 0) core.push({ key: "rebates", icon: "dollar", label: "Applied Rebates", note: `${money(deal.trade.rebates)} customer cash` /* its kind on the row (KA-019, §17b) */ });
   if (deal.quotes && deal.quotes.length) core.push({ key: "quote", icon: "sparkle", label: "Saved Quote", note: `${deal.quotes.length} saved` });
-  const selected = deal.forms.selected.map(fid => RIDE_PRICE_DATA.dealForms.find(f => f.id === fid)).filter(Boolean);
+  const selected = deal.forms.selected.filter(fid => dealFormFits(deal, fid)).map(fid => RIDE_PRICE_DATA.dealForms.find(f => f.id === fid));
   return { core, selected };
 }
 
@@ -17106,7 +17913,7 @@ route("print/:id/:doc", ({ id, doc }) => {
        printable headed "not-a-real-form" — a document describing something
        that does not exist. Validate against the catalog and redirect. */
     const fid = doc.slice(5);
-    if (!RIDE_PRICE_DATA.dealForms.some(f => f.id === fid)) return redirect(`#/forms/${deal.id}`);
+    if (!dealFormFits(deal, fid)) return redirect(`#/forms/${deal.id}`);
     html = docs.generic(fid);
   } else if (docs[doc]) {
     html = docs[doc]();

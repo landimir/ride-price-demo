@@ -25,8 +25,38 @@ const RIDE_PRICE_DATA = {
     address: "321 Northern Blvd, Long Island City, NY 11101",
     /* 555 is the reserved range for fiction; the number here before it was a
        real, assignable line and this is a fictional dealership (no-PII rule) */
-    phone: "(718) 555-0188"
+    phone: "(718) 555-0188",
+    /* the city's used car dealer licence, which the cancellation option prints. Patently fictional, like the
+       phone: seven zeros cannot be a licence the city issued */
+    dcwpLicense: "0000000-DCWP",
+    /* when the showroom closes on a weekday, 24-hour "HH:MM". The cancellation option's deadline is the close of
+       business on a weekday, so the form needs it; fictional, like the rest of the dealership */
+    weekdayClose: "21:00",
+    /* how a stock number says the car is used: it starts with this letter (U19834; the certified cars too). The
+       owner, 2026-11-10: "A used car buyers guide is only for a car that is used, not a new vehicle. The best way is
+       to find out if it has a used car stock number." A form marked usedOnly in dealForms is offered only then */
+    usedStockPrefix: "U"
   },
+
+  /* New York's legal holidays (General Construction Law §24), which a weekday count skips: the cancellation option's
+     deadline is "the second weekday, not counting legal holidays". A date holiday that falls on a Sunday moves to the
+     Monday (§24); Flag Day is always a Sunday, so it never lands on a weekday and is left out. `nth: -1` is the last
+     such weekday of the month. Weekdays are 0 Sunday to 6 Saturday; months are 1 to 12 */
+  nyLegalHolidays: [
+    { name: "New Year's Day", month: 1, day: 1 },
+    { name: "Martin Luther King Jr. Day", month: 1, weekday: 1, nth: 3 },
+    { name: "Lincoln's Birthday", month: 2, day: 12 },
+    { name: "Washington's Birthday", month: 2, weekday: 1, nth: 3 },
+    { name: "Memorial Day", month: 5, weekday: 1, nth: -1 },
+    { name: "Juneteenth", month: 6, day: 19 },
+    { name: "Independence Day", month: 7, day: 4 },
+    { name: "Labor Day", month: 9, weekday: 1, nth: 1 },
+    { name: "Columbus Day", month: 10, weekday: 1, nth: 2 },
+    { name: "Election Day", month: 11, election: true },
+    { name: "Veterans Day", month: 11, day: 11 },
+    { name: "Thanksgiving Day", month: 11, weekday: 4, nth: 4 },
+    { name: "Christmas Day", month: 12, day: 25 }
+  ],
 
   /* other advisors — they appear in vehicle-contention states only (seed
      v025); names chosen not to collide with customers or props */
@@ -293,7 +323,10 @@ const RIDE_PRICE_DATA = {
     { stock: "U19834", colorCode: "GY", weight: 3591, seats: 5, cyl: 4, fuel: "G", vin: "5NMS3CAD3LH204577", year: 2020, make: "Hyundai", model: "Santa Fe", trim: "SEL 2.4", body: "SUV", type: "Used",
       msrp: 24990, selling: 23990, includedOptions: 0, miles: 31240, ext: "Machine Gray", int: "Black", drive: "AWD", engine: "2.4L I4", mpg: "21/27",
       emoji: "🚙", hue: 270,
-      blurb: "One owner, clean history, new tires, remaining powertrain warranty." },
+      blurb: "One owner, clean history, new tires, remaining powertrain warranty.",
+      /* the Buyers Guide's "manufacturer's warranty still applies": its listing says the powertrain warranty remains.
+         A used car without this field is not known to have one, and the box is left open */
+      factoryWarranty: true },
     { stock: "U20641", colorCode: "WH", weight: 3582, seats: 5, cyl: 4, fuel: "G", vin: "WBA5R7C55KAJ81226", year: 2019, make: "BMW", model: "3 Series", trim: "330i xDrive", body: "Sedan", type: "CPO",
       msrp: 31490, selling: 30490, includedOptions: 0, miles: 27882, ext: "Alpine White", int: "Oyster", drive: "AWD", engine: "2.0L Turbo I4", mpg: "25/34",
       emoji: "🚗", hue: 195,
@@ -322,6 +355,394 @@ const RIDE_PRICE_DATA = {
     "Additional authorized drivers are subject to all of the obligations and responsibilities as set forth in this Agreement."
   ],
 
+  /* Forms the app prints as they were published, pre-filled from the deal (owner, 2026-11-10: "The whole point is to use
+     forms that have already been generated, not to recreate them, unless I tell you so"). Each page is the publisher's
+     own PDF page, converted to a vector image (pdftocairo -svg) and kept under assets/forms/. `size` is the page in PDF
+     points; each box is [x1, y1, x2, y2] in points from the bottom-left corner, read from the PDF's own fillable fields,
+     so a value lands where the form's author put the field. Which boxes are filled follows the library's filled
+     sample: a redacted box is filled, an open one is left for the pen (RULES.md §3). */
+  /* New York's used car lemon law (General Business Law §198-b) as the Buyers Guide discloses it, every term from the
+     knowledge library (the owner, 2026-11-10: "Search for the answers inside the knowledge library."). A dealer must
+     give a written warranty on a used car bought primarily for personal or household use that costs $1,500 or more
+     (the statute exempts a car "sold for less than one thousand five hundred dollars"; the Bill of Rights says "more
+     than $1,500", and at exactly $1,500 the statute, the more protective reading, is followed),
+     covering the engine, transmission, drive axle, brakes, radiator, steering and alternator (the city's Used Car Bill
+     of Rights, right 5). Its length by the car's mileage, in the words of the sample New York sales contract
+     (01_Combined_Sample_Transaction_Forms.pdf, page 2, "Used Vehicle Limited Warranty"): "36,000 miles or less, the
+     warranty is for 90 days or 4,000 miles, whichever comes first. 36,001 to 79,999 miles, the warranty is for 60
+     days or 3,000 miles, whichever comes first. 80,000 to 100,000 miles, the warranty is for 30 days or 1,000 miles,
+     whichever comes first." The Bill of Rights says "fewer than 100,000 miles"; the contract covers 100,000 itself,
+     and the Buyers Guide follows the contract it becomes part of ("Information on the window form overrides any
+     contrary provisions in the contract of sale"), since a warranty beyond the law's is always allowed.
+     RIDE_PRICE_CALC.nyUsedWarranty() reads this */
+  nyUsedWarranty: {
+    minPrice: 1500, maxMiles: 100000, labor: 100, parts: 100,
+    /* the statute's own list, section 198-b(b)(2): the Bill of Rights names the first seven and stops; the statute
+       goes on to the generator, the starter and the ignition system excluding the battery (CodeRabbit on #275; the
+       owner, 2026-11-11: "Go with knowledge based on the New York law.") */
+    systems: ["Engine", "Transmission", "Drive axle", "Brakes", "Radiator", "Steering", "Alternator", "Generator", "Starter", "Ignition system excluding the battery"],
+    tiers: [{ upTo: 36000, days: 90, miles: 4000 }, { upTo: 79999, days: 60, miles: 3000 }, { upTo: 100000, days: 30, miles: 1000 }]
+  },
+
+  /* the words the app itself puts beside an official form while it is signed (the tags, the pad, the dock, the
+     customer's finish), in each language the library publishes a form in. A form's own language entry (`t`) adds
+     its title and anything only it says, and wins over these. Written for this app, not the city's: a native
+     speaker should read them */
+  formWords: {
+    en: { sign: "Sign", clear: "Clear", done: "Done", finish: "Finish", fit: "Fit page", and: " and ", signOne: " signs on the line", signMany: " sign on the line", thanks: "Thank you, ", signsHere: " signs here", signatureOf: "Signature of " },
+    es: { sign: "Firme", clear: "Borrar", done: "Listo", finish: "Finalizar", fit: "Ver página completa", and: " y ", signOne: " firma en la línea", signMany: " firman en la línea", thanks: "Gracias, ", signsHere: " firma aquí", signatureOf: "Firma de " },
+    ar: { sign: "وقّع", clear: "مسح", done: "تم", finish: "إنهاء", fit: "عرض الصفحة كاملة", and: " و", signOne: " يوقّع على السطر", signMany: " يوقّعان على السطر", thanks: "شكرًا، ", signsHere: " يوقّع هنا", signatureOf: "توقيع " },
+    bn: { sign: "স্বাক্ষর", clear: "মুছুন", done: "সম্পন্ন", finish: "শেষ করুন", fit: "পুরো পৃষ্ঠা দেখুন", and: " ও ", signOne: " লাইনে স্বাক্ষর করুন", signMany: " লাইনে স্বাক্ষর করুন", thanks: "ধন্যবাদ, ", signsHere: " এখানে স্বাক্ষর করুন", signatureOf: "স্বাক্ষর: " },
+    zh: { sign: "簽名", clear: "清除", done: "完成", finish: "提交", fit: "查看整頁", and: "和", signOne: "，請在線上簽名", signMany: "，請在線上簽名", thanks: "謝謝，", signsHere: "在此簽名", signatureOf: "簽名：" },
+    fr: { sign: "Signer", clear: "Effacer", done: "OK", finish: "Terminer", fit: "Voir la page entière", and: " et ", signOne: " signe sur la ligne", signMany: " signent sur la ligne", thanks: "Merci, ", signsHere: " signe ici", signatureOf: "Signature de " },
+    ht: { sign: "Siyen", clear: "Efase", done: "Oke", finish: "Fini", fit: "Wè tout paj la", and: " ak ", signOne: " siyen sou liy lan", signMany: " siyen sou liy lan", thanks: "Mèsi, ", signsHere: " siyen la a", signatureOf: "Siyati " },
+    ko: { sign: "서명", clear: "지우기", done: "완료", finish: "제출", fit: "전체 페이지 보기", and: ", ", signOne: " 님, 줄에 서명해 주세요", signMany: " 님, 줄에 서명해 주세요", thanks: "감사합니다, ", signsHere: " 님 서명", signatureOf: "서명: " },
+    pl: { sign: "Podpisz", clear: "Wyczyść", done: "Gotowe", finish: "Zakończ", fit: "Pokaż całą stronę", and: " i ", signOne: " podpisuje na linii", signMany: " podpisują na linii", thanks: "Dziękujemy, ", signsHere: " podpisuje tutaj", signatureOf: "Podpis: " },
+    ru: { sign: "Подписать", clear: "Очистить", done: "Готово", finish: "Завершить", fit: "Показать всю страницу", and: " и ", signOne: " подписывает на линии", signMany: " подписывают на линии", thanks: "Спасибо, ", signsHere: " подписывает здесь", signatureOf: "Подпись: " },
+    ur: { sign: "دستخط", clear: "مٹائیں", done: "ہو گیا", finish: "مکمل کریں", fit: "پورا صفحہ دیکھیں", and: " اور ", signOne: " لائن پر دستخط کریں", signMany: " لائن پر دستخط کریں", thanks: "شکریہ، ", signsHere: " یہاں دستخط کریں", signatureOf: "دستخط: " }
+  },
+
+  officialForms: {
+    /* the NYC Department of Consumer and Worker Protection's used car contract cancellation option, legal size, in
+       every language the knowledge library holds it in (the release's zip: Used-Car-Contract-Cancellation-Option.pdf,
+       numbered copy 38, and its -Spanish.pdf, numbered copy 37). The city requires the form in the language the
+       contract was negotiated in, so the deal carries which one (deal.cancelOptLang), and every language is
+       pre-filled, chosen and signed the same way (owner, 2026-11-10: "All the cancellation options in a different
+       language need to be pre-filled as well, with the same functions"). A language is its pages, its own boxes and
+       zones (each translation is laid out differently), the locale its dates are written in, and the few words the
+       app itself puts beside the form while it is signed (`t`). The filled sample (library 01, pages 6 and 7) fills
+       the parties, the vehicle, the date of sale and the deadline, and leaves every choice, signature, notice and
+       the trade-in and dealer sections open. No deal number and no customer number are put on a form (the owner,
+       the same day: "Do not add a customer number or a deal number to the forms").
+       boxes: where a value or mark lands. The two check boxes are the form's own fields; it has no fields on the
+       signature lines, so those boxes sit on the lines above the printed labels, read from the page's text.
+       zones: where a finger lands while it is signed on screen, wider than the mark it sets: a choice's zone covers
+       its check box, its heading and its paragraph; a signature's zone covers its line and the label under it. */
+    cancelopt: {
+      size: [612, 1008],
+      langs: {
+        en: {
+          label: "English", locale: "en-US",
+          pages: ["assets/forms/nyc-cancel-option-p1.svg", "assets/forms/nyc-cancel-option-p2.svg"],
+          boxes: {
+            buyer: [10, 864, 305, 886], cobuyer: [307, 864, 603, 886],
+            dealer: [10, 823, 463, 845], license: [466, 823, 602, 851],
+            year: [10, 764, 59, 785], make: [63, 763, 149, 785], model: [155, 764, 249, 783], vin: [257, 763, 449, 781],
+            sold: [466, 765, 602, 813], deadline: [13, 733, 599, 752],
+            accept: [15, 400, 33, 418], decline: [313, 400, 331, 418],
+            acceptBuyer: [59, 351, 300, 371], acceptCo: [59, 321, 300, 341],
+            declineBuyer: [355, 351, 596, 371], declineCo: [355, 321, 596, 341]
+          },
+          zones: {
+            accept: [10, 370, 306, 426], decline: [306, 370, 602, 426],
+            acceptBuyer: [59, 337, 300, 370], acceptCo: [59, 304, 300, 337],
+            declineBuyer: [355, 337, 596, 370], declineCo: [355, 304, 596, 337]
+          },
+          t: {
+            title: "Cancellation option", sign: "Sign", clear: "Clear", done: "Done", finish: "Finish", fit: "Fit page",
+            choose: "Choose accept or decline on the form", and: " and ", signOne: " signs on the line", signMany: " sign on the line",
+            accepting: "Accepting the option", declining: "Declining the option",
+            acceptLabel: "Accept the option", declineLabel: "Decline the option", signsHere: " signs here", signatureOf: "Signature of ",
+            thanks: "Thank you, ", youAccepted: "You accepted the cancellation option", youDeclined: "You declined the cancellation option"
+          }
+        },
+        es: {
+          label: "Español", locale: "es-US",
+          /* this translation's last line sits 26 points from the foot of page 1: the marker is drawn shorter */
+          pages: ["assets/forms/nyc-cancel-option-es-p1.svg", "assets/forms/nyc-cancel-option-es-p2.svg"],
+          boxes: {
+            buyer: [15, 842, 305, 862], cobuyer: [308, 842, 598, 862],
+            dealer: [15, 802, 461, 823], license: [463, 802, 597, 822],
+            year: [15, 746, 65, 766], make: [66, 748, 152, 766], model: [154, 748, 226, 765], vin: [231, 748, 458, 763],
+            sold: [463, 748, 597, 792], deadline: [13, 719, 599, 736],
+            accept: [20, 358, 38, 376], decline: [341, 358, 359, 376],
+            acceptBuyer: [51, 310, 273, 327], acceptCo: [51, 283, 273, 300],
+            declineBuyer: [370, 310, 592, 327], declineCo: [370, 283, 592, 300]
+          },
+          zones: {
+            accept: [18, 332, 322, 384], decline: [322, 332, 600, 384],
+            acceptBuyer: [51, 299, 273, 332], acceptCo: [51, 266, 273, 299],
+            declineBuyer: [370, 299, 592, 332], declineCo: [370, 266, 592, 299]
+          },
+          t: {
+            title: "Opción de cancelación", sign: "Firme", clear: "Borrar", done: "Listo", finish: "Finalizar", fit: "Ver página completa",
+            choose: "Elija aceptar o rechazar en el formulario", and: " y ", signOne: " firma en la línea", signMany: " firman en la línea",
+            accepting: "Acepta la opción", declining: "Rechaza la opción",
+            acceptLabel: "Aceptar la opción", declineLabel: "Rechazar la opción", signsHere: " firma aquí", signatureOf: "Firma de ",
+            thanks: "Gracias, ", youAccepted: "Aceptó la opción de cancelación", youDeclined: "Rechazó la opción de cancelación"
+          }
+        }
+      }
+    },
+    /* the city's Used Car Consumer Bill of Rights (DCWP, 07/2022), legal size, in all 11 languages the knowledge
+       library holds (the release's zip, Consumer-Bill-of-Rights-Used-Car-<Language>.pdf; numbered copies 05 to 15).
+       The owner, 2026-11-10: "Pre-fill it, all 11 languages". It carries no box for the deal, so pre-filling it is
+       giving the customer the city's own pages in the deal's language; the one thing written on it is the line at
+       the foot of page 2, "Consumer Initials or Signature", which the buyer signs with a finger. The label is a heading
+       over a drawn line some 38 points below it: `sign` stands on that line and reaches up to the label, both read per
+       language from its PDF (in Arabic and Urdu they sit on the left); its zone takes in the line, the label and 10
+       points each side, so the pad that opens over the line still fits a phone's screen when zoomed. Each page 1
+       carries the city's photo banner, re-saved as JPEG inside the vector page (the text stays vector). The title (`t.title`) is the
+       city's own heading in that language. */
+    billrights: {
+      size: [612, 1008],
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/nyc-bill-of-rights-en-p1.svg", "assets/forms/nyc-bill-of-rights-en-p2.svg"],
+          boxes: { sign: [286, 742, 556, 768] }, zones: { sign: [276, 727, 566, 778] }, t: { title: "Used Car Consumer Bill of Rights" } },
+        es: { label: "Español", locale: "es-US",
+          pages: ["assets/forms/nyc-bill-of-rights-es-p1.svg", "assets/forms/nyc-bill-of-rights-es-p2.svg"],
+          boxes: { sign: [286, 625, 556, 651] }, zones: { sign: [276, 610, 566, 662] }, t: { title: "Declaración de derechos del consumidor en relación con carros usados" } },
+        ar: { label: "العربية", locale: "ar", rtl: true,
+          pages: ["assets/forms/nyc-bill-of-rights-ar-p1.svg", "assets/forms/nyc-bill-of-rights-ar-p2.svg"],
+          boxes: { sign: [56, 784, 326, 810] }, zones: { sign: [46, 769, 336, 819] }, t: { title: "لائحة حقوق المستهلكين للسيارات المستعملة" } },
+        bn: { label: "বাংলা", locale: "bn",
+          pages: ["assets/forms/nyc-bill-of-rights-bn-p1.svg", "assets/forms/nyc-bill-of-rights-bn-p2.svg"],
+          boxes: { sign: [282, 728, 553, 754] }, zones: { sign: [272, 713, 563, 763] }, t: { title: "ব্যবহৃত গাড়ির ক্রেতাদের অধিকারের বিল" } },
+        zh: { label: "繁體中文", locale: "zh-Hant",
+          pages: ["assets/forms/nyc-bill-of-rights-zh-p1.svg", "assets/forms/nyc-bill-of-rights-zh-p2.svg"],
+          boxes: { sign: [286, 791, 556, 817] }, zones: { sign: [276, 776, 566, 828] }, t: { title: "二手汽車消費者權利法案" } },
+        fr: { label: "Français", locale: "fr",
+          pages: ["assets/forms/nyc-bill-of-rights-fr-p1.svg", "assets/forms/nyc-bill-of-rights-fr-p2.svg"],
+          boxes: { sign: [286, 605, 556, 631] }, zones: { sign: [276, 590, 566, 642] }, t: { title: "Véhicules d’occasion : Déclaration des droits du consommateur" } },
+        ht: { label: "Kreyòl Ayisyen", locale: "ht",
+          pages: ["assets/forms/nyc-bill-of-rights-ht-p1.svg", "assets/forms/nyc-bill-of-rights-ht-p2.svg"],
+          boxes: { sign: [286, 734, 556, 760] }, zones: { sign: [276, 719, 566, 771] }, t: { title: "Deklarasyon Dwa Konsomatè pou Machin Dezyèm Men" } },
+        ko: { label: "한국어", locale: "ko",
+          pages: ["assets/forms/nyc-bill-of-rights-ko-p1.svg", "assets/forms/nyc-bill-of-rights-ko-p2.svg"],
+          boxes: { sign: [286, 763, 556, 789] }, zones: { sign: [276, 748, 566, 797] }, t: { title: "중고차 소비자의 권리" } },
+        pl: { label: "Polski", locale: "pl",
+          pages: ["assets/forms/nyc-bill-of-rights-pl-p1.svg", "assets/forms/nyc-bill-of-rights-pl-p2.svg"],
+          boxes: { sign: [286, 601, 556, 627] }, zones: { sign: [276, 586, 566, 636] }, t: { title: "Karta praw konsumenta nabywającego używany samochód" } },
+        ru: { label: "Русский", locale: "ru",
+          pages: ["assets/forms/nyc-bill-of-rights-ru-p1.svg", "assets/forms/nyc-bill-of-rights-ru-p2.svg"],
+          boxes: { sign: [286, 483, 556, 509] }, zones: { sign: [276, 468, 566, 519] }, t: { title: "Билль о правах потребителей при покупке подержанного автомобиля" } },
+        ur: { label: "اردو", locale: "ur", rtl: true,
+          pages: ["assets/forms/nyc-bill-of-rights-ur-p1.svg", "assets/forms/nyc-bill-of-rights-ur-p2.svg"],
+          boxes: { sign: [56, 622, 326, 648] }, zones: { sign: [46, 607, 336, 656] }, t: { title: "پرانی کار صارفین کے حقوق کا بل" } }
+      }
+    },
+    /* the FTC Buyers Guide (16 C.F.R. 455), letter size: the FTC's own blank fillable form, from the knowledge library
+       (cfr_buyers_guides_english.pdf). The owner, 2026-11-10: "I updated a better form than that one in the releases
+       the knowledge library. Check the new form that I uploaded. CFR buyers guide English." It replaced a car maker's
+       certified sticker that had boxes printed with an X and the maker's name at its foot; this one is blank and
+       unbranded, so nothing is covered. Its three pages are the "As Is" front, the "Implied Warranties Only" front (for
+       a state that bars As Is sales; New York does not, so it is not used) and the back: the app prints the As Is
+       front and the back. Every box below is the form's own field (VehicleMake, Model, Year, VIN, Warranty, Labor,
+       Parts, SystemsCovered1 to 5, Duration1 to 5, NonDealerWarranty, ServiceContract, DealerName, DealerAddress,
+       DealerPhone), in PDF points from the bottom-left. The first request: "Let's work on the buyer's guide. Make sure
+       that you know what needs to be pre-filled based on the deal." What the deal fills, by the federal rule and the
+       FTC's dealer guide in the library (NIADA-Dealer-Guide-Used-Cars.pdf, pages 2 to 8): the vehicle on the front; the
+       warranty section, which New York fills with the warranty its law requires (the owner's answer: "Fill it from
+       the deal"; nyUsedWarranty below); the non-dealer warranties from the vehicle; and on the back the dealership's
+       name, address and telephone. Left open: DealerEmail (the dealership keeps none) and ComplaintContact (the owner:
+       "We'll come back to this. Depending on the dealership, they're going to have an assigned rep"). The rule's
+       optional receipt line ("I hereby acknowledge receipt of the Buyers Guide at the closing of this sale"), which the
+       owner chose, is printed in the back's open space above the dealer box and signed by finger. */
+    buyersguide: {
+      size: [612, 792], paper: "letter",
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/ftc-buyers-guide-en-front.svg", "assets/forms/ftc-buyers-guide-en-back.svg"],
+          boxes: {
+            make: [75.7, 642.3, 198.2, 660.3], model: [198.9, 642.3, 289.6, 660.3], year: [290.6, 642.3, 381.4, 660.3], vin: [382.7, 642.3, 537.6, 660.3],
+            asIs: [81.2, 573.9, 103.2, 595.9], dealer: [81.2, 523.8, 103.2, 545.8], full: [95.0, 506.1, 103.0, 514.1], limited: [95.0, 488.1, 103.0, 496.1],
+            labor: [272.5, 484.0, 299.5, 497.2], parts: [361.0, 484.0, 388.0, 497.2],
+            systemsLines: [[79.2, 417.6, 295.2, 432.0], [79.2, 402.5, 295.2, 416.9], [79.2, 387.5, 295.2, 401.9], [79.2, 372.4, 295.2, 386.8], [79.2, 357.3, 295.2, 371.7]],
+            durationLines: [[309.6, 417.6, 525.6, 432.0], [309.6, 402.5, 525.6, 416.9], [309.6, 387.5, 525.6, 401.9], [309.6, 372.4, 525.6, 386.8], [309.6, 357.3, 525.6, 371.7]],
+            mfr: [81.3, 320.7, 89.3, 328.7], mfrUsed: [81.3, 297.2, 89.3, 305.2], other: [81.3, 280.8, 89.3, 288.8], service: [81.3, 230.9, 89.3, 238.9],
+            /* the back's three fields, set on their printed lines (194, 169 and 144 points) under their labels: the
+               PDF's own field boxes hang 3 points below those lines, so the values would sit on the line */
+            dealerName: [90.0, 195.0, 522.0, 208.4], address: [90.0, 170.0, 522.0, 183.4], phone: [90.0, 145.0, 288.8, 158.4],
+            /* the receipt line goes in the complaints-contact space, as the FTC's dealer guide in the library says it
+               must (NIADA-Dealer-Guide-Used-Cars.pdf, page 2: "The signature line and the required disclosure must
+               appear in the space provided for the name of the individual to be contacted in the event of complaints
+               after the sale"; the owner, 2026-11-11: "Follow the FTC guide at all times."). That space is the band
+               on the form's line at 119 points, under its label: the rule's sentence on the left, the buyer's
+               signature on the right, standing on that printed line, "Buyer signature" under it. The label's row
+               keeps its right side (complaints, below) for the assigned rep's name, still to come */
+            ack: [90, 119.8, 312, 133.4], ackLabel: [318, 109.5, 522, 118.5],
+            sign: [318, 119.8, 522, 133.4],
+            complaints: [258, 134, 522, 144]
+          },
+          /* the tap target and the phone's zoom take the whole complaints-contact space, so the buyer reads the
+             sentence while signing; the pad opens over that width, taller than the line, as its own size would be
+             too small to draw in */
+          zones: { sign: [78, 104, 530, 147] },
+          pads: { sign: [80, 8, 526, 290] },
+          t: { title: "Buyers Guide" } }
+      }
+    },
+    /* the New York DMV's Odometer and Damage Disclosure Statement, MV-103 (5/25), letter size, one page: the DMV's
+       own fillable form from the knowledge library (mv103.pdf; the numbered copy 44 is a scan of the same form).
+       The owner, 2026-11-11: "Odometer & Damage Disclosure", "Pre-fill it". This entry is the statement for the car
+       the customer buys: the dealership is the seller and the buyer the new owner. (The trade-in's statement, where
+       the customer is the seller, is its own step, on the owner's word: "Sold car first, trade-in after".)
+       Every box is the form's own field, in PDF points from the bottom-left. The deal fills the odometer reading in
+       its six cells, the vehicle, the seller (the dealership) and the new owner (the buyer). The seller's check
+       boxes (how many digits the odometer has; actual mileage, over its limits, or not the actual mileage; wrecked or
+       not) are set from the car's record and the advisor can change them on the form before the customer signs (the
+       owner: "From the car's record, changeable"). The seller's signature and its date are left for the pen (the
+       owner: "Leave it for the pen"). The buyer signs the New Owner's Signature line with a finger; the date beside
+       it is the day signed. The two blanks before "has five digits" and "has six digits" are left open.
+       zones: where a finger lands. A check box's zone takes in its words; the signature's is the whole new owner
+       block, so a phone zooms to it, and `pads` gives the pad room the 15-point line does not. */
+    mv103: {
+      size: [612, 792], paper: "letter",
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/nys-mv103-en.svg"],
+          boxes: {
+            reading: [49.1, 529.0, 153.6, 550.9],
+            /* the check boxes as they are drawn: the form's own fields reach past the printed squares, up and right */
+            five: [210.5, 536.0, 221.0, 546.5], six: [210.2, 508.0, 220.7, 518.5],
+            actual: [53.4, 478.4, 63.9, 488.9], exceeds: [53.4, 440.5, 63.9, 451.0], notActual: [53.4, 398.5, 63.9, 409.0],
+            damaged: [333.0, 297.8, 352.6, 317.2], notDamaged: [430.8, 297.8, 450.4, 317.2],
+            year: [36.8, 197.9, 108.8, 212.4], make: [110.3, 197.9, 190.4, 213.1], model: [191.2, 197.9, 267.2, 212.4],
+            body: [267.8, 197.9, 329.2, 211.6], vin: [329.7, 197.9, 575.7, 212.0],
+            sellerName: [297.4, 173.2, 575.6, 186.3], sellerStreet: [36.7, 148.7, 575.3, 162.3], sellerCity: [36.5, 124.4, 330.1, 138.3],
+            sellerState: [330.7, 124.4, 384.8, 138.6], sellerZip: [385.3, 124.4, 482.0, 138.5],
+            ownerName: [297.3, 99.7, 575.3, 114.3], ownerStreet: [36.7, 75.2, 575.3, 88.9], ownerCity: [36.6, 51.2, 330.1, 65.7],
+            ownerState: [330.7, 51.3, 386.1, 65.5], ownerZip: [386.8, 51.2, 483.2, 65.7], ownerDate: [484.1, 51.2, 575.6, 67.0],
+            sign: [52, 99.7, 294, 114.3]
+          },
+          zones: {
+            five: [204, 527, 420, 559], six: [204, 495, 420, 527],
+            actual: [46, 462, 580, 496], exceeds: [46, 424, 580, 459], notActual: [46, 384, 580, 418],
+            damaged: [326, 292, 424, 326], notDamaged: [425, 292, 580, 326],
+            sign: [30, 86, 300, 128]
+          },
+          pads: { sign: [34, 8, 296, 196] },
+          t: { title: "Odometer and Damage Disclosure Statement" } }
+      }
+    },
+    /* the same DMV form, MV-103, for the trade-in (the owner, 2026-11-11: "Go, build the trade-in version"): the
+       customer is the seller and the dealership the new owner, so everything swaps sides. The deal fills the
+       trade-in's reading and vehicle, the customer as seller and the dealership as new owner. The statements are the
+       seller's, and here the seller is the customer: the customer taps them on the form (the six-digit box comes
+       checked, as nearly every odometer has six; the mileage and the wrecked statements are the customer's to make,
+       so they come open and tagged), then signs the Seller's Signature line with a finger; the date beside it is the
+       day signed. The new owner's signature and date, the dealership's, are left for the pen, as the dealership's
+       line is on the sold car's statement. Same page and the same fields as mv103; only the signature line, its
+       zone and its pad move up to the seller's block. */
+    odometer: {
+      size: [612, 792], paper: "letter",
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/nys-mv103-en.svg"],
+          boxes: {
+            reading: [49.1, 529.0, 153.6, 550.9],
+            five: [210.5, 536.0, 221.0, 546.5], six: [210.2, 508.0, 220.7, 518.5],
+            actual: [53.4, 478.4, 63.9, 488.9], exceeds: [53.4, 440.5, 63.9, 451.0], notActual: [53.4, 398.5, 63.9, 409.0],
+            damaged: [333.0, 297.8, 352.6, 317.2], notDamaged: [430.8, 297.8, 450.4, 317.2],
+            year: [36.8, 197.9, 108.8, 212.4], make: [110.3, 197.9, 190.4, 213.1], model: [191.2, 197.9, 267.2, 212.4],
+            body: [267.8, 197.9, 329.2, 211.6], vin: [329.7, 197.9, 575.7, 212.0],
+            sellerName: [297.4, 173.2, 575.6, 186.3], sellerStreet: [36.7, 148.7, 575.3, 162.3], sellerCity: [36.5, 124.4, 330.1, 138.3],
+            sellerState: [330.7, 124.4, 384.8, 138.6], sellerZip: [385.3, 124.4, 482.0, 138.5], sellerDate: [482.9, 124.4, 575.3, 138.9],
+            ownerName: [297.3, 99.7, 575.3, 114.3], ownerStreet: [36.7, 75.2, 575.3, 88.9], ownerCity: [36.6, 51.2, 330.1, 65.7],
+            ownerState: [330.7, 51.3, 386.1, 65.5], ownerZip: [386.8, 51.2, 483.2, 65.7],
+            sign: [52, 173.2, 294, 187.8]
+          },
+          zones: {
+            five: [204, 527, 420, 559], six: [204, 495, 420, 527],
+            actual: [46, 462, 580, 496], exceeds: [46, 424, 580, 459], notActual: [46, 384, 580, 418],
+            damaged: [326, 292, 424, 326], notDamaged: [425, 292, 580, 326],
+            /* each group of statements, as a phone zooms to it before a box is chosen */
+            group_digits: [200, 495, 420, 559], group_mileage: [40, 384, 330, 496], group_damage: [300, 286, 590, 330],
+            sign: [30, 160, 300, 202]
+          },
+          pads: { sign: [34, 82, 296, 270] },
+          t: { title: "Odometer and Damage Disclosure Statement", checkBoxes: "Check the boxes on the form" } }
+      }
+    },
+    /* the New Car Lemon Law Bill of Rights, Ride Price's own page (the owner, 2026-11-11: "Let's work on the New Car
+       Lemon Law Bill of Rights", "Create our own"). The library's copy (25) is a dealer's scan with nine of the ten
+       rights, typing slips and a click-to-sign box, and the law says the notice's text "shall be identical" to its
+       own: so the page is drawn by the app (`own`: no training-sample marks, it is no government form), with the
+       notice of General Business Law 198-a(m)(2) word for word from the library's guide
+       (new_car_lemon_law_guide.pdf, pages 22 and 23), in ten point bold type (the law asks eight at least). Under
+       it, a line that the buyer received it, the buyer's name, the vehicle and its VIN from the deal, and the
+       buyer's signature by finger with the day signed. New cars only (the owner): a stock number that is not a
+       used one. Boxes are PDF points from the bottom-left, as the page was drawn. */
+    lemonlaw: {
+      size: [612, 792], paper: "letter", own: true,
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/rp-new-car-lemon-law-en.svg"],
+          boxes: { buyer: [54, 106.5, 214, 121], vehicle: [226, 106.5, 392, 121], vin: [404, 106.5, 558, 121],
+            sign: [54, 52.5, 392, 78], date: [404, 52.5, 558, 67] },
+          zones: { sign: [44, 34, 402, 90] },
+          pads: { sign: [58, 8, 388, 200] },
+          t: { title: "New Car Lemon Law Bill of Rights" } }
+      }
+    },
+    /* the Limited Power of Attorney, Ride Price's own page (the owner, 2026-11-11: "Limited Power Attorney",
+       "Create our own"): the library holds two, both scans, one under an outside tag service's name (22) and one a
+       dealer's with its header blacked out (28). The page is in the words of 22, with no company on it but Ride
+       Price. The customer appoints the dealership (the owner: "Ride Price Motors") to apply for title and
+       registration of the vehicle described. The deal fills the customer's name and address, the dealership's name
+       and address as attorney-in-fact, and the vehicle's year, make and VIN; the date is the day signed. The
+       customer's address line is added to 22's words because the DMV asks a power of attorney to carry it (library:
+       NYS.DMV.CR-78.Regulations.pdf, MV-902's instructions: "name and address of person or company that gave POA").
+       A notary must witness the signature, so it is signed by finger on the advisor's tablet in the store and
+       never by text link (the owner: "Finger on the tablet, in the store"; SIGN_FORMS.lpoa.storeOnly); the notary's
+       date and signature are left for the pen. Boxes are PDF points from the bottom-left, as the page was drawn. */
+    lpoa: {
+      size: [612, 792], paper: "letter", own: true,
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/rp-limited-poa-en.svg"],
+          boxes: { date: [100, 654.5, 290, 669], giver: [112, 620.5, 540, 635], giverAddr: [90, 592.5, 540, 607],
+            agent: [72, 526.5, 540, 541], agentAddr: [90, 486.5, 540, 501],
+            year: [142, 248.5, 290, 263], make: [374, 248.5, 540, 263], vin: [222, 208.5, 540, 223],
+            sign: [72, 148.5, 380, 174] },
+          zones: { sign: [62, 130, 390, 186] },
+          pads: { sign: [76, 60, 376, 250] },
+          t: { title: "Limited Power of Attorney" } }
+      }
+    },
+    /* the two privacy notices of the knowledge library, Reference 1 (29) and Reference 2 (30), each pre-filled as it
+       is (the owner, 2026-11-11: "Privacy Notice is next"; "Please fill in both reference 1 and reference 2 there
+       together."; "Where it says the dealership that's where we input the dealership name."). Both are scans of a
+       dealer's notice in the federal "FACTS" layout with that dealer's name, logo and footer blacked out. Their pages
+       are the scans with those bars made white (`own`: no government form, so no training-sample marks), and the
+       dealership's name is written wherever a name was blacked out (`names`). Each notice keeps its own answers in
+       the sharing table; they differ, and are not the app's to choose. "Our Website" stays open (the dealership
+       keeps none). The customer signs by finger (the owner: "Finger signature").
+       Reference 1 ends "Delivered & Acknowledged Electronically ____" and "Consumer Name: ____": the signature goes
+       on the first line and the customer's name on the second.
+       Reference 2 ends "Received this notice on ____" and two lines marked "Signed:": the day signed goes on the
+       first; the buyer signs the left line and a co-buyer, when the deal has one, the right. */
+    privacy1: {
+      size: [612, 792], paper: "letter", own: true,
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/privacy-notice-1-en-p1.svg", "assets/forms/privacy-notice-1-en-p2.svg"],
+          names: [{ page: 0, box: [229, 728, 470, 743] }],
+          boxes: { consumer: [143, 55, 400, 70], sign: [256, 130, 400, 150] },
+          zones: { sign: [40, 110, 410, 166] },
+          pads: { sign: [60, 30, 400, 230] },
+          t: { title: "Privacy Notice" } }
+      }
+    },
+    privacy2: {
+      size: [612, 792], paper: "letter", own: true,
+      langs: {
+        en: { label: "English", locale: "en-US",
+          pages: ["assets/forms/privacy-notice-2-en-p1.svg", "assets/forms/privacy-notice-2-en-p2.svg"],
+          names: [{ page: 0, box: [218, 717, 314.5, 732] }, { page: 0, box: [415, 407, 520.5, 426] },
+            { page: 1, box: [100, 704, 191.5, 719] }, { page: 1, box: [100, 633, 191.5, 647] },
+            { page: 1, box: [291, 315, 388.5, 333] }, { page: 1, box: [291, 258, 388.5, 276] }, { page: 1, box: [291, 186, 388.5, 205] }],
+          boxes: { received: [164, 130, 452, 150], sign: [92, 53, 242, 79], coSign: [292, 53, 442, 79] },
+          /* the two lines sit side by side: each zone is its own half of the foot, and each pad stays inside it,
+             so a phone zoomed to one line shows that signer's pad whole */
+          zones: { sign: [30, 36, 248, 92], coSign: [250, 36, 580, 92] },
+          pads: { sign: [32, 8, 246, 196], coSign: [300, 8, 560, 196] },
+          t: { title: "Privacy Notice" } }
+      }
+    }
+  },
+
   /* `code` is the permanent wire number the deal-jacket marker prints on a
      document the app generated. Never renumber one and never reuse a retired
      code — old paper in a filing cabinet would start meaning something else. */
@@ -345,11 +766,32 @@ const RIDE_PRICE_DATA = {
     /* added 2026-08-16 with the jacket redesign — codes are permanent wire
        numbers, so new entries always take the next unused number */
     { id: "paystub", label: "Proof of Income (Paystub)", group: "Financing Forms", code: 17 },
-    { id: "odometer", label: "Odometer Disclosure Statement", group: "Trade-In Forms", code: 18 },
+    /* since 2026-11-11 the DMV's MV-103 for the trade-in, pre-filled (officialForms.odometer); a deal has it only
+       when it has a trade-in */
+    { id: "odometer", label: "Odometer Disclosure Statement", group: "Trade-In Forms", code: 18, tradeOnly: true },
     { id: "tradetitle", label: "Trade Title", group: "Trade-In Forms", code: 20 },
     { id: "tradereg", label: "Trade Registration", group: "Trade-In Forms", code: 21 },
     { id: "payoff", label: "Payoff Statement", group: "Trade-In Forms", code: 22 },
-    { id: "gapwaiver", label: "GAP Waiver / Addendum", group: "Financing Forms", code: 19 }
+    { id: "gapwaiver", label: "GAP Waiver / Addendum", group: "Financing Forms", code: 19 },
+    /* added 2026-11-10: the city's own form, pre-filled (officialForms.cancelopt, above) */
+    { id: "cancelopt", label: "Used Car Contract Cancellation Option", group: "Delivery Forms", code: 23, usedOnly: true },
+    /* added 2026-11-10: the city's own Bill of Rights in 11 languages, pre-filled (officialForms.billrights) */
+    { id: "billrights", label: "Used Car Consumer Bill of Rights", group: "Delivery Forms", code: 24, usedOnly: true },
+    /* added 2026-11-10: the FTC Buyers Guide, pre-filled from the deal (officialForms.buyersguide) */
+    { id: "buyersguide", label: "Buyers Guide", group: "Delivery Forms", code: 25, usedOnly: true },
+    /* added 2026-11-11: the DMV's MV-103 for the car the customer buys, pre-filled (officialForms.mv103). It goes
+       with any car, new or used. The older "odometer" entry above is the trade-in's statement, still to be built */
+    { id: "mv103", label: "Odometer and Damage Disclosure Statement", group: "Delivery Forms", code: 26 },
+    /* added 2026-11-11: Ride Price's own New Car Lemon Law Bill of Rights (officialForms.lemonlaw); new cars only */
+    { id: "lemonlaw", label: "New Car Lemon Law Bill of Rights", group: "Delivery Forms", code: 27, newOnly: true },
+    /* added 2026-11-11: Ride Price's own Limited Power of Attorney, the customer appointing the dealership for the
+       title and registration of the car bought (officialForms.lpoa). The older "poa" entry is the trade-in's, for a
+       trade titled to someone else */
+    { id: "lpoa", label: "Limited Power of Attorney", group: "Motor Vehicle Forms", code: 28 },
+    /* added 2026-11-11: the library's two privacy notices, each pre-filled as it is (officialForms.privacy1 and
+       privacy2). The older "privacy" entry above is the app's own placeholder, left as it was */
+    { id: "privacy1", label: "Privacy Notice (Reference 1)", group: "Delivery Forms", code: 29 },
+    { id: "privacy2", label: "Privacy Notice (Reference 2)", group: "Delivery Forms", code: 30 }
   ],
 
   /* the three documents a client sends through the text-request link (owner's

@@ -285,5 +285,64 @@ const RIDE_PRICE_CALC = (function () {
   const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money0 = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
-  return { creditTier, accessoriesTotal, productsTotal, productById, totalTaxRate, taxPct, totalFees, docFee, taxBreakdown, taxableBase, finance, lease, cash, onePay, calc, menuColumn, money, money0, round2, amortize };
+  /* ---------- the used car contract cancellation option's deadline ----------
+     The city's rule: no earlier than the close of business on the second weekday, not counting legal holidays, after
+     the sales contract is signed. Dates are local calendar days (the demo is a New York store on a New York clock). */
+  const ymd = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+  /* the weekday dates New York keeps as legal holidays in one year, as yyyymmdd numbers */
+  function nyHolidays(year, list) {
+    const out = new Set();
+    const nthWeekday = (month, weekday, nth) => {
+      if (nth > 0) {
+        const first = new Date(year, month - 1, 1);
+        return new Date(year, month - 1, 1 + ((weekday - first.getDay() + 7) % 7) + (nth - 1) * 7);
+      }
+      const last = new Date(year, month, 0);
+      return new Date(year, month - 1, last.getDate() - ((last.getDay() - weekday + 7) % 7));
+    };
+    (list || RIDE_PRICE_DATA.nyLegalHolidays).forEach(h => {
+      let d;
+      if (h.election) d = new Date(year, 10, nthWeekday(11, 1, 1).getDate() + 1); /* the Tuesday after the first Monday */
+      else if (h.weekday != null) d = nthWeekday(h.month, h.weekday, h.nth);
+      else {
+        d = new Date(year, h.month - 1, h.day);
+        if (d.getDay() === 0) d.setDate(d.getDate() + 1); /* a Sunday holiday is kept on the Monday (§24) */
+      }
+      out.add(ymd(d));
+    });
+    return out;
+  }
+
+  /* the earliest deadline the dealer may set for a sale signed on `signed` (a Date): the second weekday after it that
+     is not a legal holiday, at the showroom's weekday close ("HH:MM"). `holidays` is the holiday table to count by:
+     a signed form hands in the one it was signed under; otherwise today's (RIDE_PRICE_DATA.nyLegalHolidays) */
+  function cancelDeadline(signed, close, holidays) {
+    const d = new Date(signed.getFullYear(), signed.getMonth(), signed.getDate());
+    let counted = 0;
+    while (counted < 2) {
+      d.setDate(d.getDate() + 1);
+      const wd = d.getDay();
+      if (wd !== 0 && wd !== 6 && !nyHolidays(d.getFullYear(), holidays).has(ymd(d))) counted++;
+    }
+    const [hh, mm] = String(close || "17:00").split(":").map(Number);
+    d.setHours(hh, mm || 0, 0, 0);
+    return d;
+  }
+
+  /* the warranty New York requires on a used car, for the Buyers Guide: null where the law asks none (the car costs
+     less than $1,500, or has more than 100,000 miles), else the share of labor and parts, the systems, and the duration
+     for its mileage. The rule is RIDE_PRICE_DATA.nyUsedWarranty */
+  function nyUsedWarranty(miles, price) {
+    const R = RIDE_PRICE_DATA.nyUsedWarranty;
+    /* a blank mileage or price is unknown, not zero: nothing is claimed */
+    const num = (x) => x === null || x === undefined || String(x).trim() === "" ? NaN : Number(x);
+    const m = num(miles), p = num(price);
+    if (!isFinite(m) || !isFinite(p) || p < R.minPrice || m > R.maxMiles) return null;
+    const tier = R.tiers.find(t => m <= t.upTo);
+    if (!tier) return null;
+    return { labor: R.labor, parts: R.parts, systems: R.systems.slice(), days: tier.days, miles: tier.miles };
+  }
+
+  return { nyHolidays, cancelDeadline, nyUsedWarranty, creditTier, accessoriesTotal, productsTotal, productById, totalTaxRate, taxPct, totalFees, docFee, taxBreakdown, taxableBase, finance, lease, cash, onePay, calc, menuColumn, money, money0, round2, amortize };
 })();

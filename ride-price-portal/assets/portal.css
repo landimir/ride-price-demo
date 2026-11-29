@@ -6,6 +6,8 @@
   --app-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --navy: #262254;
+  /* the ink a value or a signature is written in on an official form: a pen's blue, not the brand's navy */
+  --form-ink: #0b2a6b;
   --navy-2: #322d6b;
   --navy-3: #1c1940;
   /* app chrome — the bar, the drawer and the fixed docks. One definition so
@@ -694,6 +696,98 @@ body[data-screen="desk"] .pagebar { display: none; }
   font-style: normal; font-size: 9px; line-height: 9px; text-align: center; font-weight: 600;
 }
 .mv-hint { font-size: 9.5px; color: #777; }
+/* a form printed as its publisher made it, pre-filled (officialForms in data.js, 2026-11-10). The page is the
+   publisher's image; every value sits in a box placed in percent of the page, and its type is sized in container
+   units, so the fill stays in its box at any width: 1pt of the form is 100/612 of the page's width. The preview
+   always shows the whole page at the screen's width: a page that scrolled sideways inside the preview read as cut
+   off on a phone (the owner, 2026-11-10: "Is it going to come out like that? Cut off?") */
+.of-doc { background: none; border: 0; box-shadow: none; padding: 0; max-width: 840px; }
+.of-page {
+  position: relative; container-type: inline-size; background: #fff;
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); margin: 0 0 18px; overflow: hidden;
+}
+.of-img { display: block; width: 100%; height: 100%; }
+.of-v {
+  position: absolute; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+  padding: 0 .4cqw; font: 600 1.5cqw/1.12 Arial, Helvetica, sans-serif; color: var(--form-ink); white-space: nowrap;
+}
+.of-v--two { font-size: 1.32cqw; }
+.of-v--sm { font-size: 1.36cqw; }
+.of-v--two span + span { font-weight: 500; }
+/* two lines in a box one line tall (the Buyers Guide's model and trim) */
+.of-v--tight { line-height: 1.1; padding-bottom: .1cqw; }
+.of-v--strong { font-size: 1.7cqw; font-weight: 700; }
+.of-v--mark { justify-content: center; align-items: center; padding: 0; font-size: 2.3cqw; font-weight: 800; }
+/* a mark in a small box (the Buyers Guide's 8-point boxes) */
+.of-v--mark-sm { font-size: 1.45cqw; }
+/* a name written into a scanned notice's own sentence (the privacy notices): the page's own black serif */
+.of-v.of-v--print { font: 700 1.85cqw/1.1 "Times New Roman", Times, serif; color: #000; padding: 0 .2cqw .15cqw; }
+/* a mark in a 20-point box (the MV-103's damage boxes) */
+.of-v--mark-md { font-size: 1.9cqw; }
+/* a reading written a digit to a cell (the MV-103's six-cell odometer box) */
+.of-v.of-v--comb { display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; justify-items: center; padding: 0; font-size: 2cqw; font-weight: 700; }
+/* a value that may run past a narrow box is let to shrink no further but is not clipped mid-letter */
+.of-v--fit { letter-spacing: -.02em; }
+.of-v--c { align-items: center; padding: 0; }
+/* words and rules the app prints on a form, set like the form's own small print */
+.of-text { position: absolute; display: flex; align-items: flex-end; font: 600 1.5cqw/1.2 Arial, Helvetica, sans-serif; color: #000; }
+.of-text--label { font-weight: 400; font-size: 1.3cqw; align-items: flex-start; }
+/* two lines in a space one line tall (the Buyers Guide's receipt sentence, in the complaints-contact space) */
+.of-text--fine { font-size: 1.05cqw; line-height: 1.1; }
+.of-v--sig { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1cqw; }
+.of-script { font: 400 2.6cqw/1 'Brush Script MT', 'Segoe Script', cursive; }
+.of-when { font-size: 1.1cqw; font-weight: 500; }
+/* the live layer while a form is signed on screen: tap zones over the form's own boxes and lines, and gold tags on
+   what is still to be tapped. The zones are see-through; only the tags and the marks draw */
+.of-live { position: absolute; inset: 0; }
+.of-hot { position: absolute; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: .5cqw; -webkit-tap-highlight-color: transparent; }
+.of-hot:focus-visible { outline: .35cqw solid var(--navy); outline-offset: .15cqw; }
+.of-tag {
+  position: absolute; box-sizing: border-box; pointer-events: none; border-radius: .4cqw;
+  background: color-mix(in srgb, var(--gold) 38%, transparent); outline: .3cqw solid var(--gold);
+}
+.of-tag--sign {
+  display: flex; align-items: center; padding: 0 .9cqw;
+  font: 700 1.5cqw/1 Arial, Helvetica, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #5a3d00;
+}
+.of-live .of-v { pointer-events: none; }
+/* a drawn signature on its line: the ink stands on the line and may rise above its box, as a pen's does */
+.of-v--sig { overflow: visible; }
+.of-ink { flex: none; height: 125%; max-width: 72%; overflow: visible; }
+.of-ink path { fill: none; stroke: var(--form-ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+/* the signature pad, opened on the line it signs (sigPad in app.js). --bar is the strip for Clear and Done */
+.of-pad {
+  --bar: max(44px, 5.6cqw);
+  position: absolute; z-index: 3; box-sizing: border-box; background: #fff; border-radius: 1cqw; overflow: hidden;
+  outline: .35cqw solid var(--gold); box-shadow: 0 .8cqw 3cqw rgba(0, 0, 0, .28);
+}
+.of-pad__ink { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar)); touch-action: none; cursor: crosshair; }
+.of-pad__base { position: absolute; left: 5%; right: 5%; bottom: calc(var(--bar) + 22%); border-bottom: 1px solid #8a879c; pointer-events: none; }
+/* what the signature says, shown on the pad when the form prints it too small to read on a screen */
+.of-pad__note { position: absolute; top: 10px; left: 14px; right: 14px; pointer-events: none; font: 600 max(13px, 1.6cqw)/1.3 var(--app-font, sans-serif); color: #3b3950; }
+.of-pad__bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); display: flex; justify-content: space-between; align-items: stretch; background: #f4f3f8; border-top: 1px solid #dcd9e6; }
+.of-pad__btn { min-width: 76px; padding: 0 18px; border: 0; background: none; cursor: pointer; font: 600 max(14px, 1.9cqw)/1 var(--app-font, sans-serif); color: #55527a; }
+.of-pad__btn--go { color: var(--form-ink); font-weight: 800; }
+.of-pad__btn:focus-visible { outline: 2px solid var(--navy); outline-offset: -3px; }
+/* a phone zooms the form in to sign: one column of the form fills the screen, edge to edge, and a signature line is
+   40px tall; the form scrolls sideways inside its own frame. cancelOptWire sets the exact width for the chosen
+   column; the width here is what holds until it has */
+#coFit[hidden] { display: none; }
+.of-zoomwrap--in { overflow-x: auto; }
+.of-zoomwrap--in .of-doc { width: 225%; max-width: none; }
+.of-band {
+  position: absolute; left: 1.6%; top: .3%; font: 700 1.15cqw/1 Arial, Helvetica, sans-serif; letter-spacing: .08em;
+  text-transform: uppercase; color: #b3123b; border: 1px solid currentColor; border-radius: 3px; padding: .25cqw .8cqw;
+}
+/* the deal jacket marker in the form's bottom margin: wide enough that a module keeps its 1.8mm on paper (the strip
+   is some 167mm; the page is 216mm), and as tall as the margin under the form's last line allows */
+/* a form that runs closer to the foot of the page (the Spanish cancellation option leaves 26 points): a shorter
+   strip and no caption, so the marker never touches the form's own last line */
+.of-wm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
+.of-wm span {
+  transform: rotate(-30deg); font: 800 10cqw/1 Arial, Helvetica, sans-serif; letter-spacing: .06em;
+  color: rgba(179, 18, 59, .07); white-space: nowrap;
+}
 @media screen and (max-width: 720px) {
   /* the form is Letter-shaped paper; on a phone the grid halves rather than
      squeezing eight columns of boxes into 360px */
@@ -1442,6 +1536,29 @@ body .rp-field__err { color: #B3261E; }
   .mv-f { border-color: #666; }
   .mv-f span { color: #333; }
   .mv-ck i { border-color: #000; }
+  /* a published form prints on its own paper size, one page to a sheet and edge to edge: the form carries its own
+     margins. Where named pages are not supported, the page is scaled to fit the sheet's height instead */
+  .print-doc.of-doc { padding: 0; }
+  .of-page {
+    width: 5.9in; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none;
+    break-after: page; page-break-after: always; break-inside: avoid;
+  }
+  .of-page:last-child { break-after: auto; page-break-after: auto; }
+  /* the fallback for a letter-size form: its page scaled to fit the sheet's height, as the legal ones are. It comes
+     before the named pages so that, where they are supported, they win: after them it overrode the width alone, and
+     the page printed 7.6in by 11in with the values off their lines */
+  .of-doc--letter .of-page { width: 7.5in; }
+  @supports (page: of-legal) {
+    .of-doc, .of-page { page: of-legal; }
+    .of-page { width: 8.5in; height: 14in; }
+    /* a letter-size form (the Buyers Guide) prints on letter */
+    .of-doc--letter, .of-doc--letter .of-page { page: of-letter; }
+    .of-doc--letter .of-page { width: 8.5in; height: 11in; }
+  }
+  .of-v { color: #000; }
+  .of-ink path { stroke: #000; }
+  .of-band { color: #000; }
+  .of-wm span { color: rgba(0, 0, 0, .07); }
   /* print pure black on white: legible whether or not the UA keeps backgrounds */
   .prop-head { background: none; color: #1b1b33; border-bottom: 0.5mm solid #1b1b33; }
   .prop-head b { color: #1b1b33; }
@@ -1456,6 +1573,8 @@ body .rp-field__err { color: #B3261E; }
   .pd-mark__cap { color: #999; }
 }
 @page { margin: 0.6in 0.7in; }
+@page of-legal { size: 8.5in 14in; margin: 0; }
+@page of-letter { size: 8.5in 11in; margin: 0; }
 
 /* ============================================================
    Phone layout — everything below is SCREEN ONLY.
