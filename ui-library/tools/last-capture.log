@@ -1,0 +1,156 @@
+﻿preserved v001 → versions/v001/
+
+== 01-home-and-navigation — Home — Deals Queue & Navigation
+  01 deals-queue                        #/deals                        844px 
+  02 navigation-drawer                  #/deals                        844px 
+  03 reset-demo-confirm                 #/deals                        844px 
+  04 pipeline-filter-empty              #/deals                        844px 
+  05 role-switch-team-lead              #/deals                        844px 
+  06 funded-archive                     #/deals                        844px tiny 1
+
+== 02-customer-onboarding — Customer Onboarding — Find a Customer
+  01 find-customer                      #/customers                    1305px 
+  02 search-results                     #/customers                    1635px 
+  03 search-no-match                    #/customers                    1552px 
+  04 create-customer                    #/customers                    844px 
+  05 create-customer-validation         #/customers                    844px 
+
+== 03-license-scan — Scan Driver's License
+  01 scan-front                         #/customers                    844px tiny 1
+  02 scan-back                          #/customers                    844px tiny 2
+  03 scan-reading                       #/customers                    844px 
+  04 scan-not-recognized                #/customers                    844px tiny 1
+  05 scan-possible-match                #/customers                    844px 
+  06 scan-verify-existing               #/customers                    844px 
+  07 scan-verify-new                    #/customers                    844px 
+  08 scan-phone-conflict                #/customers                    844px 
+
+== 04-training-materials — Training Licenses & Registrations
+  01 training-licenses                  #/props                        2995px tiny 1 · clipped 5 · overlap 8
+  02 training-registrations             #/regprops                     3200px overlap 8
+
+== 05-discovery — Discovery Session
+  01 question-1                         #/discovery/d-66hn0l3          844px 
+  02 question-mid                       #/discovery/d-66hn0l3          844px 
+  03 question-last                      #/discovery/d-66hn0l3          844px 
+
+== 06-vehicle-selection — Vehicle Selection
+  01 inventory                          #/vehicles/d-jeawrlp           3200px 
+  02 inventory-filtered                 #/vehicles/d-jeawrlp           1200px 
+  03 inventory-no-match                 #/vehicles/d-jeawrlp           900px 
+  04 vehicle-details                    #/vehicles/d-jeawrlp           844px 
+  05 your-journey-menu                  #/vehicles/d-jeawrlp           3200px overlap 8
+  06 quote-blocked                      #/vehicles/d-jeawrlp           3200px 
+  07 inventory-browse                   #/vehicles/browse              3200px 
+
+== 07-test-drive — Test Drive Agreement
+  01 authorization                      #/testdrive/d-demo1            1118px 
+  02 license-and-terms                  #/testdrive/d-demo1            1757px overlap 4
+  03 scan-license-modal                 #/testdrive/d-demo1            844px tiny 1
+  04 terms-signed                       #/testdrive/d-demo1            1757px overlap 4
+  05 in-progress                        #/testdrive/d-demo1            844px 
+  06 end-drive                          #/testdrive/d-demo1            844px 
+  07 completed                          #/testdrive/d-demo1            844px 
+
+== 08-trade-in — Trade-In Evaluation & Proof of Ownership
+  01 trade-evaluation                   #/trade/d-demo1                1940px 
+  02 ownership-gaps                     #/trade/d-demo1                2324px 
+  03 evaluation-result                  #/trade/d-demo1                2501px 
+  04 ownership-complete                 #/trade/d-demo1                1998px 
+
+== 09-desking — Desking — Calculate Payments
+  01 huddle-gate                        #/desk/d-demo1                 1084px 
+  02 pencil-finance                     #/desk/d-demo1                 2684px tiny 1
+  03 pencil-lease                       #/desk/d-demo1                 2845px tiny 1
+  04 pencil-cash                        #/desk/d-demo1                 2387px tiny 1
+  05 compare-payments                   #/compare/d-demo1              1391px 
+
+== 10-base-payment-agreement — Base Payment Agreement
+  01 agreement-unsigned                 #/agreement/d-demo1            1427px 
+  02 agreement-signed                   #/agreement/d-demo1            1565px 
+  03 redesk-confirm                     #/agreement/d-demo1            844px 
+
+== 11-credit-application — Credit Application (Lending Lane)
+  01 application                        #/credit/d-demo1               3200px 
+  02 joint-no-cobuyer                   #/credit/d-demo1               3200px 
+  03 validation-errors                  #/credit/d-demo1               3200px 
+  04 approved                           #/credit/d-demo1               976px 
+
+== 12-buyers-and-co-buyer — Buyers on the Deal (Co-Buyer)
+  01 buyers-modal                       #/desk/d-demo1                 844px 
+  02 search-existing                    #/desk/d-demo1                 844px 
+  03 cobuyer-added                      #/desk/d-demo1                 844px 
+  04 swap-blocked                       #/desk/d-demo1                 844px 
+
+== 13-fi-presentation — F&I Product Presentation
+  01 product-rail                       #/present/d-demo1              844px 
+  02 service-contract                   #/present/d-demo1              844px tiny 1 · overlap 5
+  03 advisor-script-open                #/present/d-demo1              844px tiny 1 · overlap 8
+  04 budget-impact                      #/present/d-demo1              844px tiny 1 · overlap 8
+
+== 14-finance-menu — Finance Menu — Sign-Off, Terms, Repayment Options, Forms, Contracts
+  01 signoff-gate-advisor               #/menu/d-demo1                 943px 
+  02 signoff-gate-locked                #/menu/d-demo1                 1075px 
+  03 override-modal                     #/menu/d-demo1                 844px 
+  04 signoff-ready                      #/menu/d-demo1                 887px 
+  05 purchase-terms                     #/menu/d-demo1                 1179px 
+  06 purchase-terms-presented           #/menu/d-demo1                 1554px 
+  07 repayment-options                  #/menu/d-demo1                 1135px 
+  08 repayment-custom                   #/menu/d-demo1                 844px 
+  09 initials-modal                     #/menu/d-demo1                 844px 
+  10 package-accepted                   #/menu/d-demo1                 844px 
+  11 decline-blocked                    #/menu/d-demo1                 984px 
+  12 decline-confirm                    #/menu/d-demo1                 844px 
+  13 disclosure-forms                   #/menu/d-demo1                 1833px 
+  14 disclosure-signed                  #/menu/d-demo1                 1889px 
+  15 financial-contracts                #/menu/d-demo1                 1544px 
+  16 deal-finalized                     #/menu/d-demo1                 1544px 
+
+== 15-deal-jacket — Deal Jacket & Compliance
+  01 jacket-overview                    #/jacket/d-demo1               844px 
+  02 advisor-script                     #/jacket/d-demo1               844px 
+  03 forms-and-jacket                   #/jacket/d-demo1               844px overlap 8
+  04 missing-row-actions                #/jacket/d-demo1               844px overlap 8
+  05 mark-received-modal                #/jacket/d-demo1               844px 
+  06 request-modal                      #/jacket/d-demo1               844px 
+  07 upload-modal                       #/jacket/d-demo1               844px 
+  08 add-optional-form                  #/jacket/d-demo1               844px overlap 8
+  09 queue-row-blocked                  #/jacket/d-demo1               844px 
+  10 queue-row-verified                 #/jacket/d-demo1               844px 
+  11 jacket-complete                    #/jacket/d-demo1               844px 
+
+== 16-document-request — Send Text Request (advisor → client)
+  01 composer                           #/docreq/d-demo1               844px tiny 2
+  02 sent-stamp                         #/jacket/d-demo1               844px 
+  03 resend-composer                    #/docreq/d-demo1/resend        844px tiny 2
+
+== 17-client-document-upload — Client Document Upload (customer's phone)
+  01 sms                                #/clientlink/d-demo1/sms       844px tiny 1
+  02 landing                            #/clientlink/d-demo1/sms       844px 
+  03 row-blocked                        #/clientlink/d-demo1/sms       844px 
+  04 row-verified                       #/clientlink/d-demo1/sms       844px 
+  05 insurance-flagged                  #/clientlink/d-demo1/sms       844px 
+  06 all-verified                       #/clientlink/d-demo1/sms       844px 
+  07 receipt                            #/clientlink/d-demo1/sms       844px 
+  08 document-detail                    #/clientlink/d-demo1           844px tiny 2
+  09 review-capture                     #/clientlink/d-demo1           844px tiny 5
+  10 failure-coaching                   #/clientlink/d-demo1           844px tiny 1
+
+== 18-snap-all — Snap All — burst capture
+  01 capture                            #/snapall/d-demo1/advisor      844px 
+  02 thumbs                             #/snapall/d-demo1/advisor      844px tiny 3
+  03 results                            #/snapall/d-demo1/advisor      844px 
+  04 results-accepted                   #/snapall/d-demo1/advisor      844px 
+
+== 19-document-review — Document Review (advisor)
+  01 page-review                        #/docreview/d-demo1/form-license 844px tiny 4
+
+== 20-print-center — Print Center & Printables
+  01 print-center                       #/forms/d-demo1                1931px 
+  02 print-preview                      #/print/d-demo1/agreement      1521px 
+  03 print-mv82                         #/print/d-demo1/form-reg       2528px overlap 8
+
+110 screenshots, 0 failed steps → C:\Users\landi\Projects\ride-price\ride-price-ui-library\reports\flow-manifest.json
+built master-flow/index.html, ux-audit.md, library-summary.md — 20 flows, 110 screens, 23 issues
+
+v002 written; changelog updated. Now: eyeball changed/added screenshots, update reports/issues.json, and re-run build.mjs if issues changed.

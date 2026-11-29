@@ -1,5 +1,118 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v052 — 2026-11-29
+
+App commit: b6b57d4 · 21 flows · 435 screens · previous: v051
+
+What changed, in words: the payment grid now follows the pencilled term (DK-204 B / DK-204b A, PR #285): two new screens show it at 84 months (60 / 72 / 84, 84 Recommended) and 36 months (36 / 48 / 60), and Change terms offers 36 to 84 months on a loan and 48 on a lease. John's own grid at 60 months is unchanged in its figures. Most of the other changed screens carry work merged since v051 (the signed forms, the Desking answers) or live dates and times; no new automated finding on the desk screens.
+
+### Added
+- Desking — Calculate Payments · Payment options — pencilled at 84 months
+- Desking — Calculate Payments · Payment options — pencilled at 36 months
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Funded history in range
+- Home — Active Floor & Navigation · Custom range — From after To is refused
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Customer Onboarding — the Customer Resolver · Use a different address (sheet)
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Training Documents · Training payoff statement — preview
+- Discovery — the guided consultation · The profile after a reload
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Test Drive Agreement · Printable Test Drive Agreement
+- Trade-In Evaluation & Proof of Ownership · Payoff statement read
+- Desking — Calculate Payments · Pencil — Finance
+- Desking — Calculate Payments · Payment options — the 3x3 grid
+- Desking — Calculate Payments · Back in Work — the customer chose
+- Desking — Calculate Payments · Back in Work — the customer's own cell
+- Desking — Calculate Payments · Payment options — after the choice
+- Desking — Calculate Payments · Pencil — trade with negative equity
+- Desking — Calculate Payments · Pencil — Rebates and Accessories open
+- Desking — Calculate Payments · Change terms (sheet) — finance
+- Desking — Calculate Payments · Change terms (sheet) — lease
+- Desking — Calculate Payments · Pencil — the Team Lead's view: approval asked
+- Desking — Calculate Payments · Pencil — sent back (the Team Lead's view)
+- Desking — Calculate Payments · Pencil — sent back by Jordan (the advisor's view)
+- Desking — Calculate Payments · Pencil — approved
+- Desking — Calculate Payments · Pencil — the numbers changed after John chose
+- Desking — Calculate Payments · Pencil — more cash down than the deal can take
+- Desking — Calculate Payments · Change terms — a figure refused
+- Desking — Calculate Payments · Pencil — money owed back to John
+- Desking — Calculate Payments · Pencil — no trade on the deal
+- Desking — Calculate Payments · Change after signing — the signed payment would move (sheet)
+- Base Payment Agreement · Agreement — ready to sign
+- Base Payment Agreement · Agreement — signed
+- Base Payment Agreement · Voided — back on the pencil
+- Base Payment Agreement · Agreement — Lease
+- Base Payment Agreement · Agreement — Cash
+- Base Payment Agreement · Agreement — One Pay
+- Base Payment Agreement · Printable — Base Payment Agreement
+- Credit Application (Lending Lane) · Deal summary chip — opens desking
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Buyers on the Deal (Co-Buyer) · Team Lead — Change roles visible
+- Buyers on the Deal (Co-Buyer) · Change buyer roles? — confirmation
+- Buyers on the Deal (Co-Buyer) · Add co-buyer — an old name finds her
+- Finance Menu — Sign-Off Gate and Four Stages · Additional deal forms (sheet)
+- Deal Jacket & Compliance · Add optional document
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Completed — already in the jacket
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Insurance taken — the row says why it needs attention
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Paystub — second stub still needed
+- Client Document Upload (customer's phone) · Every row ready — the license still awaiting review
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Snap All — burst capture · Sorting the batch
+- Snap All — burst capture · Auto-sort results
+- Snap All — burst capture · Results — the exception declined
+- Snap All — burst capture · The license now complete
+- Snap All — burst capture · Results — two documents still needed
+- Snap All — burst capture · John's sorted batch — Ready
+- Document Review (advisor) · Both sides — the customer's front, the advisor's back
+- Document Review (advisor) · Auto Insurance Card — pages, not sides
+- Documents — Print Center & Printables · Preview — Base Payment Agreement
+- Documents — Print Center & Printables · Preview — MV-82 (training sample)
+- Documents — Print Center & Printables · Preview — Repayment Options
+- Documents — Print Center & Printables · Preview — Deal Cover Sheet
+- Documents — Print Center & Printables · Preview — Test Drive Agreement
+- Documents — Print Center & Printables · Preview — Delivery Checklist
+- Documents — Print Center & Printables · Preview — Applied Rebates
+- Documents — Print Center & Printables · Preview — Privacy Policy (additional form)
+- Documents — Print Center & Printables · Preview — Odometer Disclosure Statement (additional form)
+- Documents — Print Center & Printables · Preview — the full packet
+- Documents — Print Center & Printables · Preview — Saved Quote
+- Documents — Print Center & Printables · Preview — the packet on a cash deal
+
+### Removed
+- none
+
+### New issues
+- none
+
+### Resolved issues
+- none
+
+### Amended issues (kept, but re-filed or reworded)
+- none
+
 ## v051 — 2026-10-07
 
 App commit: 567dc8d · 21 flows · 433 screens · previous: v050

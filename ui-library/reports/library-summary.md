@@ -1,12 +1,12 @@
 # Ride Price Mobile UI Library
 
-Version: v051
-Captured: 2026-10-07T04:48:54.848Z
-App commit: 567dc8d1201ab9555e749ed857cccd3d667993f8
+Version: v052
+Captured: 2026-11-29T07:50:50.864Z
+App commit: b6b57d455589dc9f89ac43e88dc2d7952718f1b2
 Viewport: 390 × 844 (long screens captured full-length)
 
 Flows discovered: 21
-Screens documented: 433
+Screens documented: 435
 Branches documented: 117
 
 UX Audit:
@@ -27,7 +27,7 @@ UX Audit:
 | 6 | Vehicle Selection | 17 | Discovery — the guided consultation · 09 The profile — the hand-off — Tap ✓ on the profile |
 | 7 | Test Drive Agreement | 30 | Vehicle Selection · 09 What's next? — after choosing — Tap Test Drive |
 | 8 | Trade-In Evaluation & Proof of Ownership | 21 | Vehicle Selection · 09 What's next? — after choosing — Tap Trade Appraisal |
-| 9 | Desking — Calculate Payments | 46 | Home — Active Floor & Navigation · 01 My deals (landing — Advisor) — Tap the deal card (Continue) |
+| 9 | Desking — Calculate Payments | 48 | Home — Active Floor & Navigation · 01 My deals (landing — Advisor) — Tap the deal card (Continue) |
 | 10 | Base Payment Agreement | 11 | Desking — Calculate Payments · 06 Back in Work — the customer chose — Tap Submit for Team Lead approval; the Team Lead approves; then Continue |
 | 11 | Credit Application (Lending Lane) | 22 | Base Payment Agreement · 02 Agreement — signed — Tap Continue |
 | 12 | Buyers on the Deal (Co-Buyer) | 18 | Credit Application (Lending Lane) · 04 Joint — co-buyer needed — Tap the Buyers row |
