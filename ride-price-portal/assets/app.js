@@ -9610,6 +9610,17 @@ route("desk/:id", ({ id }) => {
   const cellPayment = (down, term) => cellResult(down, term).payment;
   function gridCells() { return RIDE_PRICE_GRID.cells(deal, v); }
   function recommended() { return RIDE_PRICE_GRID.recommended(deal, v); }
+  /* a loan and a lease are each presented as a grid of choices (the owner's answer B on DK-196); cash and One Pay
+     keep one figure. On a lease the grid's rows are what is due at signing */
+  const gridded = () => !isCash() && deal.dealType !== "onepay";
+  const leaseGrid = () => deal.dealType === "lease";
+  const cashWord = () => leaseGrid() ? "due at signing" : "down";
+  /* what the presented screen prices: on a lease, the cell John is looking at, since its tax moves with the term
+     and the cash; otherwise the pencil */
+  function shownResult() {
+    if (ui.mode === "present" && leaseGrid()) { const cell = ui.sel || recommended(); if (cell) return cellResult(cell.down, cell.term); }
+    return RIDE_PRICE_CALC.calc(deal, v);
+  }
 
   const incentive = RIDE_PRICE_DATA.financeIncentive;
   /* the incentive's real end date, and only while the deal is actually
@@ -9733,7 +9744,7 @@ route("desk/:id", ({ id }) => {
   function grid(present) {
     const rec = recommended();
     const sel = ui.sel, cells = gridCells();
-    const head = `<div class="rp-grid__hdr"><span>Cash down</span>${gridTerms().map(t => `<span>${esc(t)} mo</span>`).join("")}</div>`;
+    const head = `<div class="rp-grid__hdr"><span>${leaseGrid() ? "Due at signing" : "Cash down"}</span>${gridTerms().map(t => `<span>${esc(t)} mo</span>`).join("")}</div>`;
     const rows = gridDowns().map(down => `<div class="rp-grid__row"><span class="rp-grid__down">${downLabel(down)}</span>${gridTerms().map(term => {
       const x = cells.find((y) => y.down === down && y.term === term);
       /* more cash down than the deal can take: not a choice (DK-026) */
@@ -9899,9 +9910,9 @@ route("desk/:id", ({ id }) => {
       ${priceHero(r, !chose && !beyondCash)}
       ${!isCash() && r.owedToCustomer > 0 ? `<div class="rp-kv">${owedRow()}</div>` : ""}
       ${isCash() ? cashColumn() : ""}
-      ${isCash() || isLease() || beyondCash ? "" : `<div class="rp-group"><button type="button" class="rp-row" id="dkOptions">
+      ${!gridded() || beyondCash ? "" : `<div class="rp-group"><button type="button" class="rp-row" id="dkOptions">
         <span class="rp-row__body"><span class="rp-row__title">Payment options</span>
-        <span class="rp-row__sub">${esc(gridTerms().join(" / "))} months × ${downLabel(gridDowns()[0])}–${downLabel(gridDowns()[2])} down</span></span>
+        <span class="rp-row__sub">${esc(gridTerms().join(" / "))} months × ${esc(downLabel(gridDowns()[0]))}–${esc(downLabel(gridDowns()[2]))} ${esc(cashWord())}</span></span>
         <span class="rp-row__chevron"></span></button></div>`}
       ${accordions(r)}`;
 
@@ -9976,7 +9987,7 @@ route("desk/:id", ({ id }) => {
       <h1 class="rp-title">Payment options</h1>
       ${chipRow()}
       ${vehicleRow()}
-      <div class="rp-section">Finance · ${aprLine()} · rebate and trade credit applied</div>
+      <div class="rp-section">${leaseGrid() ? ((r) => `Lease · ${esc(r.miles.toLocaleString())} mi/yr · ${r.taxes.inLease ? "tax in the lease" : "tax due at signing"}`)(RIDE_PRICE_CALC.calc(deal, v)) : `Finance · ${aprLine()} · rebate and trade credit applied`}</div>
       ${grid(false)}`;
     render(content, chDock(`<button type="button" class="rp-primary" id="dkPresent">Present to customer</button>`,
       `<button type="button" class="rp-link" id="dkTerms">Change terms</button>`));
@@ -9986,8 +9997,8 @@ route("desk/:id", ({ id }) => {
 
   /* ---------- 04 · present — your payment ---------- */
   function presentScreen() {
-    const r = RIDE_PRICE_CALC.calc(deal, v);
-    const finance = !isCash() && !isLease();
+    const finance = gridded(), loan = finance && !leaseGrid();
+    const r = shownResult();
     /* KA-007 (chrome rule §15): under the grid, the payment of the cell John is looking at, large, with its
        terms in one line; then what is included, as one figure a tap itemizes */
     const cell = finance ? (ui.sel || recommended()) : null;
@@ -9998,17 +10009,17 @@ route("desk/:id", ({ id }) => {
     /* a cash total is a sum John can check, so the rebate that makes it is on the screen: without it the parts came
        to $500 more than the total (chrome rule §17; the flow library's audit of 2026-09-28, RP-UI-092) */
     const rebate = isCash() && deal.trade.rebates ? `<div class="rp-kv" id="dkPresentRebate">${kvRow("Rebate", `<span class="rp-delta">−${money(deal.trade.rebates)}</span>`, "customer cash")}</div>` : "";
-    const content = `<div class="rp-eyebrow">${finance ? "Three ways to own it" : isCash() ? "Your purchase" : "Your lease"}</div>
+    const content = `<div class="rp-eyebrow">${loan ? "Three ways to own it" : isCash() ? "Your purchase" : "Your lease"}</div>
       <h1 class="rp-title">${finance ? "Your payment" : isCash() || deal.dealType === "onepay" ? "Your total" : "Your payment"}</h1>
       ${presentVehicle()}
       ${wins()}
       ${finance ? grid(true) + `<div class="rp-price" id="dkPresentPay"><div class="rp-price__label">Monthly payment</div>
-        <div class="rp-price__amount">${money(cell.payment)}<small>/ mo</small></div>
-        <div class="rp-price__terms">${cell.term} months · ${downLabel(cell.down)} down</div></div>` : priceHero(r, false)}
+        <div class="rp-price__amount">${esc(money(cell.payment))}<small>/ mo</small></div>
+        <div class="rp-price__terms">${loan ? `${esc(cell.term)} months · ${esc(downLabel(cell.down))} down` : `${esc(cell.term)} months · ${esc(r.miles.toLocaleString())} mi/yr · ${r.taxes.inLease ? `${esc(downLabel(cell.down))} due at signing · tax in the lease` : `${esc(downLabel(cell.down))} + ${esc(money(r.taxAtSigning))} tax due at signing`}`}</div></div>` : priceHero(r, false)}
       ${rebate}
       ${owed}
       ${includedRow(r)}
-      ${fineLine(undefined, finance && bankApproval(cellResult(cell.down, cell.term)))}`;
+      ${fineLine(undefined, loan && bankApproval(cellResult(cell.down, cell.term)))}`;
     render(content, chDock(`<button type="button" class="rp-primary" id="dkTake">This one works</button>`), "present");
     $$("[data-cell]").forEach(b => b.onclick = () => {
       const [down, term] = b.dataset.cell.split("-").map(Number);
@@ -10074,22 +10085,23 @@ route("desk/:id", ({ id }) => {
   function commit(confirmed) {
     /* W-113: a new cell chosen after John signed asks first */
     /* nothing is chosen on more cash than the deal can take: the pencil says so (DK-026, DK-028) */
-    if ((!isCash() && !isLease() && !(ui.sel || recommended())) || ((isCash() || isLease()) && RIDE_PRICE_CALC.calc(deal, v).cashBeyond > 0)) {
+    if ((gridded() && !(ui.sel || recommended())) || (!gridded() && RIDE_PRICE_CALC.calc(deal, v).cashBeyond > 0)) {
       ui.mode = "pencil"; ui.sel = null; return draw();
     }
-    if (confirmed !== true && !isCash() && !isLease()) {
+    /* a cell's terms onto the deal: a loan's term and cash down, a lease's term and what is due at signing */
+    const applyCell = (d, cell) => { if (d.dealType === "lease") { d.desk.leaseTerm = cell.term; d.desk.dueAtSigning = cell.down; } else { d.desk.term = cell.term; d.desk.downPayment = cell.down; } };
+    if (confirmed !== true && gridded()) {
       const cell = ui.sel || recommended();
-      const mv = signedDeskMove(deal, (d) => { d.desk.term = cell.term; d.desk.downPayment = cell.down; });
+      const mv = signedDeskMove(deal, (d) => applyCell(d, cell));
       if (mv) return signedChangeDialog(sheets, deal, mv, () => { commit(true); },
-        { with: `With ${cell.term} months and ${downLabel(cell.down)} down`, go: "Change the payment" }, () => draw());
+        { with: `With ${cell.term} months and ${downLabel(cell.down)} ${cashWord()}`, go: "Change the payment" }, () => draw());
     }
     const signedBefore = confirmed === true && !!(deal.basePayment && deal.basePayment.signedAt);
     const prev = deal.desk.customerChose;
     let next;
-    if (!isCash() && !isLease()) {
+    if (gridded()) {
       const cell = ui.sel || recommended();
-      deal.desk.term = cell.term;
-      deal.desk.downPayment = cell.down;
+      applyCell(deal, cell);
       next = { term: cell.term, down: cell.down, payment: cell.payment, at: new Date().toISOString(), inputs: deskInputs(deal) };
     } else {
       const r = RIDE_PRICE_CALC.calc(deal, v);
@@ -10178,7 +10190,7 @@ route("desk/:id", ({ id }) => {
     if (ui.sheet === "approve") return approveSheetHtml();
     if (ui.sheet === "sendback") return sendBackSheetHtml();
     if (ui.sheet === "itemize") {
-      const r = RIDE_PRICE_CALC.calc(deal, v);
+      const r = shownResult();
       return `${chSheetHead("What is included")}
         <p class="rp-sheet__sub">${esc(vehicleCompact)} · ${esc(custName)}</p>
         <div class="rp-kv">
