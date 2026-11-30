@@ -1,12 +1,12 @@
-# Ride Price Mobile UI — UX Audit (v052)
+# Ride Price Mobile UI — UX Audit (v053)
 
-Captured 2026-11-29T07:50:50.864Z · viewport 390×844 · app b6b57d455589dc9f89ac43e88dc2d7952718f1b2
+Captured 2026-11-30T01:45:04.452Z · viewport 390×844 · app 614dde25530bd0a789e8534492f63fb9c33499fd
 
 | Severity | Count |
 |---|---|
 | Critical | 0 |
 | Major | 14 |
-| Minor | 31 |
+| Minor | 32 |
 | Observation | 10 |
 
 Severity scale: **Critical** — the user cannot complete the flow · **Major** — the flow continues but the experience is significantly impaired · **Minor** — polish / consistency · **Observation** — worth reviewing, not necessarily broken.
@@ -115,7 +115,7 @@ _None recorded._
 - **Observation:** A figure on the paper John signs adds amounts of two kinds. It goes with the owner's answer on the New York lease tax (DK-054), which moves the lease's tax to signing. Found by the v043 audit, on the full-length capture.
 - **Suggested area to investigate:** app.js — the agreement's terms and its printout, a lease's taxes and fees
 
-## Minor (31)
+## Minor (32)
 
 ### RP-UI-029 — All (app-wide) · Desking accessories, search fields, filter sheet
 
@@ -333,6 +333,13 @@ _None recorded._
 - **Issue:** The cover sheet prints "Deal Type / Stage: Finance · Menu" for a deal the Documents screen calls "FINALIZED WITH DOCUMENTS OUTSTANDING". The printed quote's note reads "Quick quote saved 9/28/2026, 11:46:53 AM" under a header dated "Sep 28, 2026".
 - **Observation:** Found by the v043 audit.
 - **Suggested area to investigate:** app.js — the print center's cover sheet and quote
+
+### RP-UI-106 — Desking — Calculate Payments · Pencil — the customer chose a lease cell
+
+- **Screenshot:** `current/09-desking/45-lease-chose.png`
+- **Issue:** The lease's choice notice says "$3,000 down" where every other lease line says "due at signing".
+- **Observation:** "Customer chose 39 months · $3,000 down · $292.56 / mo" sits above a hero that reads "$3,000 + $1,323.25 tax due at signing". The notice uses the loan's word on a lease whose tax is paid at signing (with the tax in the lease it already says "at signing"). Older than the lease grid: the one-figure lease choice read "$1,000 down" too.
+- **Suggested area to investigate:** app.js deskChoiceLine
 
 ## Observation (10)
 

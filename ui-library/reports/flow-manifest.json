@@ -1,8 +1,8 @@
 {
   "library": "Ride Price Mobile UI Library",
   "viewport": "390x844",
-  "capturedAt": "2026-11-29T07:50:50.864Z",
-  "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+  "capturedAt": "2026-11-30T01:45:04.452Z",
+  "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
   "flows": [
     {
       "id": "home",
@@ -10,8 +10,8 @@
       "title": "Home — Active Floor & Navigation",
       "description": "The portal opens on the queue, rebuilt to the owner's home v3 package (2026-08-28). Showroom visits are their own section — an active visit is not a deal stage — and a visit with no vehicle yet shows only the name and arrival time, never a placeholder (the owner's standing rule, reasserted on the v3 reference). Stage vocabulary is three everywhere: DESKING, F&I, DONE. The Advisor reads My deals with a Next line per row; the Team Lead reads Active floor with All / Desking / F&I chips and a manager-only date control that governs the funded history, never the live floor. Both roles keep the four identifiers on every deal row — name, VIN, stock, stage. There is no login: the role sheet stands in for authentication, and it opens only in Customer Onboarding (owner ruling B, 2026-09-18) — Home's top bar carries no role control.",
       "entry": null,
-      "capturedAt": "2026-11-29T07:50:50.902Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:45:04.602Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -844,7 +844,7 @@
             "overlaps": [
               ".rp-badge Discovery <> .rp-card__name Cheri Bridwell",
               ".rp-card__meta.dq-advisor Not assigned <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
-              ".rp-card__next Next: Discovery Interview In <> .rp-sheet__sub Arrived 02:51 · Discovery · ",
+              ".rp-card__next Next: Discovery Interview In <> .rp-sheet__sub Arrived 20:45 · Discovery · ",
               ".rp-badge Desking <> .rp-card__name John Smith",
               ".rp-badge Desking <> #dqVisitOpen.rp-primary Open deal",
               ".rp-card__name John Smith <> #dqVisitOpen.rp-primary Open deal",
@@ -998,7 +998,7 @@
               ".rp-badge Desking <> .rp-card__name John Smith",
               ".rp-card__meta.dq-ids VIN 5NMS4DAL4NH457995 · STK  <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
               ".rp-card__next Next: Game Plan With the Tea <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
-              ".rp-card__next Next: Game Plan With the Tea <> .rp-sheet__sub Arrived 02:51 · Discovery",
+              ".rp-card__next Next: Game Plan With the Tea <> .rp-sheet__sub Arrived 20:45 · Discovery",
               ".rp-tab.rp-tab--active Deals <> #dqVisitEnd.rp-link.ch-hit Left the showroom",
               ".rp-tab Inventory <> #dqVisitEnd.rp-link.ch-hit Left the showroom",
               ".rp-tab Customers <> #dqVisitEnd.rp-link.ch-hit Left the showroom"
@@ -1467,8 +1467,8 @@
         "from": "home/deals-queue",
         "action": "Tap New visit"
       },
-      "capturedAt": "2026-11-29T07:52:15.748Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:46:21.526Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -2685,8 +2685,8 @@
         "from": "onboarding/resolver-idle",
         "action": "Tap Scan physical license"
       },
-      "capturedAt": "2026-11-29T07:53:16.861Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:47:17.901Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -3800,10 +3800,10 @@
               " Address <> .rp-sheet__sub Enter the six-digit code sen",
               " 4102 Bell Blvd, Bayside, NY  <> #scSheetTitle.rp-sheet__title Verify the phone number",
               " 4102 Bell Blvd, Bayside, NY  <> .rp-sheet__sub Enter the six-digit code sen",
+              ".rp-kv__head Registration address <> .rp-code__box 9",
+              ".rp-kv__head Registration address <> .rp-code__box 7",
               ".rp-kv__head Registration address <> .rp-code__box 4",
-              ".rp-kv__head Registration address <> .rp-code__box 5",
-              ".rp-kv__head Registration address <> .rp-code__box 1",
-              ".rp-kv__head Registration address <> .rp-code__box 5"
+              ".rp-kv__head Registration address <> .rp-code__box 4"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -4183,8 +4183,8 @@
         "from": "home/more-sheet",
         "action": "Training documents"
       },
-      "capturedAt": "2026-11-29T07:56:23.352Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:50:15.098Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -4703,15 +4703,15 @@
         "from": "onboarding/customer-found",
         "action": "Confirm address & start visit"
       },
-      "capturedAt": "2026-11-29T07:56:41.409Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:50:29.693Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
           "key": "stage-intro",
           "screen": "Stage 1 — the sample slide",
           "screenshot": "current/05-discovery/01-stage-intro.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "stage-question",
           "branches": [
@@ -4771,7 +4771,7 @@
           "key": "stage-question",
           "screen": "Current vehicle — the sample reply as chips",
           "screenshot": "current/05-discovery/02-stage-question.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap the Sunroof chip",
           "next": "stage-chip-toggled",
           "branches": [],
@@ -4814,7 +4814,7 @@
           "key": "stage-chip-toggled",
           "screen": "Current vehicle — a chip turned on",
           "screenshot": "current/05-discovery/03-stage-chip-toggled.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "stage-skip",
           "branches": [],
@@ -4857,7 +4857,7 @@
           "key": "stage-skip",
           "screen": "Size & space — Skip this topic",
           "screenshot": "current/05-discovery/04-stage-skip.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap Skip this topic",
           "next": "stage-seating",
           "branches": [],
@@ -4898,7 +4898,7 @@
           "key": "stage-seating",
           "screen": "Seating & family",
           "screenshot": "current/05-discovery/05-stage-seating.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "stage-drivetrain",
           "branches": [],
@@ -4941,7 +4941,7 @@
           "key": "stage-drivetrain",
           "screen": "Drivetrain",
           "screenshot": "current/05-discovery/06-stage-drivetrain.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "stage-lane-support",
           "branches": [],
@@ -4980,7 +4980,7 @@
           "key": "stage-lane-support",
           "screen": "Lane support — the shared stage",
           "screenshot": "current/05-discovery/07-stage-lane-support.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "stage-reverse-safety",
           "branches": [],
@@ -5020,7 +5020,7 @@
           "key": "stage-reverse-safety",
           "screen": "Reverse safety — the shared stage, the other way",
           "screenshot": "current/05-discovery/08-stage-reverse-safety.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "profile",
           "branches": [],
@@ -5060,7 +5060,7 @@
           "key": "profile",
           "screen": "The profile — the hand-off",
           "screenshot": "current/05-discovery/09-profile.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Reload the page",
           "next": "profile-reload",
           "branches": [
@@ -5106,7 +5106,7 @@
           "key": "profile-reload",
           "screen": "The profile after a reload",
           "screenshot": "current/05-discovery/10-profile-reload.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ×",
           "next": "profile-change",
           "branches": [],
@@ -5143,7 +5143,7 @@
           "key": "profile-change",
           "screen": "× on the profile — back to the first question",
           "screenshot": "current/05-discovery/11-profile-change.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓ through every topic",
           "next": "profile-again",
           "branches": [],
@@ -5186,7 +5186,7 @@
           "key": "profile-again",
           "screen": "Confirmed through — the profile again",
           "screenshot": "current/05-discovery/12-profile-again.png",
-          "hash": "#/discovery/d-8akagqh",
+          "hash": "#/discovery/d-t1le3vy",
           "action": "Tap ✓",
           "next": "vehicles/inventory-from-discovery",
           "branches": [],
@@ -5311,8 +5311,8 @@
         "from": "discovery/profile",
         "action": "Tap ✓ on the profile"
       },
-      "capturedAt": "2026-11-29T08:09:36.782Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:50:53.753Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -6123,8 +6123,8 @@
         "from": "vehicles/next-steps",
         "action": "Tap Test Drive"
       },
-      "capturedAt": "2026-11-29T07:57:40.976Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:51:25.376Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -7458,8 +7458,8 @@
         "from": "vehicles/next-steps",
         "action": "Tap Trade Appraisal"
       },
-      "capturedAt": "2026-11-29T07:58:35.518Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:52:12.477Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -8093,7 +8093,7 @@
           "key": "appraisal-empty",
           "screen": "The appraisal form before anyone has typed",
           "screenshot": "current/08-trade-in/14-appraisal-empty.png",
-          "hash": "#/trade/d-mtidcs5",
+          "hash": "#/trade/d-ejtjoib",
           "action": "Type the vehicle, the VIN, the mileage and the payoff",
           "next": "appraisal-typed",
           "branches": [],
@@ -8134,7 +8134,7 @@
           "key": "appraisal-typed",
           "screen": "The appraisal form filled in, not yet evaluated",
           "screenshot": "current/08-trade-in/15-appraisal-typed.png",
-          "hash": "#/trade/d-mtidcs5",
+          "hash": "#/trade/d-ejtjoib",
           "action": "Tap Run evaluation",
           "next": "appraisal-run",
           "branches": [],
@@ -8174,7 +8174,7 @@
           "key": "appraisal-run",
           "screen": "Trade value — the fresh trade evaluated",
           "screenshot": "current/08-trade-in/16-appraisal-run.png",
-          "hash": "#/trade/d-mtidcs5",
+          "hash": "#/trade/d-ejtjoib",
           "action": "Tap Review ownership",
           "next": "ownership-roots",
           "branches": [],
@@ -8413,8 +8413,8 @@
         "from": "home/deals-queue",
         "action": "Tap the deal card (Continue)"
       },
-      "capturedAt": "2026-11-29T07:59:16.655Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:52:50.922Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -8717,12 +8717,12 @@
             "overlaps": [
               ".rp-price__label Monthly payment <> #dkHeroPresent.rp-price__action Present",
               ".rp-price__amount $334.64/ mo <> #dkHeroPresent.rp-price__action Present",
-              " Your price <> #dkPresent.rp-primary Present to customer",
-              " $41,431.00 <> #dkPresent.rp-primary Present to customer",
-              " Saving <> #dkPresent.rp-primary Present to customer",
-              " Saving <> #dkCompare.rp-link Compare finance and lease",
-              ".rp-delta −$1,479.00 <> #dkPresent.rp-primary Present to customer",
-              ".rp-delta −$1,479.00 <> #dkCompare.rp-link Compare finance and lease"
+              ".rp-acc__head Vehicle price$41,431.00 <> #dkPresent.rp-primary Present to customer",
+              ".rp-acc__sum $41,431.00 <> #dkPresent.rp-primary Present to customer",
+              " MSRP <> #dkPresent.rp-primary Present to customer",
+              " MSRP <> #dkCompare.rp-link Compare finance and lease",
+              " $42,910.00 <> #dkPresent.rp-primary Present to customer",
+              " $42,910.00 <> #dkCompare.rp-link Compare finance and lease"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -8738,7 +8738,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 1233
+            "pageHeight": 1314
           },
           "scrollShot": "current/09-desking/07-pencil-lease.scroll.png",
           "issues": []
@@ -8894,9 +8894,14 @@
             "offscreen": [],
             "tinyTargets": [],
             "clipped": [],
-            "overlaps": [],
+            "overlaps": [
+              ".rp-price__label Monthly payment <> #dkTake.rp-primary This one works",
+              ".rp-price__amount $334.64/ mo <> #dkTake.rp-primary This one works",
+              " / mo <> #dkTake.rp-primary This one works"
+            ],
             "sheetFit": [],
             "lowContrast": [
+              ".rp-grid__tag Recommended | #ffffff on #ff7a00 | 2.61:1, needs 4.5 | 9px bold",
               "#dkTake.rp-primary This one works | #ffffff on #ff511d (gradient, worst under the text) | 3.26:1, needs 4.5 | 15px bold"
             ],
             "holes": [],
@@ -8909,7 +8914,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 909
+            "pageHeight": 1187
           },
           "scrollShot": "current/09-desking/11-present-lease.scroll.png",
           "issues": []
@@ -9544,7 +9549,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 1500
+            "pageHeight": 1582
           },
           "scrollShot": "current/09-desking/25-pencil-lease-fees.scroll.png",
           "issues": []
@@ -10103,10 +10108,10 @@
             "overlaps": [
               ".rp-price__label Monthly payment <> #dkHeroPresent.rp-price__action Present",
               ".rp-price__amount $334.64/ mo <> #dkHeroPresent.rp-price__action Present",
-              " Your price <> #dkPresent.rp-primary Present to customer",
-              " $41,431.00 <> #dkPresent.rp-primary Present to customer",
-              " Saving <> #dkCompare.rp-link Compare finance and lease",
-              ".rp-delta −$1,479.00 <> #dkCompare.rp-link Compare finance and lease"
+              ".rp-acc__head Vehicle price$41,431.00 <> #dkPresent.rp-primary Present to customer",
+              ".rp-acc__sum $41,431.00 <> #dkPresent.rp-primary Present to customer",
+              " MSRP <> #dkCompare.rp-link Compare finance and lease",
+              " $42,910.00 <> #dkCompare.rp-link Compare finance and lease"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -10122,7 +10127,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 1253
+            "pageHeight": 1334
           },
           "scrollShot": "current/09-desking/38-choice-cleared-type.scroll.png",
           "issues": []
@@ -10287,9 +10292,178 @@
         },
         {
           "step": 43,
+          "key": "lease-options",
+          "screen": "Payment options — the lease grid",
+          "screenshot": "current/09-desking/43-lease-options.png",
+          "hash": "#/desk/d-demo1",
+          "action": "Tap Present to customer",
+          "next": "lease-present-grid",
+          "branches": [],
+          "notes": "A lease is presented as a grid, as a loan is (DK-196 B): lease terms across, what is due at signing down the side, the pencilled cell Recommended. Cash and One Pay keep one figure.",
+          "status": "ok",
+          "reusedFrom": null,
+          "checks": {
+            "hOverflow": 0,
+            "offscreen": [],
+            "tinyTargets": [],
+            "clipped": [],
+            "overlaps": [],
+            "sheetFit": [],
+            "lowContrast": [
+              ".rp-grid__tag Recommended | #ffffff on #ff7a00 | 2.61:1, needs 4.5 | 9px bold",
+              "#dkPresent.rp-primary Present to customer | #ffffff on #ff5718 (gradient, worst under the text) | 3.17:1, needs 4.5 | 15px bold"
+            ],
+            "holes": [],
+            "dupIds": [],
+            "brokenImages": [],
+            "unnamed": [],
+            "console": []
+          },
+          "error": null,
+          "size": {
+            "width": 390,
+            "height": 844,
+            "pageHeight": 844
+          },
+          "scrollShot": null,
+          "issues": []
+        },
+        {
+          "step": 44,
+          "key": "lease-present-grid",
+          "screen": "Present — the lease grid, a cell tapped",
+          "screenshot": "current/09-desking/44-lease-present-grid.png",
+          "hash": "#/desk/d-demo1",
+          "action": "Tap This one works",
+          "next": "lease-chose",
+          "branches": [],
+          "notes": "John taps $3,000 due at signing over 39 months: the payment under the grid follows his tap, with its tax due at signing beside the cash.",
+          "status": "ok",
+          "reusedFrom": null,
+          "checks": {
+            "hOverflow": 0,
+            "offscreen": [],
+            "tinyTargets": [],
+            "clipped": [],
+            "overlaps": [
+              ".rp-price__label Monthly payment <> #dkTake.rp-primary This one works",
+              ".rp-price__amount $292.56/ mo <> #dkTake.rp-primary This one works",
+              " / mo <> #dkTake.rp-primary This one works"
+            ],
+            "sheetFit": [],
+            "lowContrast": [
+              ".rp-grid__tag Recommended | #ffffff on #ff7a00 | 2.61:1, needs 4.5 | 9px bold",
+              "#dkTake.rp-primary This one works | #ffffff on #ff511d (gradient, worst under the text) | 3.26:1, needs 4.5 | 15px bold"
+            ],
+            "holes": [],
+            "dupIds": [],
+            "brokenImages": [],
+            "unnamed": [],
+            "console": []
+          },
+          "error": null,
+          "size": {
+            "width": 390,
+            "height": 844,
+            "pageHeight": 1187
+          },
+          "scrollShot": "current/09-desking/44-lease-present-grid.scroll.png",
+          "issues": []
+        },
+        {
+          "step": 45,
+          "key": "lease-chose",
+          "screen": "Pencil — the customer chose a lease cell",
+          "screenshot": "current/09-desking/45-lease-chose.png",
+          "hash": "#/desk/d-demo1",
+          "action": "Request approval",
+          "next": "work-chose",
+          "branches": [],
+          "notes": "The cell's term and due-at-signing are on the deal: the pencil, the choice and the cell are one figure.",
+          "status": "ok",
+          "reusedFrom": null,
+          "checks": {
+            "hOverflow": 0,
+            "offscreen": [],
+            "tinyTargets": [],
+            "clipped": [],
+            "overlaps": [
+              ".rp-acc__head Vehicle price$41,431.00 <> #dkSubmit.rp-primary Submit for Team Lead approva",
+              " MSRP <> #dkSubmit.rp-primary Submit for Team Lead approva",
+              " $42,910.00 <> #dkSubmit.rp-primary Submit for Team Lead approva",
+              " Your price <> #dkPresent.rp-link Present again",
+              " $41,431.00 <> #dkPresent.rp-link Present again"
+            ],
+            "sheetFit": [],
+            "lowContrast": [
+              "#dkSubmit.rp-primary Submit for Team Lead approva | #ffffff on #ff650e (gradient, worst under the text) | 2.94:1, needs 4.5 | 15px bold"
+            ],
+            "holes": [],
+            "dupIds": [],
+            "brokenImages": [],
+            "unnamed": [],
+            "console": []
+          },
+          "error": null,
+          "size": {
+            "width": 390,
+            "height": 844,
+            "pageHeight": 1291
+          },
+          "scrollShot": "current/09-desking/45-lease-chose.scroll.png",
+          "issues": [
+            {
+              "id": "RP-UI-106",
+              "severity": "Minor",
+              "issue": "The lease's choice notice says \"$3,000 down\" where every other lease line says \"due at signing\".",
+              "observation": "\"Customer chose 39 months · $3,000 down · $292.56 / mo\" sits above a hero that reads \"$3,000 + $1,323.25 tax due at signing\". The notice uses the loan's word on a lease whose tax is paid at signing (with the tax in the lease it already says \"at signing\"). Older than the lease grid: the one-figure lease choice read \"$1,000 down\" too.",
+              "area": "app.js deskChoiceLine"
+            }
+          ]
+        },
+        {
+          "step": 46,
+          "key": "lease-options-48",
+          "screen": "Payment options — a lease pencilled at 48 months",
+          "screenshot": "current/09-desking/46-lease-options-48.png",
+          "hash": "#/desk/d-demo1",
+          "action": "Tap Present to customer",
+          "next": "lease-present-grid",
+          "branches": [],
+          "notes": "A 48-month lease moves the three columns along: 36, 39 and 48, never a fourth (DK-205b A).",
+          "status": "ok",
+          "reusedFrom": null,
+          "checks": {
+            "hOverflow": 0,
+            "offscreen": [],
+            "tinyTargets": [],
+            "clipped": [],
+            "overlaps": [],
+            "sheetFit": [],
+            "lowContrast": [
+              ".rp-grid__tag Recommended | #ffffff on #ff7a00 | 2.61:1, needs 4.5 | 9px bold",
+              "#dkPresent.rp-primary Present to customer | #ffffff on #ff5718 (gradient, worst under the text) | 3.17:1, needs 4.5 | 15px bold"
+            ],
+            "holes": [],
+            "dupIds": [],
+            "brokenImages": [],
+            "unnamed": [],
+            "console": []
+          },
+          "error": null,
+          "size": {
+            "width": 390,
+            "height": 844,
+            "pageHeight": 844
+          },
+          "scrollShot": null,
+          "issues": []
+        },
+        {
+          "step": 47,
           "key": "terms-refused",
           "screen": "Change terms — a figure refused",
-          "screenshot": "current/09-desking/43-terms-refused.png",
+          "screenshot": "current/09-desking/47-terms-refused.png",
           "hash": "#/desk/d-demo1",
           "action": "Correct the figure, Save terms",
           "next": "desking/options",
@@ -10334,10 +10508,10 @@
           "issues": []
         },
         {
-          "step": 44,
+          "step": 48,
           "key": "pencil-owed",
           "screen": "Pencil — money owed back to John",
-          "screenshot": "current/09-desking/44-pencil-owed.png",
+          "screenshot": "current/09-desking/48-pencil-owed.png",
           "hash": "#/desk/d-demo1",
           "action": "Deal type → Cash, Present to customer",
           "next": "present-owed",
@@ -10376,14 +10550,14 @@
             "height": 844,
             "pageHeight": 1216
           },
-          "scrollShot": "current/09-desking/44-pencil-owed.scroll.png",
+          "scrollShot": "current/09-desking/48-pencil-owed.scroll.png",
           "issues": []
         },
         {
-          "step": 45,
+          "step": 49,
           "key": "present-owed",
           "screen": "Present — Owed to you (Cash)",
-          "screenshot": "current/09-desking/45-present-owed.png",
+          "screenshot": "current/09-desking/49-present-owed.png",
           "hash": "#/desk/d-demo1",
           "action": "Done",
           "next": "pencil-owed",
@@ -10416,14 +10590,14 @@
             "height": 844,
             "pageHeight": 1022
           },
-          "scrollShot": "current/09-desking/45-present-owed.scroll.png",
+          "scrollShot": "current/09-desking/49-present-owed.scroll.png",
           "issues": []
         },
         {
-          "step": 46,
+          "step": 50,
           "key": "pencil-no-trade",
           "screen": "Pencil — no trade on the deal",
-          "screenshot": "current/09-desking/46-pencil-no-trade.png",
+          "screenshot": "current/09-desking/50-pencil-no-trade.png",
           "hash": "#/desk/d-demo1",
           "action": "Tap Present to customer",
           "next": "desking/present-payment",
@@ -10460,14 +10634,14 @@
             "height": 844,
             "pageHeight": 1096
           },
-          "scrollShot": "current/09-desking/46-pencil-no-trade.scroll.png",
+          "scrollShot": "current/09-desking/50-pencil-no-trade.scroll.png",
           "issues": []
         },
         {
-          "step": 47,
+          "step": 51,
           "key": "compare-cash",
           "screen": "Compare — from the cash pencil",
-          "screenshot": "current/09-desking/47-compare-cash.png",
+          "screenshot": "current/09-desking/51-compare-cash.png",
           "hash": "#/desk/d-demo1",
           "action": "Done",
           "next": "desking/pencil-cash",
@@ -10502,14 +10676,14 @@
             "height": 844,
             "pageHeight": 1004
           },
-          "scrollShot": "current/09-desking/47-compare-cash.scroll.png",
+          "scrollShot": "current/09-desking/51-compare-cash.scroll.png",
           "issues": []
         },
         {
-          "step": 48,
+          "step": 52,
           "key": "signed-change",
           "screen": "Change after signing — the signed payment would move (sheet)",
-          "screenshot": "current/09-desking/48-signed-change.png",
+          "screenshot": "current/09-desking/52-signed-change.png",
           "hash": "#/desk/d-demo1",
           "action": "Keep the signed payment, or change and sign again",
           "next": "desking/pencil-lease",
@@ -10562,8 +10736,8 @@
         "from": "desking/work-chose",
         "action": "Tap Submit for Team Lead approval; the Team Lead approves; then Continue"
       },
-      "capturedAt": "2026-11-29T08:01:15.767Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:55:16.179Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -11092,8 +11266,8 @@
         "from": "agreement/agreement-signed",
         "action": "Tap Continue"
       },
-      "capturedAt": "2026-11-29T08:02:03.437Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:55:46.525Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -12052,8 +12226,8 @@
         "from": "credit/joint-remote",
         "action": "Tap the Buyers row"
       },
-      "capturedAt": "2026-11-29T08:03:00.796Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:56:31.145Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -12901,8 +13075,8 @@
         "from": "finance-menu/options",
         "action": "Tap Present each product"
       },
-      "capturedAt": "2026-11-29T08:03:28.093Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:56:56.097Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -13690,8 +13864,8 @@
         "from": "credit/approved-agreed-rate",
         "action": "Continue → Manager sign-off"
       },
-      "capturedAt": "2026-11-29T08:03:48.599Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:57:15.452Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -14898,8 +15072,8 @@
         "from": "desking/pencil-finance",
         "action": "Tap the Jacket chip"
       },
-      "capturedAt": "2026-11-29T08:04:36.818Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:58:00.842Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -15772,7 +15946,7 @@
             "overlaps": [
               ".rp-ready__note 3 items need the customer. T <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-bucket__title Waiting on customer <>  Link sent",
-              ".rp-bucket__badge 3 needed <>  Nov 29, 3:05 AM",
+              ".rp-bucket__badge 3 needed <>  Nov 29, 8:58 PM",
               ".rp-doc__why John Smith: both sides neede <>  Customer opened",
               ".rp-doc__state Needed <>  Waiting",
               ".rp-doc__name Auto Insurance Card (Binder) <>  Documents uploaded",
@@ -15943,8 +16117,8 @@
         "from": "deal-jacket/jacket-overview",
         "action": "Tap Request N documents"
       },
-      "capturedAt": "2026-11-29T08:05:41.455Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:58:49.654Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -16166,8 +16340,8 @@
               ".rp-doc__name Driver's License <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-doc__why John Smith: both sides neede <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-doc__name Auto Insurance Card (Binder) <>  Link sent",
-              ".rp-doc__name Auto Insurance Card (Binder) <>  Nov 29, 3:05 AM",
-              ".rp-doc__state Requested <>  Nov 29, 3:05 AM",
+              ".rp-doc__name Auto Insurance Card (Binder) <>  Nov 29, 8:58 PM",
+              ".rp-doc__state Requested <>  Nov 29, 8:58 PM",
               ".rp-doc__name Proof of Income (Paystub) <>  Customer opened",
               ".rp-doc__state Requested <>  Waiting",
               "#jkRequest.rp-primary Resend the text to John (3) <> .rp-count The customer's phone is play"
@@ -16303,7 +16477,7 @@
             "overlaps": [
               ".rp-ready__note 2 items need the customer. T <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-bucket__title Waiting on customer <>  Link sent",
-              ".rp-bucket__badge 2 needed <>  Nov 29, 3:05 AM",
+              ".rp-bucket__badge 2 needed <>  Nov 29, 8:58 PM",
               ".rp-doc__why John Smith: both sides neede <>  Customer opened",
               ".rp-doc__state Requested <>  Opened",
               ".rp-doc__name Proof of Income (Paystub) <>  Documents uploaded",
@@ -16340,8 +16514,8 @@
         "from": "document-request/request-tracking",
         "action": "Open the customer's phone"
       },
-      "capturedAt": "2026-11-29T08:05:57.963Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:59:04.837Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -17194,8 +17368,8 @@
         "from": "deal-jacket/jacket-overview",
         "action": "Tap Capture all here instead"
       },
-      "capturedAt": "2026-11-29T08:06:42.428Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T01:59:35.979Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -17953,8 +18127,8 @@
         "from": "deal-jacket/completed-bucket",
         "action": "Tap a received customer document, then View"
       },
-      "capturedAt": "2026-11-29T08:07:13.633Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T02:00:04.584Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -18383,8 +18557,8 @@
         "from": "finance-menu/final-review",
         "action": "Tap Open on Print center"
       },
-      "capturedAt": "2026-11-29T08:07:45.609Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T02:00:36.148Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -19233,8 +19407,8 @@
         "from": "home/more-sheet",
         "action": "Tap Tester switches"
       },
-      "capturedAt": "2026-11-29T08:08:26.233Z",
-      "appCommit": "b6b57d455589dc9f89ac43e88dc2d7952718f1b2",
+      "capturedAt": "2026-11-30T02:01:12.913Z",
+      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
       "screens": [
         {
           "step": 1,
@@ -19706,11 +19880,10 @@
             "overlaps": [
               ".rp-price__label Monthly payment <> #dkHeroPresent.rp-price__action Present",
               ".rp-price__amount $334.64/ mo <> #dkHeroPresent.rp-price__action Present",
+              ".rp-row__sub 24 / 36 / 39 months × $0–$3, <> #dkPresent.rp-primary Present to customer",
               ".rp-acc__head Vehicle price$41,431.00 <> #dkPresent.rp-primary Present to customer",
-              " MSRP <> #dkPresent.rp-primary Present to customer",
-              " $42,910.00 <> #dkPresent.rp-primary Present to customer",
-              " Your price <> #dkCompare.rp-link Compare finance and lease",
-              " $41,431.00 <> #dkCompare.rp-link Compare finance and lease"
+              ".rp-acc__head Vehicle price$41,431.00 <> #dkCompare.rp-link Compare finance and lease",
+              ".rp-acc__sum $41,431.00 <> #dkCompare.rp-link Compare finance and lease"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -19726,7 +19899,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 1291
+            "pageHeight": 1373
           },
           "scrollShot": "current/21-service-states/11-save-refused.scroll.png",
           "issues": []

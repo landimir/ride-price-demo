@@ -1,5 +1,73 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v053 — 2026-11-30
+
+App commit: 614dde2 · 21 flows · 439 screens · previous: v052
+
+What changed, in words: a lease is now presented as a grid (DK-196 B / DK-205b A, PR #287). Four new screens show it: the lease grid on Payment options, Present with a cell tapped, the pencil after John chose that cell, and a 48-month lease showing 36 / 39 / 48. The lease pencil and the presented lease changed with it (the Payment options row; the grid over the payment). The other changed screens are live dates and times. One finding filed from the new screens: RP-UI-106, the choice notice says "down" on a lease.
+
+### Added
+- Desking — Calculate Payments · Payment options — the lease grid
+- Desking — Calculate Payments · Present — the lease grid, a cell tapped
+- Desking — Calculate Payments · Pencil — the customer chose a lease cell
+- Desking — Calculate Payments · Payment options — a lease pencilled at 48 months
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Custom range — From after To is refused
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Discovery — the guided consultation · Current vehicle — a chip turned on
+- Discovery — the guided consultation · The profile after a reload
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Trade-In Evaluation & Proof of Ownership · Edit appraisal — the figure withdrawn until it is re-run
+- Desking — Calculate Payments · Pencil — Lease
+- Desking — Calculate Payments · Present — Your payment (Lease)
+- Desking — Calculate Payments · Pencil — Lease with Residual and Fees & tax open
+- Desking — Calculate Payments · Pencil — the deal type changed after John chose
+- Base Payment Agreement · Sign panel — the typed name paints the signature
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Buyers on the Deal (Co-Buyer) · Add co-buyer — an old name finds her
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Snap All — burst capture · Sorting the batch
+- Document Review (advisor) · Both sides — the customer's front, the advisor's back
+- Documents — Print Center & Printables · Preview — Saved Quote
+- Service states — the tester switches · This phone didn't save that
+
+### Removed
+- none
+
+### New issues
+- RP-UI-106 (Minor) — The lease's choice notice says "$3,000 down" where every other lease line says "due at signing".
+
+### Resolved issues
+- none
+
+### Amended issues (kept, but re-filed or reworded)
+- none
+
+_Note: a 'changed' screen means the pixels differ between captures — re-read the two screenshots to say what changed; issues are only new/resolved if reports/issues.json says so._
+
 ## v052 — 2026-11-29
 
 App commit: b6b57d4 · 21 flows · 435 screens · previous: v051

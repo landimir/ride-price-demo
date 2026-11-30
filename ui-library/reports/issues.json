@@ -548,5 +548,15 @@
     "issue": "White text on the primary buttons measures 2.6:1 at the orange end of the bright gradient (#FF7A00 to #FF0055), under the 4.5:1 small text needs; the automated contrast check lists it on 341 screens since v051 (\"#ffffff on #ff… (gradient, worst under the text)\").",
     "observation": "The owner's choice of 2026-10-06 (\"I need the old color back it just looks better … In the future I'll make the correct visual change but for now I want the old color\"), which took back W-152's darker gradient; RULES §3 records it and the redesign's LS-122 names it as its remaining gap. Not a defect to fix here: the owner makes that change.",
     "area": "ride-price-mobile.css --rp-gradient"
+  },
+  {
+    "id": "RP-UI-106",
+    "severity": "Minor",
+    "flow": "Desking — Calculate Payments",
+    "screen": "Pencil — the customer chose a lease cell",
+    "screenshot": "current/09-desking/45-lease-chose.png",
+    "issue": "The lease's choice notice says \"$3,000 down\" where every other lease line says \"due at signing\".",
+    "observation": "\"Customer chose 39 months · $3,000 down · $292.56 / mo\" sits above a hero that reads \"$3,000 + $1,323.25 tax due at signing\". The notice uses the loan's word on a lease whose tax is paid at signing (with the tax in the lease it already says \"at signing\"). Older than the lease grid: the one-figure lease choice read \"$1,000 down\" too.",
+    "area": "app.js deskChoiceLine"
   }
 ]
