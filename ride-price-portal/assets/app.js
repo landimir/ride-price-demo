@@ -8,10 +8,31 @@
 const Store = (function () {
   const KEY = "ride_price_portal_v1";
   let state = null;
-  let draftBase = {};
+  let base = {};
   let malformedAtLoad = null;
+  const tab = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  let epoch = 0, saved = 0;
+  /** @type {Record<string, number>} */
+  let heard = {};
+  /** @type {RidePriceChange[]} */
+  let unconfirmed = [];
+  /** @type {string | null} */
+  let notKept = null;
+  /** @param {RidePriceChange[]} told */
+  function tell(told) {
+    if (!told.length) return;
+    notKept = told.some(c => c.path[0] === "licenseDrafts") ? "scan" : "change";
+    window.dispatchEvent(new Event("ride-price:not-kept"));
+  }
+  /** @param {ReturnType<typeof RIDE_PRICE_MERGE.stamps>} read @param {boolean} booting */
+  function take(read, booting) {
+    heard = read.clock;
+    if (booting || (read.epoch !== null && read.epoch > epoch)) { epoch = read.epoch ?? epoch; unconfirmed = []; return { next: read.data, back: false }; }
+    const walked = RIDE_PRICE_MERGE.walk(unconfirmed, read.data, read.clock, tab);
+    unconfirmed = walked.keep; tell(walked.told);
+    return { next: walked.record ?? read.data, back: walked.back };
+  }
   const draftMap = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
-  const copyDrafts = value => JSON.parse(JSON.stringify(draftMap(value)));
 
   function fresh() {
     return {
@@ -234,14 +255,18 @@ const Store = (function () {
   function load() {
     /* the page's own first load, not another tab's save re-read (the storage listener at the foot of this file) */
     const booting = state === null;
-    let raw = null; malformedAtLoad = null;
+    let raw = null, back = false, older = false; malformedAtLoad = null;
     try {
       raw = localStorage.getItem(KEY);
-      const next = raw ? JSON.parse(raw) : fresh();
+      if (!booting && raw === null) return;
+      const read = RIDE_PRICE_MERGE.stamps(raw ? JSON.parse(raw) : fresh());
+      older = !booting && read.epoch !== null && read.epoch < epoch;
+      if (older) { save(); return; }
+      const taken = take(read, booting), next = taken.next; back = taken.back;
       const heldDrafts = state ? draftMap(state.licenseDrafts) : null; if (state && state.customers && next && next.customers) mergeInto(state, next); else state = next; if (heldDrafts) { const liveDrafts = draftMap(state.licenseDrafts); for (const k of Object.keys(liveDrafts)) if (heldDrafts[k] && JSON.stringify(heldDrafts[k]) === JSON.stringify(liveDrafts[k])) liveDrafts[k] = heldDrafts[k]; } /* a re-read keeps the object of every draft the other tab did not change: the scanner's identity checks (resume current(), the done screen's draftOf() !== completedDraft) must not read an unrelated save as a changed draft */
-    } catch (e) { state = fresh(); malformedAtLoad = raw; }
+    } catch (e) { if (older) throw e; state = fresh(); malformedAtLoad = raw; }
     if (!state.customers) state = fresh();
-    draftBase = copyDrafts(state.licenseDrafts);
+    base = JSON.parse(JSON.stringify(state));
     /* deals saved before deal numbers existed get one minted at load — a
        migration write, not a display-path write */
     let minted = false;
@@ -438,7 +463,7 @@ const Store = (function () {
       if (src) { Object.assign(seedC, { address: src.address, city: src.city, state: src.state, zip: src.zip }); minted = true; }
     }
     /* LS-083: an unfinished scan whose day is over goes as the demo loads, and when another tab saves (this runs then
-       too), photos and all. It follows draftBase, taken above, so the save below deletes it from the phone's storage as
+       too), photos and all. It follows the base, taken above, so the save below deletes it from the phone's storage as
        well. Which scans, and when the day ends, are scannerClearedKeys and scannerDayBounds (the owner's two open
        questions). The last migration, just before the save */
     for (const k of scannerEndedKeys(state.licenseDrafts)) { delete state.licenseDrafts[k]; minted = true; }
@@ -448,10 +473,10 @@ const Store = (function () {
        any other error keeps its own path. A scan another tab changed in the very instant this one was cleared
        (DraftConflictError) stays theirs: their save reaches this tab as a storage event, and the load it runs clears
        what is still over. */
-    if (minted) {
+    if (minted || back) {
       loadError = null;
       try { save(); }
-      catch (e) { if (e && (e.name === "QuotaExceededError" || e.name === "SecurityError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")) loadError = e; else if (e && e.name === "DraftConflictError") { /* theirs stays */ } else throw e; }
+      catch (e) { if (!back && e && (e.name === "QuotaExceededError" || e.name === "SecurityError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")) loadError = e; else if (e && e.name === "DraftConflictError") { /* theirs stays */ } else throw e; }
     }
     return state;
   }
@@ -460,8 +485,6 @@ const Store = (function () {
     /* the tester's switch "Saving on this phone · Failing" refuses here, with
        the error a full phone raises (phase 2) */
     if (typeof RIDE_PRICE_SERVICES !== "undefined") RIDE_PRICE_SERVICES.checkSave();
-    // Preserve drafts an unrelated stale tab has not edited. This is a local
-    // read/merge/write safeguard, not a cross-process atomic transaction.
     const raw = localStorage.getItem(KEY);
     let latest;
     try { latest = JSON.parse(raw || "null"); }
@@ -471,42 +494,36 @@ const Store = (function () {
       if (raw !== malformedAtLoad) throw error;
       latest = null;
     }
-    const remote = draftMap(latest?.licenseDrafts), local = draftMap(state.licenseDrafts);
-    const merged = { ...remote };
-    for (const key of new Set([...Object.keys(draftBase), ...Object.keys(local)])) {
-      const before = JSON.stringify(draftBase[key]), mine = JSON.stringify(local[key]);
-      if (mine === before) continue;
-      const theirs = JSON.stringify(remote[key]);
-      if (theirs !== before && theirs !== mine) {
-        const error = new Error("This scan changed in another tab. Reload before saving again.");
-        error.name = "DraftConflictError"; throw error;
-      }
-      if (Object.prototype.hasOwnProperty.call(local, key)) merged[key] = local[key];
-      else delete merged[key];
-    }
-    const next = { ...state };
-    const hasDrafts = Object.prototype.hasOwnProperty.call(state, "licenseDrafts") || latest?.licenseDrafts !== undefined || Object.keys(merged).length;
-    if (hasDrafts) next.licenseDrafts = merged;
     /* LS-119 / LS-118: a correction to a person a deal's papers carry is kept on the deal here, the one place every
        correction passes through (noteCorrections). A write the phone refuses takes it back off, so the History
        never says a change that was not saved */
+    const read = RIDE_PRICE_MERGE.stamps(latest);
+    const newer = read.epoch !== null && read.epoch > epoch, older = read.epoch !== null && read.epoch < epoch;
+    const walked = newer || older ? { record: read.data, keep: newer ? [] : unconfirmed, told: [], back: false } : RIDE_PRICE_MERGE.walk(unconfirmed, read.data, read.clock, tab);
+    const onto = older ? base : walked.record ?? base, clock = { ...(older ? heard : read.clock), [tab]: saved + 1 };
     const undoCorrections = noteCorrections(state);
-    try { localStorage.setItem(KEY, JSON.stringify(next)); }
+    let next, text;
+    try { next = RIDE_PRICE_MERGE.mergeStore(base, state, onto, newer); text = JSON.stringify({ ...next, epoch: newer ? read.epoch : epoch, clock }); localStorage.setItem(KEY, text); }
     catch (error) { undoCorrections(); throw error; }
-    if (hasDrafts) state.licenseDrafts = merged;
-    draftBase = copyDrafts(merged); malformedAtLoad = null;
+    const made = RIDE_PRICE_MERGE.changes(onto, next, saved + 1);
+    saved += 1; heard = clock; epoch = newer ? read.epoch ?? epoch : epoch; unconfirmed = RIDE_PRICE_MERGE.relist(walked.keep, made);
+    mergeInto(state, next); base = RIDE_PRICE_MERGE.stamps(JSON.parse(text)).data; malformedAtLoad = null;
+    tell(walked.told);
     /* announced only after the write succeeded; a route holding a dirty draft retires it */
     window.dispatchEvent(new Event("ride-price:store-saved"));
   }
   /* Reset demo data sets the tester's switches back to normal too (phase 2) */
   /* said first, before the switches go back to normal: a photo kept for a deal about to be replaced is dropped
      before the keeper can wake and file it into that deal (W-096) */
-  function reset() { window.dispatchEvent(new Event("ride-price:reset")); if (typeof RIDE_PRICE_SERVICES !== "undefined") RIDE_PRICE_SERVICES.reset(); localStorage.removeItem(KEY); state = fresh(); draftBase = {}; malformedAtLoad = null; save(); }
+  function reset() { window.dispatchEvent(new Event("ride-price:reset")); if (typeof RIDE_PRICE_SERVICES !== "undefined") RIDE_PRICE_SERVICES.reset(); let stored; try { stored = RIDE_PRICE_MERGE.stamps(JSON.parse(localStorage.getItem(KEY) || "null")).epoch ?? 0; } catch { stored = 0; } localStorage.removeItem(KEY); state = fresh(); base = {}; malformedAtLoad = null; epoch = Math.max(epoch, stored) + 1; unconfirmed = []; save(); unconfirmed = []; }
 
   return {
     load, save, reset, mintDealNo,
     get s() { return state; },
     get loadError() { return loadError; },
+    get notKept() { return notKept; },
+    get stamps() { return { tab, epoch, clock: { ...heard }, unconfirmed: unconfirmed.length }; },
+    dismissNotKept() { notKept = null; },
     customer(id) { return state.customers.find(c => c.id === id); },
     deal(id) { return state.deals.find(d => d.id === id); },
     vehicle(stock) { return RIDE_PRICE_DATA.inventory.find(v => v.stock === stock); }
@@ -1881,7 +1898,8 @@ function router() {
         routerCurHash = hash;
         routerReplacing = false;
       }
-      r.fn(params); window.scrollTo(0, 0);
+      if (changed && !booting) { Store.dismissNotKept(); document.querySelector("[data-not-kept]")?.remove(); }
+      r.fn(params); window.scrollTo(0, 0); sayNotKept();
       if (changed && !booting) chFocusScreen();
       return;
     }
@@ -2703,6 +2721,7 @@ function deskChoiceLine(ch, type) {
   return type === "cash" ? `${money(ch.payment)} total`
     : type === "onepay" ? `${ch.term} months · ${money(ch.payment)} paid in full`
     : choseTaxInLease(ch, type) ? `${ch.term} months · ${downLabel(ch.down)} at signing · tax in the lease · ${money(ch.payment)} / mo`
+    : type === "lease" ? `${ch.term} months · ${downLabel(ch.down)} due at signing · ${money(ch.payment)} / mo`
     : `${ch.term} months · ${money0(ch.down)} down · ${money(ch.payment)} / mo`;
 }
 function deskChoiceWords(ch, type) {
@@ -2724,7 +2743,7 @@ function dealNextAction(d) {
   switch (d.stage) {
     case "discovery": return "Discovery Interview In Progress";
     case "vehicle": return "Selecting a Vehicle";
-    case "testdrive": return d.testDrive && d.testDrive.done ? "Test Drive Complete · Next Step Pending" : "Test Drive In Progress";
+    case "testdrive": return d.testDrive && (d.testDrive.done || d.testDrive.signed) ? "Test Drive Complete · Next Step Pending" : "Test Drive In Progress";
     case "desking":
       if (d.trade && d.trade.has && !(Number(d.trade.value) > 0)) return "Pending Trade Appraisal";
       if (!d.huddle || !d.huddle.done) return "Game Plan With the Team Lead";
@@ -7603,256 +7622,15 @@ function payPropHtml(pp) {
   </div>`;
 }
 
-
 /* ============================================================
-   VIEW: Discovery Session
+   VIEW: Vehicle selection — the car's picture, contention (§14), then the screen
    ============================================================ */
-/* ============================================================
-   VIEW: Discovery Session V2 — owner's replication package, 2026-08-31.
-
-   The package's product rule is one sentence: DISCOVERY IS CUSTOMER-FIRST.
-   Nothing about a vehicle — year, make, model, trim, VIN, stock, payment —
-   may appear before a vehicle has actually been selected. The old screen
-   opened with `Deal #83306 · Cheri Bridwell · no vehicle yet` on a fresh
-   visit — leading with a deal number the advisor never uses at this stage,
-   and volunteering the vehicle's absence where the package wants the
-   absence itself to say it.
-
-   That line, the Buyer pill, the Jacket pill and the Deals-list button were
-   three stacked rows (RP-UI-005). They collapse to ONE: the customer and the
-   stage on the left, compact Jacket access on the right. Everything else —
-   visit number, co-buyer, identity, registration address, and the fact that
-   no vehicle is chosen — moves into the Visit details sheet, on demand.
-
-   The early object is a VISIT in user-facing language. A deal id still
-   exists underneath; it is simply not what the advisor is shown.
-   ============================================================ */
-/* ============================================================
-   VIEW: Discovery — the guided consultation (D-SM1 = B, D-SM2 = A)
-   The archived guided Discovery of 2026-09-10, ported onto the kit as it
-   ships. No opener: the screen opens on the first stage. One stage per
-   topic, a sample slide, the customer's sample reply as chips, ✓ confirms,
-   Skip leaves a topic out; the profile at the end is the hand-off, and ✓
-   there sets the visit's stage and opens Vehicle selection. Sample replies
-   only — no microphone, transcription or extraction, ever.
-   ============================================================ */
-/* Dirty drafts belong to the session, not a route instance. Store.save
-   writes the entire store; a successful retry makes all drafts durable. */
-const consultationDirtyVisits = new Set();
-window.addEventListener("ride-price:store-saved", () => {
-  consultationDirtyVisits.clear();
-  const line = document.querySelector("#discoveryConsultation .rp-voice__label");
-  if (line) line.textContent = line.dataset.ready || "";
-});
-window.addEventListener("beforeunload", e => {
-  if (consultationDirtyVisits.size) { e.preventDefault(); e.returnValue = ""; }
-});
-route("discovery/:id", ({ id }) => {
-  const deal = Store.deal(id); if (!deal) return redirect("#/deals");
-  const customer = Store.customer(deal.customerId);
-  const discovery = deal.discovery;
-  const TOPICS = 6; /* current vehicle · size & space · seating & family · drivetrain · lane support · reverse safety */
-  const replies = [
-    "Keeps: heated seats, CarPlay, blind spot warning.",
-    "Mainly cargo. The dogs take the back. Extra passenger space would be a bonus.",
-    "Usually four. Five when my sister visits. Two dogs every weekend.",
-    "Must. We go upstate in winter and I do not want to think about it.",
-    "It matters. My wife does the Midtown run every day — that would help her.",
-    "Yes. Warnings are fine but I want it to stop if it has to."
-  ];
-  const state = discovery.consultation || {
-    accepted: {}, skipped: {}, position: 0, intro: true, confirmed: false,
-    selections: { heatedSeats: true, carPlay: true, blindSpot: true, powerLiftgate: false, sunroof: false, secondRow: true, thirdRow: false, captainsChairs: false, laneCentering: true, reverseBraking: true }
-  };
-  const isUnsaved = () => consultationDirtyVisits.has(deal.id);
-  let redo = false;
-  const used = i => !state.skipped[i] && !!state.accepted[i];
-  const outstanding = () => { for (let i = 0; i < TOPICS; i++) if (!state.accepted[i] && !state.skipped[i]) return i; return undefined; };
-  const filters = () => {
-    const must = [], keep = [], nice = [];
-    if (used(0)) {
-      if (state.selections.blindSpot) must.push("blindSpot");
-      ["heatedSeats", "carPlay", "powerLiftgate", "sunroof"].forEach(k => { if (state.selections[k]) keep.push(k); });
-    }
-    if (used(1)) must.push("cargoRoom");
-    if (used(3)) must.push("awd");
-    if (used(4) && state.selections.laneCentering) nice.push("laneCentering");
-    if (used(5) && state.selections.reverseBraking) nice.push("reverseBraking");
-    if (used(2)) ["thirdRow", "captainsChairs"].forEach(k => { if (state.selections[k]) nice.push(k); });
-    return { version: 2, source: "consultation-confirmed", must, keep, nice, minSeats: used(2) ? 5 : null, dogsWeekly: used(2) };
-  };
-  const invalidate = () => { state.confirmed = false; discovery.done = false; delete discovery.consultationFilters; };
-  function save() {
-    discovery.consultation = state;
-    try { Store.save(); }
-    catch { consultationDirtyVisits.add(deal.id); }
-    const line = $("#discoveryConsultation .rp-voice__label");
-    if (line) line.textContent = isUnsaved() ? "Not saved · tap ✓ to retry" : line.dataset.ready;
-    return !isUnsaved();
-  }
-  function change(fn) {
-    const active = document.activeElement;
-    const feature = active && active.dataset.feature;
-    fn();
-    save();
-    render();
-    const target = feature ? Array.from(document.querySelectorAll("[data-feature]")).find(b => b.dataset.feature === feature) : $("#dcQuestion");
-    if (target) target.focus({ preventScroll: true });
-  }
-  /* the kit board's frames: 1 the intro slide, 2–6 the topics (lane support and reverse safety share 6), 7 the profile */
-  function frameIndex() {
-    if (state.position === TOPICS) return 7;
-    if (state.position === 0) return state.intro ? 1 : 2;
-    return [2, 3, 4, 5, 6, 6][state.position] || 2;
-  }
-  function advance() {
-    const next = outstanding();
-    change(() => { state.position = next === undefined ? TOPICS : next; state.intro = next === 0 && !state.accepted[0]; redo = false; });
-  }
-  function accept() {
-    if (isUnsaved()) { if (save()) render(); return; }
-    if (state.position === 0 && state.intro) { change(() => { state.intro = false; }); return; }
-    if (state.position === TOPICS) {
-      const missing = outstanding();
-      if (missing !== undefined) { change(() => { state.position = missing; state.intro = false; }); return; }
-      const previous = { confirmed: state.confirmed, done: discovery.done, filters: discovery.consultationFilters, stage: deal.stage };
-      state.confirmed = true; discovery.done = true; discovery.consultationFilters = filters();
-      if (deal.stage === "discovery") deal.stage = "vehicle";
-      if (!save()) { state.confirmed = previous.confirmed; discovery.done = previous.done; discovery.consultationFilters = previous.filters; deal.stage = previous.stage; return; }
-      navigate(`#/vehicles/${deal.id}`); return;
-    }
-    const position = state.position;
-    const transcript = position === 0 ? "Keeps: " + Object.keys(state.selections).filter(k => ["heatedSeats", "carPlay", "blindSpot", "powerLiftgate", "sunroof"].includes(k) && state.selections[k]).map(k => consultationLabel(k)).join(", ") + "."
-      : position === 4 && !state.selections.laneCentering ? "Lane centering not selected."
-      : position === 5 && !state.selections.reverseBraking ? "Reverse braking not selected."
-      : replies[position];
-    state.accepted[position] = { transcript, simulated: true };
-    delete state.skipped[position];
-    invalidate();
-    if (!save()) return;
-    advance();
-  }
-  function skip() {
-    if (isUnsaved()) { if (save()) render(); return; }
-    state.skipped[state.position] = true; delete state.accepted[state.position];
-    invalidate();
-    if (!save()) return;
-    advance();
-  }
-  function render() {
-    renderChrome("Discovery", "", "");
-    document.body.dataset.canvas = "kit";
-    document.body.dataset.screen = "discovery";
-    view().innerHTML = RIDE_PRICE_DISCOVERY_V031[frameIndex()];
-    const screen = $(".rp-screen"); screen.id = "discoveryConsultation";
-    const end = document.createElement("span"); end.className = "dc-top-end"; end.setAttribute("aria-hidden", "true");
-    const role = $(".rp-role"); if (role) role.replaceWith(end); else $(".rp-topbar").lastElementChild.replaceWith(end);
-    $(".rp-topbar__title").textContent = `${customer.first} ${customer.last}`;
-    const close = $(".rp-topbar__close"); close.type = "button"; close.setAttribute("aria-label", "Return to visits");
-    close.onclick = () => { if (save()) navigate("#/deals"); };
-    const q = $(".rp-stage__q"); q.id = "dcQuestion"; q.tabIndex = -1; q.setAttribute("role", "heading"); q.setAttribute("aria-level", "1");
-    const ai = $(".rp-ai__text"); ai.id = "dcAssistant"; ai.setAttribute("role", "status"); ai.setAttribute("aria-live", "polite");
-    /* the assistant speaks in the kit's own voice, as its other stages already do: what it heard, or, after ×,
-       its question again. No demo words on the screen the customer is looking at (KA-024, §5): the DEMO band
-       says "Sample data only" for the whole screen. */
-    const heard = (labels) => labels.map(l => /^[A-Z][a-z]+(\s|$)/.test(l) ? l[0].toLowerCase() + l.slice(1) : l).join(", ");
-    if (state.position === 0 && !state.intro) {
-      const keeps = ["heatedSeats", "carPlay", "blindSpot", "powerLiftgate", "sunroof"].filter(k => state.selections[k]).map(consultationLabel);
-      ai.textContent = redo ? "What do you have today that you would not give up?" : keeps.length ? `Heard: ${heard(keeps)}.` : "Nothing to keep.";
-    }
-    if (state.position === 4) ai.textContent = state.selections.laneCentering ? "Heard: lane centering would help the commute." : "Lane centering not selected.";
-    if (state.position === 5) ai.textContent = state.selections.reverseBraking ? "Heard: braking, not just warnings, in reverse." : "Reverse braking not selected.";
-    const chipKeys = state.position === 0 ? ["heatedSeats", "carPlay", "blindSpot", "powerLiftgate", "sunroof"] : state.position === 2 ? ["secondRow", "thirdRow", "captainsChairs"] : ["laneCentering", "reverseBraking"];
-    if (state.position !== TOPICS) $$(".rp-chipf").forEach((chip, i) => {
-      const key = chipKeys[i]; if (!key) return;
-      const button = document.createElement("button"); button.type = "button"; button.className = "rp-chipf" + (state.selections[key] ? " rp-chipf--on" : "");
-      button.innerHTML = (state.selections[key] ? rpGlyph("check") : "") + esc(consultationLabel(key));
-      button.setAttribute("aria-pressed", String(!!state.selections[key])); button.dataset.feature = key;
-      if (state.position === 4 && key === "reverseBraking" || state.position === 5 && key === "laneCentering") button.disabled = true;
-      button.onclick = () => change(() => { state.selections[key] = !state.selections[key]; delete state.accepted[state.position]; invalidate(); });
-      chip.replaceWith(button);
-    });
-    if (state.position === TOPICS) {
-      const labelBox = $(".rp-stage__labels"); labelBox.replaceChildren();
-      const f = filters();
-      [...f.must, ...f.keep, ...f.nice].forEach(key => { const chip = document.createElement("span"); chip.className = "rp-chipf rp-chipf--on"; chip.innerHTML = rpGlyph("check") + esc(consultationLabel(key)); labelBox.append(chip); });
-      if (f.minSeats) { const chip = document.createElement("span"); chip.className = "rp-chipf rp-chipf--on"; chip.innerHTML = rpGlyph("check") + `Seats ${esc(f.minSeats)}+`; labelBox.append(chip); }
-      ai.textContent = "Does that sound right?";   /* the seed's closing question (KA-024) */
-    }
-    const play = $(".rp-stage__play");
-    if (play) { const button = document.createElement("button"); button.type = "button"; button.className = play.className; button.innerHTML = play.innerHTML; button.setAttribute("aria-label", "View sample slide; no video supplied"); play.replaceWith(button); }
-    /* Skip lives on the stage's own screen: a topic can be left out, never a stage in the middle of nowhere */
-    if (state.position !== TOPICS && !(state.position === 0 && state.intro)) {
-      const skipBtn = document.createElement("button"); skipBtn.type = "button"; skipBtn.className = "rp-link"; skipBtn.id = "dcSkip"; skipBtn.textContent = "Skip this topic";
-      skipBtn.onclick = skip; $(".rp-ai").after(skipBtn);
-    }
-    const wireVoice = (selector, label, action) => {
-      const old = $(selector); const button = document.createElement("button"); button.type = "button"; button.className = old.className; button.innerHTML = old.innerHTML;
-      button.setAttribute("aria-label", label); button.onclick = action; old.replaceWith(button);
-    };
-    const profile = state.position === TOPICS;
-    wireVoice(".rp-voice__accept", profile ? "Confirm the profile and find vehicles" : "Confirm sample reply and advance", accept);
-    wireVoice(".rp-voice__cancel", profile ? "Change something" : "Retry this sample reply", () => {
-      if (isUnsaved()) { if (save()) render(); return; }
-      if (profile) { change(() => { state.position = 0; state.intro = false; invalidate(); }); return; }
-      change(() => { delete state.accepted[state.position]; invalidate(); redo = true; });
-    });
-    const line = $(".rp-voice__label");
-    /* the kit's own words for what ✓ and × do on each frame (KA-024): no demo sentence under the question */
-    line.dataset.ready = profile ? "Tap ✓ to see the options" : state.position === 0 && state.intro ? "Tap ✓ when they’re done, × to redo" : "Tap ✓ to keep, × to redo";
-    line.textContent = isUnsaved() ? "Not saved · tap ✓ to retry" : line.dataset.ready;
-    line.setAttribute("role", "status");
-    /* The dots are a static demonstration, never a claim of microphone activity. */
-    $(".rp-voice__dots").setAttribute("aria-hidden", "true");
-  }
-  render();
-});
-function consultationLabel(key) {
-  return ({ awd: "AWD", cargoRoom: "Cargo room", blindSpot: "Blind spot warning", heatedSeats: "Heated seats", carPlay: "CarPlay", powerLiftgate: "Power liftgate", sunroof: "Sunroof", laneCentering: "Lane centering", reverseBraking: "Reverse braking", secondRow: "Second row space", thirdRow: "Third row access", captainsChairs: "Captain’s chairs" })[key] || key;
-}
-
-function consultationMatch(vehicle, profile) {
-  const facts = vehicle.consultationFeatures || {};
-  const has = key => key === "awd" ? vehicle.drive === "AWD" : facts[key] === true;
-  return {
-    matches: profile.must.every(has) && (!profile.minSeats || vehicle.seats >= profile.minSeats),
-    score: profile.keep.filter(has).length * 2 + profile.nice.filter(has).length
-  };
-}
-
-/* ============================================================
-   VIEW: Vehicle Search
-   ============================================================ */
-/* ---------------- master system helpers (Master Replication, 2026-08-27) ---------------- */
-/* the master top bar: back circle, centred brand, advisor avatar (opens the drawer) */
-function masterTop() {
-  return `<div class="m-topbar"><div class="m-toprow">
-    <button class="m-circle" id="mBack" aria-label="Back">‹</button>
-    <div class="m-brand">Ride Price</div>
-    <button class="m-avatar" id="mAvatar" aria-label="Open navigation menu">${esc((roleName()[0] || "A").toUpperCase())}</button>
-  </div></div>`;
-}
-function wireMasterTop() {
-  const b = $("#mBack"), a = $("#mAvatar");
-  if (b) b.onclick = () => history.back();
-  if (a) a.onclick = () => $("#hamburgerBtn").click();
-}
-/* the deal header (owner's desking prototype): wordmark left, deal + role right */
-function deskTop(deal) {
-  return `<div class="m-topbar"><div class="m-dealrow">
-    <div class="m-wordmark"><span class="rideprice">Ride</span><span class="price">PRICE</span></div>
-    <div class="m-dealside">${deal.dealNo ? `<span class="m-dealno">Deal #${esc(deal.dealNo)}</span>` : ""}<button class="m-rolebtn" id="mRole">${isTeamLead() ? "Team Lead" : "Advisor"}</button></div>
-  </div></div>`;
-}
-function wireDeskTop() {
-  const r = $("#mRole");
-  if (r) r.onclick = () => $("#hamburgerBtn").click(); /* the drawer carries nav and the role switch */
-}
-/* the golden example's flat car illustration, coloured from the vehicle's hue */
 /* the tint a vehicle's flat car image sits on — one definition, because the
    inventory card, the choice row and desking's present-mode hero all draw the
    same car and a second copy would drift */
 const vehicleTint = (v) => `background:linear-gradient(145deg,hsl(${esc(v.hue)},42%,94%),hsl(${esc(v.hue)},36%,86%))`;
+const vehicleName = (v) => `${v.year} ${v.make} ${v.model}`;
+/* the golden example's flat car illustration, coloured from the vehicle's hue */
 function mCarSvg(v, cls) {
   const color = `hsl(${esc(v.hue)}, 58%, 52%)`;
   return `<svg class="${cls || "m-carsvg"}" viewBox="0 0 260 130" aria-hidden="true">
@@ -7891,7 +7669,7 @@ const dealAdvisor = (d) => d.advisor || Store.s.advisor;
 const clockLabel = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[AP]M$/i, "");
 function vehicleHold(stock) { return stock && Store.s.holds ? Store.s.holds[stock] || null : null; }
 function workingDeals(stock, exceptId) { return Store.s.deals.filter(d => d.stock === stock && dealOpen(d) && d.id !== exceptId); }
-const vehicleLabel = (stock) => { const v = Store.vehicle(stock); return v ? `${v.year} ${v.make} ${v.model}` : stock; };
+const vehicleLabel = (stock) => { const v = Store.vehicle(stock); return v ? vehicleName(v) : stock; };
 const custOf = (d) => { const c = Store.customer(d.customerId); return c ? `${c.first} ${c.last}` : "the customer"; };
 /* addressed to the deal's advisor, so a Team Lead acting as one sees theirs */
 function pushAlert(a) {
@@ -7908,10 +7686,6 @@ function reserveVehicle(stock, by, atISO) {
 }
 function releaseVehicle(stock) {
   if (Store.s.holds && Store.s.holds[stock]) { delete Store.s.holds[stock]; Store.save(); }
-}
-function noteWorking(stock, deal) {
-  workingDeals(stock, deal.id).filter(o => dealAdvisor(o) !== dealAdvisor(deal)).forEach(o => pushAlert({ kind: "working", stock, dealId: o.id, advisor: dealAdvisor(o), title: "Also selected",
-    body: `${dealAdvisor(deal)} also selected ${vehicleLabel(stock)} · ${stock}, for ${custOf(deal)}. Your deal for ${custOf(o)} stays open.` }));
 }
 /* KA-004 (CHROME-RULE §29, applying is not deciding): the lender's answer is its own event. Submit ends the application and
    returns the deal to the board; the answer finds the advisor as a notice on Home, whose one action opens the answer on its
@@ -7939,8 +7713,6 @@ function vehicleStatusHtml(d) {
   const other = workingDeals(d.stock, d.id).find(o => dealAdvisor(o) !== dealAdvisor(d));
   return other ? `<div><span class="rp-vstatus rp-vstatus--working">Also selected by ${esc(dealAdvisor(other))}</span></div>` : "";
 }
-/* the seed's contention example (SEED-DATA v025, screen 08): a later moment
-   than the rest of the seed, so the demo enters it on purpose. Reset clears it. */
 /* Test log — the hand-over screen (touchlog.js). A Task: Close returns to
    Home. The whole log sits in a read-only field that select-all-copy reaches
    on any page, http or https; "Send by email" opens the phone's mail app with
@@ -7975,624 +7747,14 @@ route("demo/testlog", () => {
   chFitDock();
 });
 
+/* the seed's contention example (SEED-DATA v025, screen 08): a later moment
+   than the rest of the seed, so the demo enters it on purpose. Reset clears it. */
 route("demo/vehicle-reserved", () => {
   const ex = RIDE_PRICE_DATA.contentionExample;
   const at = new Date(); const [h, m] = ex.time.split(":").map(Number); at.setHours(h, m, 0, 0);
   reserveVehicle(ex.stock, ex.by, at.toISOString());
   toast(`Vehicle reserved — ${ex.by} signed on ${ex.stock}`);
   redirect("#/deals");
-});
-
-route("vehicles/:id", ({ id }) => {
-  const deal = id === "browse" ? null : Store.deal(id);
-  if (id !== "browse" && !deal) return redirect("#/deals");
-  renderChrome(deal ? "Vehicle Selection" : "Inventory", "", "");
-  document.body.dataset.canvas = "kit";
-  document.body.dataset.screen = "vehicles";
-  /* vehicle selection on the kit (owner's package v025, r5): inside a visit
-     it is a Task whose top bar carries the customer's full name and nothing
-     else — no step, no status, no deal number (numbers exist only after
-     F&I) — and Close returns to the visit; without a visit it is the
-     Inventory destination. The frame is fixed and the list scrolls inside
-     .rp-page; the whole card is the tap target; every secondary decision is
-     the kit's sheet with one primary. Contention (§14) is never drawn here —
-     not on a card, not in the details sheet. Routes, filter logic and the
-     five next-step targets are unchanged. */
-
-  const makes = [...new Set(RIDE_PRICE_DATA.inventory.map(v => v.make))];
-  const bodies = [...new Set(RIDE_PRICE_DATA.inventory.map(v => v.body))];
-  const cust = deal ? Store.customer(deal.customerId) : null;
-  /* the browse state survives sheet opens but resets on route entry */
-  const candidateProfile = deal && deal.discovery && deal.discovery.consultationFilters;
-  const profile = candidateProfile && ["must", "keep", "nice"].every(k => Array.isArray(candidateProfile[k])) ? candidateProfile : null;
-  const ui = { type: "All", make: "All", body: "All", maxPrice: null, sort: profile ? "match" : "hi", search: "", sheet: null, discovery: !!profile };
-  /* the sheet's own closes — scrim, Escape, the × — report back, so the
-     next render does not raise the sheet again */
-  const sheets = chSheetOpener("vsScrim", "vsSheet", () => { ui.sheet = null; });
-
-  function filtered() {
-    let list = RIDE_PRICE_DATA.inventory.slice();
-    if (ui.type !== "All") list = list.filter(v => v.type === ui.type);
-    if (ui.make !== "All") list = list.filter(v => v.make === ui.make);
-    if (ui.body !== "All") list = list.filter(v => v.body === ui.body);
-    if (ui.maxPrice) list = list.filter(v => v.selling <= ui.maxPrice);
-    const q = ui.search.trim().toLowerCase();
-    if (q) list = list.filter(v => [v.make, v.model, v.trim, v.stock, v.vin].join(" ").toLowerCase().includes(q));
-    if (ui.discovery && profile) list = list.filter(v => consultationMatch(v, profile).matches);
-    list.sort((a, b) => ui.sort === "match" && ui.discovery && profile
-      ? consultationMatch(b, profile).score - consultationMatch(a, profile).score || a.selling - b.selling
-      : ui.sort === "hi" ? b.selling - a.selling : a.selling - b.selling);
-    return list;
-  }
-  const filterCount = () => (ui.make !== "All" ? 1 : 0) + (ui.body !== "All" ? 1 : 0) + (ui.maxPrice ? 1 : 0);
-  const clearAll = () => { ui.type = "All"; ui.make = "All"; ui.body = "All"; ui.maxPrice = null; ui.search = ""; ui.discovery = false; ui.sort = "hi"; };
-
-  /* the five next steps — unchanged targets, the board's words */
-  const JOURNEY = [
-    { act: "test", icon: "car", t: "Test drive", d: "Start the customer test-drive flow" },
-    { act: "trade", icon: "swap", t: "Trade appraisal", d: "Evaluate a trade and proof of ownership" },
-    { act: "calc", icon: "dollar", t: "Calculate payment", d: "Open desking with this vehicle" },
-    { act: "quote", icon: "page", t: "Quote", d: "Follow-up only during a visit" },
-    { act: "savequote", icon: "check", t: "Save quote", d: "Save this structure for follow-up" }
-  ];
-
-  /* the app's vehicle images stay: the flat car on the vehicle's own tint */
-  const tint = vehicleTint;
-  const vName = (v) => `${v.year} ${v.make} ${v.model}`;
-  const vMeta = (v) => `Stock ${v.stock} · ${v.miles.toLocaleString()} mi · ${v.ext} · ${v.drive}`;
-  /* the kit's vehicle card: a button in the list — the whole card is the
-     tap target, no "View vehicle details" line — and a plain block in the
-     details sheet */
-  const vehicleHtml = (v, inSheet) => {
-    const body = `<div class="rp-vehicle__media" style="${tint(v)}"><span class="rp-vehicle__tag">${esc(v.type.toUpperCase())}</span>${mCarSvg(v, "rp-icon")}</div>
-      <div class="rp-vehicle__body">
-        <div class="rp-vehicle__name">${esc(vName(v))}</div>
-        <div class="rp-vehicle__trim">${esc(v.trim)}</div>
-        <div class="rp-vehicle__meta">${esc(vMeta(v))}</div>
-        <div class="rp-vehicle__price"><strong>${money0(v.selling)}</strong>${v.msrp !== v.selling ? `<span class="rp-vehicle__msrp">MSRP ${money0(v.msrp)}</span>` : ""}</div>
-      </div>`;
-    return inSheet ? `<div class="rp-vehicle rp-vehicle--sheet">${body}</div>`
-      : `<button type="button" class="rp-vehicle" data-detail="${esc(v.stock)}" aria-label="${esc(vName(v))} details">${body}</button>`;
-  };
-  const choiceHtml = (v) => `<div class="rp-choice"><span class="rp-choice__thumb" style="${tint(v)}">${mCarSvg(v, "rp-icon")}</span><span><div class="rp-choice__title">${esc(vName(v) + " " + v.trim)}</div><div class="rp-choice__sub">${money0(v.selling)} · Stock ${esc(v.stock)} · on the deal</div></span></div>`;
-  /* both cells are markup by contract — callers esc() their own values */
-  const kvRow = (labelHtml, valueHtml) => `<div class="rp-kv__row"><span>${labelHtml}</span><span>${valueHtml}</span></div>`;
-
-  function sheetHtml() {
-    const sh = ui.sheet;
-    if (sh.kind === "details") {
-      const v = Store.vehicle(sh.stock);
-      /* one primary, and only inside a visit — browsing has no deal to put
-         the car on, so the sheet simply has no Choose. The Interior row says
-         the interior alone: the car's miles are on its card's meta line just
-         above, and folding them in under "Interior" said something the label
-         does not mean (RP-UI-047) */
-      return `${chSheetHead("Vehicle details")}
-        ${vehicleHtml(v, true)}
-        <div class="rp-kv">${kvRow("MSRP", money0(v.msrp))}${kvRow("Selling price", money0(v.selling))}${v.includedOptions ? kvRow("Included options", money0(v.includedOptions)) : ""}</div>
-        <div class="rp-kv">${kvRow("VIN", esc(v.vin))}${kvRow("Engine", esc(v.engine + " · " + v.mpg + " MPG"))}${kvRow("Interior", esc(v.int))}</div>
-        ${deal ? `<button type="button" class="rp-primary" data-choose="${esc(v.stock)}">Choose this vehicle</button>` : ""}`;
-    }
-    if (sh.kind === "next") {
-      const v = Store.vehicle(sh.stock);
-      return `${chSheetHead("What’s next?")}${choiceHtml(v)}
-        <div class="rp-group">${JOURNEY.map(j => `<button type="button" class="rp-row" data-act="${j.act}" data-stock="${esc(v.stock)}"><span class="rp-tile">${rpIconGlyph(j.icon)}</span><span class="rp-row__body"><span class="rp-row__title">${j.t}</span><span class="rp-row__sub">${j.d}</span></span><span class="rp-row__chevron"></span></button>`).join("")}</div>`;
-    }
-    if (sh.kind === "quote") {
-      const v = Store.vehicle(sh.stock);
-      return `${chSheetHead("Quote")}<p class="rp-sheet__sub">Quotes are sent after the visit, from the deal.</p>${choiceHtml(v)}
-        <button type="button" class="rp-primary" data-act="savequote" data-stock="${esc(v.stock)}">Save quote for follow-up</button>
-        <button type="button" class="rp-link" data-back-next="${esc(v.stock)}">Back to next steps</button>`;
-    }
-    /* filters: the same four controls, as the kit's chips and a field */
-    const chip = (group, val, label) => `<button type="button" class="rp-chip${ui[group] === val ? " rp-chip--on" : ""}" data-opt="${esc(group)}" data-val="${esc(val)}">${esc(label)}</button>`;
-    const n = filtered().length;
-    return `${chSheetHead("Filters")}
-      <div class="rp-section">Make</div><div class="rp-chips">${chip("make", "All", "All")}${makes.map(m => chip("make", m, m)).join("")}</div>
-      <div class="rp-section">Body style</div><div class="rp-chips">${chip("body", "All", "All")}${bodies.map(b => chip("body", b, b)).join("")}</div>
-      <div class="rp-field"><label class="rp-field__label" for="mMaxPrice">Max price</label><input class="rp-field__input" id="mMaxPrice" type="number" inputmode="numeric" step="1000" placeholder="No limit" value="${esc(ui.maxPrice || "")}"></div>
-      <div class="rp-section">Sort</div><div class="rp-chips">${ui.discovery ? chip("sort", "match", "Discovery match") : ""}${chip("sort", "hi", "Price: high to low")}${chip("sort", "lo", "Price: low to high")}</div>
-      <div style="height:8px"></div>
-      <button type="button" class="rp-primary" data-sheet-close>Show ${n} vehicle${n === 1 ? "" : "s"}</button>
-      <button type="button" class="rp-link" id="mClearAll">Clear all</button>`;
-  }
-
-  function render() {
-    const list = filtered();
-    const fc = filterCount();
-    const content = `
-      <div class="rp-eyebrow">${deal ? "Vehicle selection" : "Inventory"}</div>
-      <h1 class="rp-title">${deal ? "Choose a vehicle" : "Browse inventory"}</h1>
-      ${profile ? `<div class="rp-notice">${ui.discovery ? `Discovery musts: ${esc(profile.must.map(consultationLabel).join(" · ") || "None")}${profile.minSeats ? ` · ${esc(profile.minSeats)}+ seats` : ""}` : "Discovery filters off"} <button type="button" class="rp-link" id="vsDiscovery">${ui.discovery ? "Turn off Discovery filters" : "Turn on Discovery filters"}</button></div>` : ""}
-      <div class="rp-search">${rpGlyph("search")}<input class="rp-search__input" id="vsSearch" placeholder="Make, model, stock or VIN" value="${esc(ui.search)}" aria-label="Search inventory"></div>
-      <div class="rp-chips rp-chips--rail" role="group" aria-label="Vehicle type">
-        ${["All", "New", "Used", "CPO"].map(t => `<button type="button" class="rp-chip${ui.type === t ? " rp-chip--on" : ""}" data-type="${t}" aria-pressed="${ui.type === t}">${t}</button>`).join("")}
-        <button type="button" class="rp-chip" id="vsFilters" aria-label="More filters">Filters${fc ? `<span class="rp-chip__count">${fc}</span>` : ""}</button>
-      </div>
-      <div class="rp-listhead"><div><div class="rp-section">Available vehicles</div><div class="rp-listhead__meta">${list.length} vehicle${list.length === 1 ? "" : "s"}</div></div>
-        <button type="button" class="rp-sort" id="vsSort">${ui.sort === "match" ? "Discovery match" : `Price: ${ui.sort === "hi" ? "high to low" : "low to high"}`}${rpGlyph("chevron-down")}</button></div>
-      ${list.length ? list.map(v => vehicleHtml(v, false)).join("") : `<div class="rp-empty"><strong>No vehicles match</strong>Nothing in stock fits those filters.<div style="height:12px"></div><button type="button" class="rp-button-navy" id="vsClearEmpty">Clear all filters</button></div>`}`;
-    const ids = { scrim: "vsScrim", sheet: "vsSheet" };
-    if (!ui.sheet) sheets.close(); /* a sheet the last render left up takes its listeners with it */
-    view().innerHTML = deal
-      ? chShell({ template: "task", title: `${cust.first} ${cust.last}`, closeId: "vsClose" }, content, null, ids)
-      : chShell({ template: "destination", active: "inventory" }, content, null, ids);
-    wire();
-    if (ui.sheet) sheets.open(sheetHtml(), wireSheet);
-  }
-
-  function wire() {
-    /* Close returns to the screen that opened it (D-PI1, PI-003); opened by a reload, to the visit's discovery screen */
-    const close = $("#vsClose"); if (close) close.onclick = () => navigate(launcherOf(`#/discovery/${deal.id}`));
-    const more = $("#dqMore"); if (more) more.onclick = () => chMoreSheet(sheets);
-    chWireRole(sheets, render);
-    const search = $("#vsSearch");
-    search.oninput = () => {
-      ui.search = search.value;
-      /* re-render everything below without stealing the keyboard focus */
-      const pos = search.selectionStart;
-      render();
-      const s2 = $("#vsSearch"); s2.focus(); s2.setSelectionRange(pos, pos);
-    };
-    $$(".rp-chip[data-type]").forEach(b => b.onclick = () => { ui.type = b.dataset.type; render(); });
-    $("#vsFilters").onclick = () => { ui.sheet = { kind: "filters" }; render(); };
-    $("#vsSort").onclick = () => { ui.sort = ui.sort === "hi" ? "lo" : "hi"; render(); };
-    const discoveryToggle = $("#vsDiscovery");
-    if (discoveryToggle) discoveryToggle.onclick = () => { ui.discovery = !ui.discovery; ui.sort = ui.discovery ? "match" : "hi"; render(); };
-    $$("[data-detail]").forEach(el => el.onclick = () => { ui.sheet = { kind: "details", stock: el.dataset.detail }; render(); });
-    const clearEmpty = $("#vsClearEmpty");
-    if (clearEmpty) clearEmpty.onclick = () => { clearAll(); render(); };
-  }
-
-  function wireSheet(sheet) {
-    $$("[data-opt]", sheet).forEach(b => b.onclick = () => { ui[b.dataset.opt] = b.dataset.opt === "sort" ? b.dataset.val : (ui[b.dataset.opt] === b.dataset.val ? "All" : b.dataset.val); render(); });
-    const mp = $("#mMaxPrice", sheet);
-    if (mp) mp.onchange = () => { ui.maxPrice = parseFloat(mp.value) || null; render(); };
-    const clearAllBtn = $("#mClearAll", sheet);
-    if (clearAllBtn) clearAllBtn.onclick = () => { clearAll(); render(); };
-
-    $$("[data-choose]", sheet).forEach(b => b.onclick = () => {
-      /* the deal keeps its own vehicle identity from the moment of attachment,
-         so the queue's VIN survives an unstocked unit or a catalog change */
-      const stock = b.dataset.choose;
-      const vsel = Store.vehicle(stock);
-      deal.stock = stock;
-      /* the words too: the row and the search draw year/make/model from this
-         snapshot once the catalog no longer holds the unit (review, #79) */
-      deal.vehicle = vsel ? { vin: vsel.vin, stock: vsel.stock, year: vsel.year, make: vsel.make, model: vsel.model } : { vin: null, stock };
-      /* contention (§14): the advisors already working this car are told;
-         nobody is blocked, and nothing about it is drawn here */
-      noteWorking(stock, deal);
-      Store.save();
-      ui.sheet = { kind: "next", stock };
-      render();
-    });
-    const backNext = $("[data-back-next]", sheet);
-    if (backNext) backNext.onclick = () => { ui.sheet = { kind: "next", stock: backNext.dataset.backNext }; render(); };
-
-    $$("[data-act]", sheet).forEach(btn => btn.onclick = () => {
-      const stock = btn.dataset.stock, act = btn.dataset.act;
-      if (!deal) return;
-      if (act === "quote") { ui.sheet = { kind: "quote", stock }; render(); return; }
-      if (act === "test") { deal.stage = "testdrive"; Store.save(); navigate(`#/testdrive/${deal.id}`); }
-      else if (act === "trade") navigate(`#/trade/${deal.id}`);
-      else if (act === "calc") { deal.stage = deal.basePayment ? deal.stage : "desking"; Store.save(); navigate(`#/desk/${deal.id}`); }
-      else if (act === "savequote") {
-        const vv = Store.vehicle(stock);
-        const r = RIDE_PRICE_CALC.calc(deal, vv);
-        (deal.quotes = deal.quotes || []).push({
-          at: new Date().toISOString(), stock, dealType: deal.dealType,
-          summary: deal.dealType === "cash" ? r.totalDue : (deal.dealType === "onepay" ? r.onePayTotal : r.payment)
-        });
-        Store.save();
-        const quoteTo = Store.customer(deal.customerId);
-        toast(`Quote saved in Ride Price — structure ${quoteTo.email ? "emailed to " + quoteTo.email : "kept on the deal"} (demo)`);
-        ui.sheet = { kind: "next", stock };
-        render();
-      }
-    });
-  }
-  render();
-});
-
-/* ============================================================
-   VIEW: Test Drive Agreement V2 — owner's replication package, 2026-09-01.
-
-   The package's thesis: a short active-session workflow, never a legal
-   form squeezed onto a phone. The visible path is Ready → Review & sign →
-   Drive in progress → End drive → Complete, and the advisor makes three
-   decisions in it: sign, end, and the one context-aware next step.
-
-   Nothing about identity is asked twice. The license is READ from the
-   customer profile (the source of truth since the license-scan decision in
-   architecture.md); when it is missing, front-only or expired the screen
-   opens the canonical Scan License flow in its test-drive mode and comes
-   back — there is no test-drive license form and no second scanner.
-   Additional drivers are resolved through the one Customer Resolver on a
-   "driver" mission, never typed as "Name – license #".
-
-   The per-deal signed record is unchanged: signing snapshots the license,
-   insurance, drivers and mileage limit onto deal.testDrive exactly as the
-   previous screen did, so the printable agreement and the jacket's
-   auto-filed copy read the same fields they always read (a signed document
-   never recomputes). Two fields are additive: `addlDriverIds` (the resolved
-   drivers; `addlDriver` stays the frozen name string the printable prints)
-   and `startedAt` / `endedAt` for the session clock. */
-route("testdrive/:id", ({ id }) => {
-  const deal = Store.deal(id); if (!deal || !deal.stock) return redirect("#/deals");
-  const v = Store.vehicle(deal.stock);
-  /* a truthy stock is not a resolved vehicle (a catalog change, a hand-edited
-     blob) — the same guard the Documents and print routes carry; everything
-     below is built from the vehicle */
-  if (!v) return redirect(`#/vehicles/${deal.id}`);
-  const c = Store.customer(deal.customerId);
-  const td = deal.testDrive = deal.testDrive || { done: false };
-  const custName = `${c.first} ${c.last}`;
-  const vehName = `${v.year} ${v.make} ${v.model}`;
-  const LIMIT = td.miles || 20;
-  const startOdo = td.startOdo != null ? td.startOdo : v.miles;
-
-  /* the license as a person's profile holds it — the ways to be not ready, each
-     named exactly (the package: "show the exact missing item"). One test for
-     everyone who will drive (LS-117): `short` is the dock's words for the buyer,
-     `need` what follows a driver's first name in them */
-  function licenseOf(p) {
-    const lic = p.license;
-    if (!lic || !lic.number) return { ok: false, meta: "No license on file", short: "No license on file", need: "license needed" };
-    if (p.onboard && p.onboard.secondSide === "pending") return { ok: false, meta: "License incomplete · another side or review needed", short: "License review pending", need: "license review pending" };
-    /* LS-037/039: a learner permit or a non-driver ID identifies the person, and neither can take a test drive */
-    if (lic.kind === "permit") return { ok: false, meta: "Learner permit · can’t test drive on it", short: "Learner permit", need: "learner permit" };
-    if (lic.kind === "id") return { ok: false, meta: "Non-driver ID · can’t test drive on it", short: "Non-driver ID", need: "non-driver ID" };
-    /* "unexpired" is a claim about a date: no date, or one that does not
-       parse, is not ready either (review find) */
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(lic.expires || "");
-    const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
-    /* a calendar date that the Date constructor would quietly normalise
-       ("2027-02-30" → March 2) is not a date on file either (review find) */
-    const real = d && !isNaN(d.getTime()) && d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
-    if (!real) return { ok: false, meta: "Expiration date not on file", short: "License expiry missing", need: "license expiry missing" };
-    const t = new Date(); t.setHours(0, 0, 0, 0);
-    if (d < t) return { ok: false, meta: `Expired ${dateUS(lic.expires)}`, short: "License expired", need: "license expired" };
-    const last4 = String(lic.number).replace(/\W/g, "").slice(-4);
-    return { ok: true, meta: `${lic.state || "—"} · ending ${last4} · expires ${dateUS(lic.expires)}` };
-  }
-  const drivers = () => (td.addlDriverIds || []).map(cid => Store.customer(cid)).filter(Boolean);
-  /* LS-117: everyone who will drive, the buyer first and each person once. A person on the Drivers row IS someone who
-     will drive (there is no passenger state: someone who comes along and will not drive is not added, or comes off
-     with Remove), and Change roles can make an added driver the buyer, so the list is deduped by id. The Drivers row,
-     the license rows, the dock and the signing guard all read it */
-  const people = () => [c].concat(drivers()).filter((p, i, all) => all.findIndex(q => q.id === p.id) === i);
-  const driverNames = () => people().map(p => `${p.first} ${p.last}`);
-  /* ready only when every one of them passes the one license test; the first who does not is named (the buyer, then
-     the drivers in the order they were added), in the buyer's own words or, for a driver, "<first>'s <what is
-     missing>" */
-  function licenseState() {
-    const bad = people().map(p => ({ p, l: licenseOf(p) })).find(x => !x.l.ok);
-    if (!bad) return Object.assign({ who: c }, licenseOf(c));
-    return Object.assign({}, bad.l, { who: bad.p, short: bad.p.id === c.id ? bad.l.short : `${bad.p.first}’s ${bad.l.need}` });
-  }
-
-  const stateOf = () => td.done ? "done" : td.started ? "active" : licenseState().ok ? "ready" : "attention";
-
-  /* phase 4b · the Test Drive on the kit. The owner's package (V2,
-     2026-09-01) holds rule for rule — the same states, words, ids and
-     behaviour — drawn with the kit's own parts: the task shell, §24's session
-     block, agreement box, check row, signature pad and completed hero, and
-     §35's labelled dock. */
-  /* one context row: who and what, and the jacket's count on the right.
-     Counted on every render: signing files the agreement, and the badge must
-     say so on the very next paint (review find) */
-  const contextRow = () => { const jkc = jacketCounts(deal); return `<div class="rp-filter" id="tdContext">
-    <button type="button" class="ch-hit" id="tdDeal"><b>${esc(custName)}</b> &middot; ${esc(vehName)}</button>
-    <a class="rp-filter__control ch-hit" id="tdJacket" href="#/jacket/${esc(deal.id)}" aria-label="Deal Jacket — ${esc(jacketChipText(deal))} required documents complete${jkc.missing ? `, ${esc(jkc.missing)} still outstanding` : ""}">${rpIconGlyph("folder")}<b>${esc(jacketChipText(deal))}</b></a>
-  </div>`; };
-
-  /* one row anatomy for every operational fact: icon · title · meta · a
-     status tag or a text action on the right */
-  const row = (icon, title, meta, right) => `<div class="rp-row">
-    <span class="rp-tile">${rpIconGlyph(icon)}</span>
-    <span class="rp-row__body"><span class="rp-row__title">${title}</span><span class="rp-row__sub">${meta}</span></span>
-    ${right}
-  </div>`;
-  const status = (kind, label) => `<span class="rp-tag ${kind === "ok" ? "rp-tag--match" : "rp-tag--required"}">${label}</span>`;
-
-  /* the kit's sheet: its own scrim, Escape and focus, and it lets go of its
-     listeners with the route */
-  const sheets = chSheetOpener("tdScrim", "tdSheet");
-  const closeSheet = () => sheets.close();
-  let timer = null;
-  const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
-  const teardown = () => { closeSheet(); stopTimer(); window.removeEventListener("hashchange", teardown); };
-  window.addEventListener("hashchange", teardown);
-  const openSheet = (html, onMount) => sheets.open(html, onMount);
-  const sheetHead = (title, sub) => `${chSheetHead(title)}${sub ? `<p class="rp-sheet__sub">${sub}</p>` : ""}`;
-
-  /* ---- the states ---- */
-  /* one row per person who will drive, the buyer's first and as it was (LS-117) */
-  const licenseRows = () => people().map((p, i) => { const l = licenseOf(p);
-    return row("idcard", i ? `${esc(`${p.first} ${p.last}`)}&rsquo;s license` : "Driver&rsquo;s license", esc(l.meta), status(l.ok ? "ok" : "warn", l.ok ? "Ready" : "Incomplete")); }).join("");
-  /* one body for Ready and for License needs attention: Insurance, Drivers and the terms stay beside the license rows,
-     so Add driver and Remove stay reachable (the owner's picture, LS-117) */
-  function readyBody() {
-    return `<section class="rp-group" aria-label="Before the drive">
-      ${licenseRows()}
-      ${row("umbrella", "Insurance company", td.insurance ? esc(td.insurance) : "Not on file",
-        `<button type="button" class="rp-row__action" id="tdInsurance">${td.insurance ? "Edit" : "Add"}</button>`)}
-      ${row("user", "Drivers", esc(driverNames().join(", ")),
-        `<button type="button" class="rp-row__action" id="tdAddDriver">Add driver</button>`)}
-    </section>
-    <section class="rp-kv" aria-label="Test drive terms">
-      <div class="rp-kv__head">Test drive terms</div>
-      <div class="rp-kv__row"><span>Vehicle</span><span>${esc(vehName)}</span></div>
-      <div class="rp-kv__row"><span>Maximum distance</span><span>${esc(LIMIT)} miles</span></div>
-      <div class="rp-kv__row"><span>Return condition</span><span>Return at agreed time</span></div>
-      <div class="rp-kv__row"><span>Agreement storage</span><span>Deal Jacket</span></div>
-    </section>`;   /* no line explaining the summary (KA-023, §5): Review & sign shows the whole agreement */
-  }
-
-  function activeBody() {
-    return `<section class="rp-session" aria-label="Test drive session">
-      <span class="rp-session__pill">Out on the road</span>
-      <div class="rp-session__thumb">${mCarSvg(v, "m-carsvg rp-icon")}</div>
-      <div class="rp-session__name">${esc(`${vehName} ${v.trim || ""}`.trim())}</div>
-      <div class="rp-session__sub">Stock ${esc(v.stock)} &middot; agreement signed</div>
-      <div class="rp-session__clock" id="tdTimer" aria-label="Elapsed">${esc(elapsed())}</div>
-      <div class="rp-session__meta">Started odometer ${esc(startOdo.toLocaleString())} mi &middot; up to ${esc(LIMIT)} miles</div>
-    </section>`;   /* "agreement signed" is the session's own line; the jacket shows it filed, with no sentence saying so (KA-023) */
-  }
-
-  function doneBody() {
-    const end = td.completedMiles || 0;
-    /* the reading is recorded whatever it is — refusing it would force a
-       false number onto a signed record; a drive past the authorized
-       distance is flagged here instead (the terms already make the customer
-       answerable for it) */
-    const driven = Math.max(0, end - startOdo);
-    const over = driven > LIMIT;
-    const hasTrade = !!(deal.trade && deal.trade.has);
-    return `<div class="rp-hero">
-      <div class="rp-hero__mark">${rpGlyph("check")}</div>
-      <div class="rp-hero__title">${esc(custName)} is back</div>
-      <div class="rp-hero__sub">${esc(vehName)} &middot; ${esc(startOdo.toLocaleString())} &rarr; ${esc(end.toLocaleString())} mi</div>
-    </div>
-    <section class="rp-group" aria-label="The drive">
-      ${(() => {
-        /* the row states what the record can prove: an e-signature made
-           here, a jacket receipt however it arrived, or neither — a drive
-           recorded before this screen (the seed) was never e-signed and
-           must not say it was (review find) */
-        const filed = jacketState(deal, "testdrive");
-        const title = td.signed ? "Agreement signed" : "Test drive recorded";
-        const meta = filed ? (filed.how === "esign" ? "Stored in Deal Jacket" : "In the Deal Jacket") : "Agreement not in the Deal Jacket";
-        return row("check", title, meta, filed ? status("ok", "Complete") : status("warn", "Not filed"));
-      })()}
-      ${row("wheel", "Return odometer", `${esc(end.toLocaleString())} mi &middot; ${esc(driven.toLocaleString())} driven${over ? `, over the ${esc(LIMIT)}-mile limit` : ""}`, over ? status("warn", "Over limit") : status("ok", "Recorded"))}
-    </section>
-    <section class="rp-card">
-      <div class="rp-card__title">Next step</div>
-      <p class="rp-sheet__sub">${hasTrade ? "This deal has a trade to evaluate first." : "No trade on this deal — go straight to the payment."}</p>
-      ${hasTrade
-        ? `<a class="rp-primary" id="tdNext" href="#/trade/${esc(deal.id)}">Start trade evaluation</a>
-           <a class="rp-link" id="tdToDesk" href="#/desk/${esc(deal.id)}">Calculate payment instead</a>`
-        : `<a class="rp-primary" id="tdNext" href="#/desk/${esc(deal.id)}">Calculate payment</a>
-           <a class="rp-link" id="tdTrade" href="#/trade/${esc(deal.id)}">Customer has a trade</a>`}
-    </section>`;
-  }
-
-  function elapsed() {
-    if (!td.startedAt) return "00:00";
-    const s = Math.max(0, Math.floor((Date.now() - new Date(td.startedAt).getTime()) / 1000));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    const two = (n) => String(n).padStart(2, "0");
-    return h ? `${h}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`;
-  }
-
-  function render() {
-    const st = stateOf();
-    renderChrome("Test Drive Agreement", "", "");
-    document.body.dataset.canvas = "kit";
-    document.body.dataset.screen = "testdrive";
-    stopTimer();
-
-    /* a drive already in progress from before the clock existed: the session
-       started when the agreement was signed; start counting from now rather
-       than showing nothing */
-    if (st === "active" && !td.startedAt) { td.startedAt = new Date().toISOString(); saveSoft(); }
-
-    const eyebrow = st === "active" ? "Active session" : "Test drive";
-    const title = { ready: "Ready to test drive", attention: "License needs attention", active: "Test drive in progress", done: "Test drive complete" }[st];
-    const body = { ready: readyBody, attention: readyBody, active: activeBody, done: doneBody }[st]();
-    /* the package's dock — what comes next, and the one action — is the kit's
-       labelled dock (§35), the jacket's funding sign-off */
-    const dockOf = (label, state, btnId, text) => `<div class="rp-signoff" id="tdDock"><div><div class="rp-signoff__label">${label}</div><div class="rp-signoff__state">${state}</div></div><button type="button" class="rp-signoff__btn rp-signoff__btn--on" id="${btnId}">${text}</button></div>`;
-    const dock = st === "ready" ? dockOf("Next", "Agreement review", "tdSign", "Review &amp; sign")
-      : st === "attention" ? dockOf("Required before drive", esc(licenseState().short), "tdFixLicense", "Complete license")
-      : st === "active" ? dockOf("Session", "Test drive in progress", "tdEnd", "End drive")
-      : "";
-
-    view().innerHTML = chShell({ template: "task", title: custName, closeId: "tdBack", closeLabel: "Close test drive", cls: dock ? "rp-screen--gate" : "" }, `
-        <div class="rp-eyebrow">${eyebrow}</div>
-        <h1 class="rp-title">${title}</h1>
-        ${contextRow()}
-        ${body}`, dock, { scrim: "tdScrim", sheet: "tdSheet" });
-    if (dock) chFitDock(".rp-signoff");
-
-    $("#tdBack").onclick = () => history.back();
-    $("#tdDeal").onclick = dealSheet;
-
-    const ins = $("#tdInsurance"); if (ins) ins.onclick = insuranceSheet;
-    const ad = $("#tdAddDriver"); if (ad) ad.onclick = driverSheet;
-    const sg = $("#tdSign"); if (sg) sg.onclick = signSheet;
-    const fx = $("#tdFixLicense"); if (fx) fx.onclick = completeLicense;
-    const en = $("#tdEnd"); if (en) en.onclick = endSheet;
-    /* the navigating links advance the stage, the #toDesk pattern */
-    const advance = () => { if (["vehicle", "testdrive"].includes(deal.stage)) { deal.stage = "desking"; Store.save(); } };
-    ["tdToDesk", "tdNext"].forEach(bid => {
-      const el = $("#" + bid);
-      if (el && /#\/desk\//.test(el.getAttribute("href"))) el.onclick = advance;
-    });
-
-    if (st === "active") {
-      /* the clock dies with its element: a render or a navigation that
-         removes #tdTimer stops the interval rather than ticking a detached
-         node forever (review-lessons pattern 5) */
-      timer = setInterval(() => {
-        const el = $("#tdTimer");
-        if (!el) return stopTimer();
-        el.textContent = elapsed();
-      }, 1000);
-    }
-  }
-
-  /* ---- exception: the canonical scan flow, then back here ---- */
-  /* a driver's license is completed through the driver's door, the resolver's own scan, and the errand carries the row it
-     was started from: only that person's license can complete it (subjectId, refused in the scanner's pre-save rule and
-     in the resolver's finish()) */
-  function driverDoor(open, subjectId = null) {
-    resolverMission = { kind: "driver", dealId: deal.id, back: location.hash, open: open === "search" ? null : open, ...(subjectId ? { subjectId } : {}) };
-    closeSheet(); navigate(NEW_VISIT);
-  }
-  function completeLicense() {
-    const who = licenseState().who;
-    if (who.id !== c.id) return driverDoor("scan", who.id);
-    openScanFlow({
-      mode: "testdrive", deal,
-      onDone: (cust, p) => {
-        /* the scan's test-drive mode writes the license onto the profile only
-           when the card's name matches this customer; a mismatched card is
-           reported and changes nothing — the drive cannot borrow someone
-           else's license */
-        const matched = !!(p && p.samePerson === true && cust && cust.license && p.license && cust.license.number === p.license.number);
-        if (matched) {
-          /* Scan evidence was committed with the identity by openScanFlow. */
-        } else {
-          toast("The card reads a different name — this customer's license was not changed");
-        }
-        if (location.hash === `#/testdrive/${deal.id}`) { teardown(); router(); }
-      }
-    });
-  }
-
-  /* ---- sheets ---- */
-  function insuranceSheet() {
-    openSheet(`${sheetHead("Insurance company", "One field, carried onto the agreement.")}
-      <div class="rp-field"><label class="rp-field__label" for="tdInsInput">Company</label>
-        <input type="text" class="rp-field__input" id="tdInsInput" value="${esc(td.insurance || "")}" placeholder="Ask for the auto insurance company" autocomplete="off" autofocus></div>
-      <button type="button" class="rp-primary" id="tdInsSave">Save</button>
-      <button type="button" class="rp-link ch-hit" data-sheet-close>Cancel</button>`, (sh) => {
-      const inp = $("#tdInsInput", sh);
-      const save = () => { td.insurance = inp.value.trim(); Store.save(); closeSheet(); render(); };
-      $("#tdInsSave", sh).onclick = save;
-      inp.onkeydown = (e) => { if (e.key === "Enter") save(); };
-    });
-  }
-
-  /* three rows, three doors into the SAME resolver — a name and license
-     number are never typed here */
-  function driverSheet() {
-    const added = drivers();
-    const door = (icon, title, sub, open) => `<button type="button" class="rp-row" data-open="${open}">
-      <span class="rp-tile">${rpIconGlyph(icon)}</span>
-      <span class="rp-row__body"><span class="rp-row__title">${title}</span><span class="rp-row__sub">${sub}</span></span>
-      <span class="rp-row__chevron" aria-hidden="true"></span>
-    </button>`;
-    openSheet(`${sheetHead("Add another driver", "Identify the driver through the Customer Resolver.")}
-      <section class="rp-group" aria-label="Add a driver">
-        ${door("user", "Find existing customer", "Search by name, phone, email, or license.", "search")}
-        ${door("idcard", "Scan physical license", "Scan, then confirm.", "scan")}
-        ${door("upload", "Send secure upload link", "The customer uploads directly into Ride Price.", "sendlink")}
-      </section>
-      ${added.length ? `<div class="rp-section">Added drivers</div><section class="rp-group" aria-label="Added drivers">${added.map(d => `<div class="rp-row">
-          <span class="rp-row__body"><span class="rp-row__title">${esc(`${d.first} ${d.last}`)}</span><span class="rp-row__sub">Additional driver</span></span>
-          <button type="button" class="rp-row__action" data-remove="${esc(d.id)}">Remove</button></div>`).join("")}</section>` : ""}`, (sh) => {
-      $$("[data-open]", sh).forEach(b => b.onclick = () => driverDoor(b.dataset.open));
-      $$("[data-remove]", sh).forEach(b => b.onclick = () => {
-        const gone = b.dataset.remove;
-        td.addlDriverIds = (td.addlDriverIds || []).filter(x => x !== gone);
-        /* the removal is kept, as a co-buyer's is (buyersRemove's coBuyerRemovals): who came off the drive, when and
-           by whom. A driver taken off was still a person the showroom met, and the Customers list reads it
-           (customerOnAnyDeal, KA-008) */
-        (td.driverRemovals = td.driverRemovals || []).push({ customerId: gone, at: new Date().toISOString(), by: roleName() });
-        Store.save(); render(); driverSheet();
-      });
-    });
-  }
-
-  function signSheet() {
-    /* the subtitle names who and what the sheet is for (KA-023, §18a), not how it works */
-    openSheet(`${sheetHead("Review & sign", `${esc(custName)} &middot; ${esc(vehName)}`)}
-      <div class="rp-agreement"><h4>Test Drive Agreement</h4>
-        <p>I have requested that the Dealership permit me to test drive the above-described vehicle for demonstration purposes, subject to the following terms and conditions:</p>
-        <ol>${RIDE_PRICE_DATA.testDriveTerms.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
-        <a class="rp-link" href="#/print/${esc(deal.id)}/testdrive">View full agreement</a>
-      </div>
-      <label class="rp-check"><input type="checkbox" id="tdEsign" ${td.authSigned ? "checked" : ""}>
-        <span>I agree to use an electronic signature for this Test Drive Agreement.</span></label>
-      <div class="rp-field__label">Customer signature</div>
-      <div class="rp-signature" id="tdSig">${esc(custName)}</div>
-      <button type="button" class="rp-primary" id="tdSignGo">Sign &amp; start test drive</button>`, (sh) => {
-      /* the authorization is a recorded answer, not a gate that evaporates:
-         it persists the moment it is given (review-lessons pattern 2) */
-      $("#tdEsign", sh).onchange = (e) => { td.authSigned = e.target.checked; Store.save(); };
-      $("#tdSignGo", sh).onclick = () => {
-        if (!$("#tdEsign", sh).checked) { toast("Confirm the electronic signature authorization first"); return; }
-        const lic = licenseState();
-        if (!lic.ok) { closeSheet(); render(); return toast("The license needs attention before the drive"); }
-        const now = new Date().toISOString();
-        Object.assign(td, {
-          authSigned: true, signed: true, sigName: custName, signedAt: now,
-          /* LS-119: the person as the paper names them, so it prints as signed */
-          party: partyOf(c),
-          license: c.license.number, issuingState: c.license.state || "", expDate: c.license.expires || "",
-          insurance: td.insurance || "", addlDriver: people().slice(1).map(d => `${d.first} ${d.last}`).join(", "),
-          miles: LIMIT, startOdo, started: true, startedAt: now
-        });
-        Store.save();
-        /* the package's rule: the signed agreement is stored in the Deal
-           Jacket by the act of signing — with its own "how", so the jacket
-           still says how it knows (review find: jacketDocs REQUIRED the
-           document after signing while nothing had filed it, so the screen
-           said "attached" while the jacket counted it missing) */
-        jacketReceive(deal, "testdrive", "esign");
-        closeSheet();
-        render();
-      };
-    });
-  }
-
-  function endSheet() {
-    openSheet(`${sheetHead("End test drive", "One final odometer reading closes the session.")}
-      <div class="rp-field"><label class="rp-field__label" for="tdEndOdo">Current odometer reading</label>
-        <input type="number" class="rp-field__input" id="tdEndOdo" inputmode="numeric" min="${esc(startOdo)}" value="${esc(startOdo + LIMIT)}"></div>
-      <button type="button" class="rp-primary" id="tdComplete">Complete test drive</button>`, (sh) => {
-      $("#tdComplete", sh).onclick = () => {
-        const inp = $("#tdEndOdo", sh);
-        const n = parseInt(inp.value, 10);
-        /* the field says it, in the kit's own error, and is read with it: the
-           cursor goes back into the field, the line its description (W-044).
-           No toast: "Enter the odometer reading" came up over this very line,
-           and said it wrong when a reading was typed below the start (W-045) */
-        if (isNaN(n) || n < startOdo) return void kitMissing(sh, [{ el: inp, msg: `At least the starting ${startOdo.toLocaleString()} mi` }]);
-        td.completedMiles = n; td.done = true; td.endedAt = new Date().toISOString();
-        Store.save();
-        closeSheet();
-        render();
-      };
-    });
-  }
-
-  /* the context row opens deal details — the one place Deal # belongs */
-  function dealSheet() {
-    openSheet(`${chSheetHead("Deal details")}
-      <div class="rp-kv">
-        <div class="rp-kv__row"><span>Customer</span><span>${esc(custName)}</span></div>
-        <div class="rp-kv__row"><span>Vehicle</span><span>${esc(`${vehName} ${v.trim || ""}`.trim())} &middot; stock ${esc(v.stock)}</span></div>
-        <div class="rp-kv__row"><span>Deal</span><span>#${esc(deal.dealNo || "—")} &middot; ${esc((STAGES[deal.stage] || {}).label || deal.stage)}</span></div>
-      </div>
-      <button type="button" class="rp-link ch-hit" data-sheet-close>Done</button>`);
-  }
-
-  render();
 });
 
 /* ============================================================
@@ -12121,7 +11283,7 @@ route("menu/:id", ({ id }) => {
         status: creditReady ? "Ready" : "Blocked", state: creditReady ? "ok" : "blocked" },
       /* the test drive is recorded and does not block — it is advisory, and
          the word on the row says so rather than a pill that looks like a gate */
-      { name: "Test drive", sub: deal.testDrive.done ? `Completed${deal.testDrive.completedMiles ? ` · ${deal.testDrive.completedMiles} miles` : ""}` : "Not completed", status: "Advisory", state: "" },
+      { name: "Test drive", sub: deal.testDrive.done || deal.testDrive.signed ? `Completed${deal.testDrive.completedMiles ? ` · ${deal.testDrive.completedMiles} miles` : ""}` : "Not completed", status: "Advisory", state: "" },
       jacketRow()
     ];
     const blockers = rows.filter((r) => r.state === "blocked" && r.name !== "Test drive");
@@ -14578,7 +13740,7 @@ function jacketView({ id, docId }) {
     const viewable = d.id === "form-license" && st.how === "review"
       ? `#/docreview/${encodeURIComponent(deal.id)}/form-license/${encodeURIComponent(deal.customerId)}`
       : d.origin !== "outside"
-        ? (printable ? `#/print/${encodeURIComponent(deal.id)}/${encodeURIComponent(d.id)}` : null)
+        ? (printable || d.id === "testdrive" /* ADR 0003: it prints with no car */ ? `#/print/${encodeURIComponent(deal.id)}/${encodeURIComponent(d.id)}` : null)
         : (st.how === "client" || st.how === "sort") && CLIENT_QUEUE_IDS.includes(d.id)
           ? `#/docreview/${encodeURIComponent(deal.id)}/${encodeURIComponent(d.id)}` : null;
     sheets.open(`${chSheetHead(d.label)}
@@ -17435,7 +16597,7 @@ function printDocs(deal) {
       <h1 class="pd-title">${title}</h1>
       <div class="pd-meta">
         <span><b>${dealBusiness(deal) ? esc(deal.business.name) : esc(who.first) + " " + esc(who.last)}</b>${dealBusiness(deal) ? " · signed by " + esc(who.first) + " " + esc(who.last) + (deal.business.signerTitle ? ", " + esc(deal.business.signerTitle) : "") : ""}${who.phone ? " · " + esc(who.phone) : ""}</span>
-        <span>${v ? `${esc(v.year)} ${esc(v.make)} ${esc(v.model)} ${esc(v.trim)} · Stock ${esc(v.stock)} · VIN ${esc(v.vin)}` : "No vehicle selected"}</span>
+        <span>${as && typeof as.vehicle === "string" ? esc(as.vehicle || "No vehicle selected") : v ? `${esc(v.year)} ${esc(v.make)} ${esc(v.model)} ${esc(v.trim)} · Stock ${esc(v.stock)} · VIN ${esc(v.vin)}` : "No vehicle selected"}</span>
         <span>${esc(day)} · ${DEAL_TYPES[typeShown || deal.dealType]} · Advisor: ${esc(Store.s.advisor)}</span>
       </div>
       ${sample ? `<div class="pd-samplewrap"><div class="pd-watermark" aria-hidden="true"><span>TRAINING SAMPLE</span></div>${body}</div>` : body}
@@ -17541,7 +16703,7 @@ function printDocs(deal) {
     <ol class="pd-terms">${RIDE_PRICE_DATA.testDriveTerms.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
     ${sig(deal.testDrive.signed ? (deal.testDrive.sigName || c.first + " " + c.last) : "", "Customer")}
     ${sig(Store.s.advisor, "Client Advisor — " + ds.name)}`, "testdrive", null,
-    deal.testDrive.signed ? { party: deal.testDrive.party, at: deal.testDrive.signedAt } : null);
+    deal.testDrive.signed ? { party: deal.testDrive.party, at: deal.testDrive.signedAt, vehicle: deal.testDrive.vehicle } : null);
 
   docs.delivery = () => {
     const groups = {};
@@ -17909,7 +17071,8 @@ route("print/:id/:doc", ({ id, doc }) => {
      complete: its vehicle is the snapshot on the record, nothing can be priced
      again, and "choose a vehicle" would offer to rewrite a funded contract.
      Same rule as the Print Center's guard; the jacket is that deal's record. */
-  if (!deal.stock || !Store.vehicle(deal.stock)) return redirect(deal.stage === "complete" ? `#/jacket/${deal.id}` : `#/vehicles/${deal.id}`);
+  /* ADR 0003: the Test Drive Agreement prints with no car */
+  if (doc !== "testdrive" && (!deal.stock || !Store.vehicle(deal.stock))) return redirect(deal.stage === "complete" ? `#/jacket/${deal.id}` : `#/vehicles/${deal.id}`);
   const docs = printDocs(deal);
 
   let html = "";
@@ -17949,14 +17112,14 @@ route("print/:id/:doc", ({ id, doc }) => {
      to the page's eyebrow and title, above the paper */
   const pc = Store.customer(deal.customerId);
 
-  view().innerHTML = chShell({ template: "task", title: pc ? `${pc.first} ${pc.last}` : "", closeId: "pcBack", closeLabel: "Back to Documents" },
+  view().innerHTML = chShell({ template: "task", title: pc ? `${pc.first} ${pc.last}` : "", closeId: "pcBack", closeLabel: doc === "testdrive" ? "Close" : "Back to Documents" },
       `<div class="rp-eyebrow">Print preview</div><h1 class="rp-title" id="ppTitle">${esc(title)}</h1>
       <div class="print-area">${html}</div>`,
       chDock(`<button type="button" class="rp-primary" id="printNow">Print / PDF</button>`),
       { scrim: "ppScrim", sheet: "ppSheet" })
     + `<div class="pc-printroot" aria-hidden="true"><div class="print-area">${html}</div></div>`;
   chFitDock();
-  $("#pcBack").onclick = () => navigate(`#/forms/${deal.id}`);
+  $("#pcBack").onclick = () => navigate(doc === "testdrive" ? launcherOf(`#/forms/${deal.id}`) : `#/forms/${deal.id}`);
   $("#printNow").onclick = () => window.print();
 });
 
@@ -17972,10 +17135,11 @@ window.addEventListener("storage", (e) => {
      screen holds stays the same object and a later save here carries both
      tabs' changes); the screen is repainted only when nobody is typing in it. */
   Store.load();
+  if (document.readyState === "loading") return;
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   router();
 });
-window.addEventListener("hashchange", router);
+window.addEventListener("hashchange", () => { if (document.readyState !== "loading") router(); });
 /* phase 2 · the phone refusing to save: wherever a save was not already
    handled, it is said at the top of the screen with Try again, never lost to
    the console (the owner's picture F). The handler stopped at its save, before
@@ -17985,6 +17149,17 @@ function refusedSave() {
   try { router(); } catch (e) { if (!isStorageError(e)) throw e; }
   notSaved();
 }
+function sayNotKept() {
+  const said = Store.notKept, pages = document.querySelectorAll(".rp-page"), host = pages[pages.length - 1] || view();
+  if (!said || !host || document.querySelector("[data-not-kept]")) return;
+  const line = document.createElement("div"), words = document.createElement("div"), close = document.createElement("button");
+  line.className = "rp-alert"; line.dataset.notKept = said; line.setAttribute("role", "alert");
+  words.className = "rp-alert__title"; words.textContent = "Your change was replaced in another tab.";
+  close.type = "button"; close.className = "rp-alert__close"; close.setAttribute("aria-label", "Dismiss"); close.innerHTML = rpGlyph("close");
+  close.onclick = () => { Store.dismissNotKept(); line.remove(); };
+  line.append(words, close); host.prepend(line);
+}
+window.addEventListener("ride-price:not-kept", sayNotKept);
 window.addEventListener("error", (e) => { if (isStorageError(e.error)) { e.preventDefault(); refusedSave(); } });
 window.addEventListener("unhandledrejection", (e) => { if (isStorageError(e.reason)) { e.preventDefault(); refusedSave(); } });
 /* the band follows the tester's switches and the phone's own connection */
@@ -18055,6 +17230,7 @@ window.addEventListener("DOMContentLoaded", () => {
   /* branded controls: enhance after every render, close open dropdowns on
      outside taps. The observer covers views that re-render themselves. */
   new MutationObserver(enhanceControls).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(sayNotKept).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("click", (e) => {
     $$(".dd.open").forEach(d => {
       if (!d.contains(e.target)) {

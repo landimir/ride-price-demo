@@ -407,25 +407,6 @@ body[data-screen="desk"] .pagebar { display: none; }
 .jmenu button { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--navy); cursor: pointer; }
 .jmenu button:hover { background: #f2f1fb; }
 
-/* ---------- discovery ---------- */
-.disco {
-  background: linear-gradient(140deg, var(--navy-3) 0%, var(--navy) 60%, var(--navy-2)); color: #fff;
-  border-radius: var(--radius); padding: 60px 48px; min-height: 380px; display: flex; flex-direction: column;
-  box-shadow: var(--shadow-lg);
-}
-.disco .steps { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
-.disco h2 { font-size: clamp(24px, 3.6vw, 38px); margin: 18px 0 6px; max-width: 700px; line-height: 1.2; }
-.disco .hint { color: #b9b6d6; font-size: 14px; }
-.disco textarea {
-  margin-top: 22px; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25);
-  color: #fff; font-size: 15px;
-}
-.disco textarea::placeholder { color: #8f8bb8; }
-.disco .nav { display: flex; justify-content: space-between; margin-top: 26px; }
-.disco-progress { display: flex; gap: 6px; margin-bottom: 10px; }
-.disco-progress i { height: 5px; flex: 1; border-radius: 99px; background: #e3e1ef; }
-.disco-progress i.on { background: var(--grad); }
-
 /* ---------- signature ---------- */
 .sig-box {
   border: 1.5px dashed var(--line); border-radius: 10px; padding: 12px 16px; min-height: 68px;
@@ -1616,7 +1597,7 @@ body .rp-field__err { color: #B3261E; }
   .modal__foot { flex-wrap: wrap; padding: 12px 16px; }
   /* inputs at 16px: anything smaller makes iOS Safari zoom the page on focus */
   input[type=text], input[type=email], input[type=tel], input[type=number],
-  input[type=date], input[type=search], select, textarea, .disco textarea {
+  input[type=date], input[type=search], select, textarea {
     font-size: 16px;
   }
 
@@ -1688,9 +1669,6 @@ body .rp-field__err { color: #B3261E; }
   .tbl td[colspan] { text-align: center; }
 
   /* ---- per-screen squeezes ---- */
-  .disco { padding: 28px 18px; min-height: 0; }
-  .disco .steps { font-size: 11px; letter-spacing: 1.5px; }
-  .disco .nav { flex-wrap: wrap; gap: 10px; }
   .sig-box { font-size: 20px; padding: 10px 12px; min-height: 56px; }
   .pay-hero { padding: 14px 12px; }
   .pay-hero .amt { font-size: 28px; }
@@ -1762,26 +1740,6 @@ body[data-canvas="kit"] .appbar,
 body[data-canvas="kit"] .pagebar { display: none; }
 body[data-canvas="kit"] .view { max-width: none; padding: 0; }
 .m-app { width: 100%; max-width: 430px; margin: 0 auto; min-height: 100vh; background: #fff; padding-bottom: 88px; }
-
-/* top bar */
-.m-topbar { position: sticky; top: 0; z-index: 15; background: rgba(255, 255, 255, .96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding: 12px 16px 10px; }
-.m-toprow { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
-.m-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; font: inherit; font-weight: 700; color: var(--ink); }
-.m-circle:active { transform: scale(.97); }
-.m-brand { text-align: center; font-size: 15px; font-weight: 750; letter-spacing: -.02em; }
-.m-avatar { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
-
-/* deal header variant: the wordmark left, deal number and role right */
-.m-dealrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px; }
-.m-dealrow .m-wordmark { display: flex; align-items: baseline; gap: 5px; }
-.m-wordmark .rideprice {
-  font-size: 21px; font-weight: 700; font-style: italic; letter-spacing: -1px;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.m-wordmark .price { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--ink); }
-.m-dealside { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.m-dealno { font-size: 14px; color: var(--muted); white-space: nowrap; }
-.m-rolebtn { font: inherit; font-size: 12px; font-weight: 650; border: 1px solid var(--line); min-height: 40px; padding: 0 12px; border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; flex: none; display: inline-flex; align-items: center; }
 
 /* hero */
 .m-hero { padding: 18px 20px 8px; }
