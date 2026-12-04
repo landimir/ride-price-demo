@@ -1,18 +1,18 @@
 # Ride Price Mobile UI Library
 
-Version: v053
-Captured: 2026-11-30T01:45:04.452Z
-App commit: 614dde25530bd0a789e8534492f63fb9c33499fd
+Version: v054
+Captured: 2026-12-04T16:43:26.122Z
+App commit: ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4
 Viewport: 390 × 844 (long screens captured full-length)
 
 Flows discovered: 21
-Screens documented: 439
-Branches documented: 117
+Screens documented: 434
+Branches documented: 116
 
 UX Audit:
 - Critical: 0
 - Major: 14
-- Minor: 32
+- Minor: 31
 - Observation: 10
 
 ## Flows
@@ -25,7 +25,7 @@ UX Audit:
 | 4 | Training Documents | 10 | Home — Active Floor & Navigation · 02 More sheet — secondary navigation — Training documents |
 | 5 | Discovery — the guided consultation | 14 | Customer Onboarding — the Customer Resolver · 04 Customer found — confirm + registration address — Confirm address & start visit |
 | 6 | Vehicle Selection | 17 | Discovery — the guided consultation · 09 The profile — the hand-off — Tap ✓ on the profile |
-| 7 | Test Drive Agreement | 30 | Vehicle Selection · 09 What's next? — after choosing — Tap Test Drive |
+| 7 | Test Drive Agreement | 25 | Vehicle Selection · 09 What's next? — after choosing — Tap Test Drive |
 | 8 | Trade-In Evaluation & Proof of Ownership | 21 | Vehicle Selection · 09 What's next? — after choosing — Tap Trade Appraisal |
 | 9 | Desking — Calculate Payments | 52 | Home — Active Floor & Navigation · 01 My deals (landing — Advisor) — Tap the deal card (Continue) |
 | 10 | Base Payment Agreement | 11 | Desking — Calculate Payments · 06 Back in Work — the customer chose — Tap Submit for Team Lead approval; the Team Lead approves; then Continue |

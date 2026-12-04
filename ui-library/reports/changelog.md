@@ -1,5 +1,135 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v054 — 2026-12-04
+
+App commit: ad372e1 · 21 flows · 434 screens · previous: v053
+
+What changed, in words: the Test Drive no longer has a timed drive (ADR 0003, PRs #292, #293 and #315). Six screens are gone: the drive in progress with its clock, End drive and its odometer sheet (and the refused reading), and the three "is back" summaries with their next-step links. Signing now ends on one new finish screen, "Thank you, Cheri" with Done. The seeded drive recorded before e-signing now ends on the same finish screen, reading "Test drive recorded". The agreement's terms read "drive its vehicles" (it can be signed before a car is chosen), its paper no longer prints a return odometer, and Choose a vehicle carries a Test drive agreement row (Not signed / Signed) above the search, which is why the inventory, filter and next-step screens changed. A lease choice now reads "$3,000 due at signing", never "down" (#310), which resolves RP-UI-106. The other changed screens are live dates and times. #312 and #316 (Vehicle selection and Test Drive moved into their own files) and #314 (Back from Inventory with the cursor in Max price) change no picture.
+
+### Added
+- Test Drive Agreement · Test drive agreement signed
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Funded history in range
+- Home — Active Floor & Navigation · Custom range — From after To is refused
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Training Documents · Training payoff statement — preview
+- Discovery — the guided consultation · Current vehicle — a chip turned on
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Vehicle Selection · Arrived from Discovery — the musts stated, 1 of 1
+- Vehicle Selection · Discovery filters off — the whole lot
+- Vehicle Selection · Vehicle search — inventory
+- Vehicle Selection · Inventory — price low to high
+- Vehicle Selection · Inventory — Used only
+- Vehicle Selection · Filters — the sheet, counting on the primary
+- Vehicle Selection · Inventory — no vehicles match
+- Vehicle Selection · What's next? — after choosing
+- Vehicle Selection · Quote — follow-up only
+- Test Drive Agreement · Review & sign
+- Test Drive Agreement · Review & sign — refused without the authorization
+- Test Drive Agreement · Printable Test Drive Agreement
+- Test Drive Agreement · Test drive recorded — a drive from before e-signing
+- Trade-In Evaluation & Proof of Ownership · Payoff statement read
+- Desking — Calculate Payments · Pencil — Finance
+- Desking — Calculate Payments · Payment options — the 3x3 grid
+- Desking — Calculate Payments · Back in Work — the customer chose
+- Desking — Calculate Payments · Back in Work — the customer's own cell
+- Desking — Calculate Payments · Payment options — after the choice
+- Desking — Calculate Payments · Pencil — trade with negative equity
+- Desking — Calculate Payments · Pencil — Rebates and Accessories open
+- Desking — Calculate Payments · Change terms (sheet) — finance
+- Desking — Calculate Payments · Blocked — no vehicle on the deal
+- Desking — Calculate Payments · Pencil — the Team Lead's view: approval asked
+- Desking — Calculate Payments · Pencil — sent back (the Team Lead's view)
+- Desking — Calculate Payments · Pencil — sent back by Jordan (the advisor's view)
+- Desking — Calculate Payments · Pencil — approved
+- Desking — Calculate Payments · Pencil — the numbers changed after John chose
+- Desking — Calculate Payments · Pencil — more cash down than the deal can take
+- Desking — Calculate Payments · Payment options — pencilled at 84 months
+- Desking — Calculate Payments · Payment options — pencilled at 36 months
+- Desking — Calculate Payments · Pencil — the customer chose a lease cell
+- Desking — Calculate Payments · Pencil — money owed back to John
+- Desking — Calculate Payments · Pencil — no trade on the deal
+- Desking — Calculate Payments · Change after signing — the signed payment would move (sheet)
+- Base Payment Agreement · Agreement — ready to sign
+- Base Payment Agreement · Agreement — signed
+- Base Payment Agreement · Voided — back on the pencil
+- Base Payment Agreement · Sign panel — the typed name paints the signature
+- Base Payment Agreement · Agreement — Lease
+- Base Payment Agreement · Agreement — Cash
+- Base Payment Agreement · Agreement — One Pay
+- Base Payment Agreement · Printable — Base Payment Agreement
+- Credit Application (Lending Lane) · Deal summary chip — opens desking
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Buyers on the Deal (Co-Buyer) · Team Lead — Change roles visible
+- Buyers on the Deal (Co-Buyer) · Change buyer roles? — confirmation
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Completed — already in the jacket
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Insurance taken — the row says why it needs attention
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Paystub — second stub still needed
+- Client Document Upload (customer's phone) · Every row ready — the license still awaiting review
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Snap All — burst capture · Sorting the batch
+- Snap All — burst capture · Auto-sort results
+- Snap All — burst capture · Results — the exception declined
+- Snap All — burst capture · The license now complete
+- Snap All — burst capture · Results — two documents still needed
+- Snap All — burst capture · John's sorted batch — Ready
+- Document Review (advisor) · Auto Insurance Card — pages, not sides
+- Documents — Print Center & Printables · Preview — Base Payment Agreement
+- Documents — Print Center & Printables · Preview — MV-82 (training sample)
+- Documents — Print Center & Printables · Preview — Repayment Options
+- Documents — Print Center & Printables · Preview — Deal Cover Sheet
+- Documents — Print Center & Printables · Preview — Test Drive Agreement
+- Documents — Print Center & Printables · Preview — Delivery Checklist
+- Documents — Print Center & Printables · Preview — Applied Rebates
+- Documents — Print Center & Printables · Preview — Privacy Policy (additional form)
+- Documents — Print Center & Printables · Preview — Odometer Disclosure Statement (additional form)
+- Documents — Print Center & Printables · Preview — the full packet
+- Documents — Print Center & Printables · Preview — Saved Quote
+- Documents — Print Center & Printables · Preview — the packet on a cash deal
+- Documents — Print Center & Printables · Open deal whose vehicle left the catalog — sent to choose one
+
+### Removed
+- Test Drive Agreement · Test drive in progress
+- Test Drive Agreement · End test drive — odometer
+- Test Drive Agreement · End test drive — a reading below the start refused
+- Test Drive Agreement · Test drive complete
+- Test Drive Agreement · Test drive complete — no trade on the deal
+- Test Drive Agreement · Test drive complete — returned past the limit
+
+### New issues
+- none
+
+### Resolved issues
+- RP-UI-106 (Minor) — The lease's choice notice says "$3,000 down" where every other lease line says "due at signing".
+
+### Amended issues (kept, but re-filed or reworded)
+- RP-UI-090 — re-filed against current/07-test-drive/19-license-expired.png
+
+_Note: a 'changed' screen means the pixels differ between captures — re-read the two screenshots to say what changed; issues are only new/resolved if reports/issues.json says so._
+
 ## v053 — 2026-11-30
 
 App commit: 614dde2 · 21 flows · 439 screens · previous: v052

@@ -1,8 +1,8 @@
 {
   "library": "Ride Price Mobile UI Library",
   "viewport": "390x844",
-  "capturedAt": "2026-11-30T01:45:04.452Z",
-  "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+  "capturedAt": "2026-12-04T16:43:26.122Z",
+  "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
   "flows": [
     {
       "id": "home",
@@ -10,8 +10,8 @@
       "title": "Home — Active Floor & Navigation",
       "description": "The portal opens on the queue, rebuilt to the owner's home v3 package (2026-08-28). Showroom visits are their own section — an active visit is not a deal stage — and a visit with no vehicle yet shows only the name and arrival time, never a placeholder (the owner's standing rule, reasserted on the v3 reference). Stage vocabulary is three everywhere: DESKING, F&I, DONE. The Advisor reads My deals with a Next line per row; the Team Lead reads Active floor with All / Desking / F&I chips and a manager-only date control that governs the funded history, never the live floor. Both roles keep the four identifiers on every deal row — name, VIN, stock, stage. There is no login: the role sheet stands in for authentication, and it opens only in Customer Onboarding (owner ruling B, 2026-09-18) — Home's top bar carries no role control.",
       "entry": null,
-      "capturedAt": "2026-11-30T01:45:04.602Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:43:26.190Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -390,7 +390,7 @@
             ],
             "clipped": [],
             "overlaps": [
-              ".rp-badge.rp-badge--positive Funded · Nov 29 <> .rp-card__name John Smith"
+              ".rp-badge.rp-badge--positive Funded · Dec 4 <> .rp-card__name John Smith"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -844,7 +844,7 @@
             "overlaps": [
               ".rp-badge Discovery <> .rp-card__name Cheri Bridwell",
               ".rp-card__meta.dq-advisor Not assigned <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
-              ".rp-card__next Next: Discovery Interview In <> .rp-sheet__sub Arrived 20:45 · Discovery · ",
+              ".rp-card__next Next: Discovery Interview In <> .rp-sheet__sub Arrived 11:44 · Discovery · ",
               ".rp-badge Desking <> .rp-card__name John Smith",
               ".rp-badge Desking <> #dqVisitOpen.rp-primary Open deal",
               ".rp-card__name John Smith <> #dqVisitOpen.rp-primary Open deal",
@@ -998,7 +998,7 @@
               ".rp-badge Desking <> .rp-card__name John Smith",
               ".rp-card__meta.dq-ids VIN 5NMS4DAL4NH457995 · STK  <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
               ".rp-card__next Next: Game Plan With the Tea <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
-              ".rp-card__next Next: Game Plan With the Tea <> .rp-sheet__sub Arrived 20:45 · Discovery",
+              ".rp-card__next Next: Game Plan With the Tea <> .rp-sheet__sub Arrived 11:44 · Discovery",
               ".rp-tab.rp-tab--active Deals <> #dqVisitEnd.rp-link.ch-hit Left the showroom",
               ".rp-tab Inventory <> #dqVisitEnd.rp-link.ch-hit Left the showroom",
               ".rp-tab Customers <> #dqVisitEnd.rp-link.ch-hit Left the showroom"
@@ -1467,8 +1467,8 @@
         "from": "home/deals-queue",
         "action": "Tap New visit"
       },
-      "capturedAt": "2026-11-30T01:46:21.526Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:44:43.297Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -2685,8 +2685,8 @@
         "from": "onboarding/resolver-idle",
         "action": "Tap Scan physical license"
       },
-      "capturedAt": "2026-11-30T01:47:17.901Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:45:38.536Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -3800,10 +3800,10 @@
               " Address <> .rp-sheet__sub Enter the six-digit code sen",
               " 4102 Bell Blvd, Bayside, NY  <> #scSheetTitle.rp-sheet__title Verify the phone number",
               " 4102 Bell Blvd, Bayside, NY  <> .rp-sheet__sub Enter the six-digit code sen",
+              ".rp-kv__head Registration address <> .rp-code__box 3",
+              ".rp-kv__head Registration address <> .rp-code__box 6",
               ".rp-kv__head Registration address <> .rp-code__box 9",
-              ".rp-kv__head Registration address <> .rp-code__box 7",
-              ".rp-kv__head Registration address <> .rp-code__box 4",
-              ".rp-kv__head Registration address <> .rp-code__box 4"
+              ".rp-kv__head Registration address <> .rp-code__box 3"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -4183,8 +4183,8 @@
         "from": "home/more-sheet",
         "action": "Training documents"
       },
-      "capturedAt": "2026-11-30T01:50:15.098Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:48:31.712Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -4703,15 +4703,15 @@
         "from": "onboarding/customer-found",
         "action": "Confirm address & start visit"
       },
-      "capturedAt": "2026-11-30T01:50:29.693Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:48:45.255Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
           "key": "stage-intro",
           "screen": "Stage 1 — the sample slide",
           "screenshot": "current/05-discovery/01-stage-intro.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "stage-question",
           "branches": [
@@ -4771,7 +4771,7 @@
           "key": "stage-question",
           "screen": "Current vehicle — the sample reply as chips",
           "screenshot": "current/05-discovery/02-stage-question.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap the Sunroof chip",
           "next": "stage-chip-toggled",
           "branches": [],
@@ -4814,7 +4814,7 @@
           "key": "stage-chip-toggled",
           "screen": "Current vehicle — a chip turned on",
           "screenshot": "current/05-discovery/03-stage-chip-toggled.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "stage-skip",
           "branches": [],
@@ -4857,7 +4857,7 @@
           "key": "stage-skip",
           "screen": "Size & space — Skip this topic",
           "screenshot": "current/05-discovery/04-stage-skip.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap Skip this topic",
           "next": "stage-seating",
           "branches": [],
@@ -4898,7 +4898,7 @@
           "key": "stage-seating",
           "screen": "Seating & family",
           "screenshot": "current/05-discovery/05-stage-seating.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "stage-drivetrain",
           "branches": [],
@@ -4941,7 +4941,7 @@
           "key": "stage-drivetrain",
           "screen": "Drivetrain",
           "screenshot": "current/05-discovery/06-stage-drivetrain.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "stage-lane-support",
           "branches": [],
@@ -4980,7 +4980,7 @@
           "key": "stage-lane-support",
           "screen": "Lane support — the shared stage",
           "screenshot": "current/05-discovery/07-stage-lane-support.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "stage-reverse-safety",
           "branches": [],
@@ -5020,7 +5020,7 @@
           "key": "stage-reverse-safety",
           "screen": "Reverse safety — the shared stage, the other way",
           "screenshot": "current/05-discovery/08-stage-reverse-safety.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "profile",
           "branches": [],
@@ -5060,7 +5060,7 @@
           "key": "profile",
           "screen": "The profile — the hand-off",
           "screenshot": "current/05-discovery/09-profile.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Reload the page",
           "next": "profile-reload",
           "branches": [
@@ -5106,7 +5106,7 @@
           "key": "profile-reload",
           "screen": "The profile after a reload",
           "screenshot": "current/05-discovery/10-profile-reload.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ×",
           "next": "profile-change",
           "branches": [],
@@ -5143,7 +5143,7 @@
           "key": "profile-change",
           "screen": "× on the profile — back to the first question",
           "screenshot": "current/05-discovery/11-profile-change.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓ through every topic",
           "next": "profile-again",
           "branches": [],
@@ -5186,7 +5186,7 @@
           "key": "profile-again",
           "screen": "Confirmed through — the profile again",
           "screenshot": "current/05-discovery/12-profile-again.png",
-          "hash": "#/discovery/d-t1le3vy",
+          "hash": "#/discovery/d-kkevjgg",
           "action": "Tap ✓",
           "next": "vehicles/inventory-from-discovery",
           "branches": [],
@@ -5311,8 +5311,8 @@
         "from": "discovery/profile",
         "action": "Tap ✓ on the profile"
       },
-      "capturedAt": "2026-11-30T01:50:53.753Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:49:07.698Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -5351,9 +5351,9 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 844
+            "pageHeight": 916
           },
-          "scrollShot": null,
+          "scrollShot": "current/06-vehicle-selection/01-inventory-from-discovery.scroll.png",
           "issues": []
         },
         {
@@ -5393,7 +5393,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 4490
+            "pageHeight": 4571
           },
           "scrollShot": "current/06-vehicle-selection/02-inventory-discovery-off.scroll.png",
           "issues": []
@@ -5435,7 +5435,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 4390
+            "pageHeight": 4471
           },
           "scrollShot": "current/06-vehicle-selection/03-inventory.scroll.png",
           "issues": [
@@ -5485,7 +5485,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 4390
+            "pageHeight": 4471
           },
           "scrollShot": "current/06-vehicle-selection/04-inventory-sort-low.scroll.png",
           "issues": []
@@ -5563,10 +5563,14 @@
             ],
             "clipped": [],
             "overlaps": [
-              ".rp-vehicle__tag NEW <> #vsSheetTitle.rp-sheet__title Filters",
-              ".rp-vehicle__name 2022 Hyundai Palisade <> .rp-field__label Max price",
-              " $52,105 <> .rp-section Sort",
-              ".rp-vehicle__msrp MSRP $49,605 <> .rp-section Sort"
+              ".rp-chip.rp-chip--on All <> #vsSheetTitle.rp-sheet__title Filters",
+              ".rp-chip New <> #vsSheetTitle.rp-sheet__title Filters",
+              ".rp-section Available vehicles <> .rp-section Make",
+              ".rp-listhead__meta 5 vehicles <> .rp-section Make",
+              "#vsSort.rp-sort Price: high to low <> .rp-section Make",
+              ".rp-vehicle__tag NEW <> .rp-chip All",
+              ".rp-vehicle__name 2022 Hyundai Palisade <> .rp-section Sort",
+              ".rp-vehicle__trim Limited <> .rp-chip.rp-chip--on Price: high to low"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -5657,12 +5661,12 @@
             "overlaps": [
               ".rp-eyebrow Vehicle selection <> #vsSheetTitle.rp-sheet__title Vehicle details",
               ".rp-title Choose a vehicle <> #vsSheetTitle.rp-sheet__title Vehicle details",
-              ".rp-vehicle__tag NEW <> .rp-vehicle__name 2022 Hyundai Santa Fe",
-              ".rp-vehicle__name 2022 BMW 7 Series <>  Selling price",
-              ".rp-vehicle__name 2022 BMW 7 Series <>  $41,431",
-              ".rp-vehicle__meta Stock B220331 · 10 mi · Carb <>  VIN",
-              ".rp-vehicle__meta Stock B220331 · 10 mi · Carb <>  5NMS4DAL4NH457995",
-              " $91,460 <>  VIN"
+              ".rp-section Available vehicles <> .rp-vehicle__name 2022 Hyundai Santa Fe",
+              ".rp-section Available vehicles <> .rp-vehicle__trim Limited",
+              ".rp-listhead__meta 12 vehicles <> .rp-vehicle__trim Limited",
+              "#vsSort.rp-sort Price: high to low <> .rp-vehicle__name 2022 Hyundai Santa Fe",
+              "#vsSort.rp-sort Price: high to low <> .rp-vehicle__trim Limited",
+              ".rp-vehicle__tag NEW <>  $41,431"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -5722,12 +5726,14 @@
             ],
             "clipped": [],
             "overlaps": [
-              ".rp-vehicle__tag NEW <> #vsSheetTitle.rp-sheet__title What’s next?",
-              ".rp-vehicle__name 2022 BMW 7 Series <> .rp-row__title Trade appraisal",
-              ".rp-vehicle__name 2022 BMW 7 Series <> .rp-row__sub Evaluate a trade and proof o",
-              ".rp-vehicle__meta Stock B220331 · 10 mi · Carb <> .rp-row__title Calculate payment",
-              " $91,460 <> .rp-row__sub Open desking with this vehic",
-              ".rp-vehicle__msrp MSRP $97,615 <> .rp-row__sub Open desking with this vehic"
+              ".rp-chip.rp-chip--on All <> #vsSheetTitle.rp-sheet__title What’s next?",
+              ".rp-chip New <> #vsSheetTitle.rp-sheet__title What’s next?",
+              ".rp-chip Used <> #vsSheetTitle.rp-sheet__title What’s next?",
+              ".rp-listhead__meta 12 vehicles <> .rp-choice__title 2022 Hyundai Santa Fe Limite",
+              ".rp-vehicle__name 2022 BMW 7 Series <> .rp-row__sub Open desking with this vehic",
+              ".rp-vehicle__trim 740i xDrive Sedan <> .rp-row__title Quote",
+              ".rp-vehicle__meta Stock B220331 · 10 mi · Carb <> .rp-row__title Quote",
+              " $91,460 <> .rp-row__sub Follow-up only during a visi"
             ],
             "sheetFit": [],
             "lowContrast": [],
@@ -5772,11 +5778,12 @@
             ],
             "clipped": [],
             "overlaps": [
-              ".rp-vehicle__name 2022 BMW 7 Series <> #vsSheetTitle.rp-sheet__title Quote",
-              ".rp-vehicle__trim 740i xDrive Sedan <> #vsSheetTitle.rp-sheet__title Quote",
-              ".rp-vehicle__meta Stock B220331 · 10 mi · Carb <> .rp-sheet__sub Quotes are sent after the vi",
-              " $91,460 <> .rp-choice__title 2022 Hyundai Santa Fe Limite",
-              ".rp-vehicle__msrp MSRP $97,615 <> .rp-choice__title 2022 Hyundai Santa Fe Limite"
+              ".rp-vehicle__name 2022 BMW 7 Series <> .rp-choice__title 2022 Hyundai Santa Fe Limite",
+              ".rp-vehicle__trim 740i xDrive Sedan <> .rp-choice__title 2022 Hyundai Santa Fe Limite",
+              ".rp-vehicle__trim 740i xDrive Sedan <> .rp-choice__sub $41,431 · Stock 7H21313 · on",
+              " $91,460 <> .rp-primary Save quote for follow-up",
+              ".rp-vehicle__msrp MSRP $97,615 <> .rp-primary Save quote for follow-up",
+              ".rp-vehicle__tag NEW <> .rp-link Back to next steps"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -6118,13 +6125,13 @@
       "id": "test-drive",
       "area": "07-test-drive",
       "title": "Test Drive Agreement",
-      "description": "A short active-session workflow, not a legal form on a phone: Ready → Review & sign → Drive in progress → End drive → Complete. The license is read from the customer profile and never asked for again; additional drivers come through the one Customer Resolver. The pictures run on the seed deal with Cheri Bridwell as its customer, since Cheri’s profile carries a complete license, where John Smith’s does not until the scan. Since LS-117 every person on the Drivers row is checked like the buyer: adding John, who has no license on file, holds the drive at License needs attention until John’s license is complete.",
+      "description": "A short signing workflow, not a legal form on a phone: Ready (or License needs attention) → Review & sign → Signed. There is no timed drive: the screen is only ever ready, license needs attention, or signed. The license is read from the customer profile and never asked for again; additional drivers come through the one Customer Resolver. The pictures run on the seed deal with Cheri Bridwell as its customer, since Cheri’s profile carries a complete license, where John Smith’s does not until the scan. Since LS-117 every person on the Drivers row is checked like the buyer: adding John, who has no license on file, holds the drive at License needs attention until John’s license is complete.",
       "entry": {
         "from": "vehicles/next-steps",
         "action": "Tap Test Drive"
       },
-      "capturedAt": "2026-11-30T01:51:25.376Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T17:21:49.205Z",
+      "appCommit": "8f5c8670cc46b30010ce675f521bbd751345869e",
       "screens": [
         {
           "step": 1,
@@ -6593,7 +6600,7 @@
           "screen": "Review & sign",
           "screenshot": "current/07-test-drive/11-review-sign.png",
           "hash": "#/testdrive/d-demo1",
-          "action": "Tap Sign & start without ticking the authorization",
+          "action": "Tap Sign agreement without ticking the authorization",
           "next": "sign-refused",
           "branches": [
             {
@@ -6627,7 +6634,7 @@
             "sheetFit": [],
             "lowContrast": [
               "#tdSig.rp-signature Cheri Bridwell | #8b8a99 on #ffffff | 3.39:1, needs 4.5 | 13px",
-              "#tdSignGo.rp-primary Sign & start test drive | #ffffff on #ff5917 (gradient, worst under the text) | 3.14:1, needs 4.5 | 15px bold"
+              "#tdSignGo.rp-primary Sign agreement | #ffffff on #ff511c (gradient, worst under the text) | 3.25:1, needs 4.5 | 15px bold"
             ],
             "holes": [],
             "dupIds": [],
@@ -6650,8 +6657,8 @@
           "screen": "Review & sign — refused without the authorization",
           "screenshot": "current/07-test-drive/12-sign-refused.png",
           "hash": "#/testdrive/d-demo1",
-          "action": "Tick the authorization, tap Sign & start test drive",
-          "next": "in-progress",
+          "action": "Tick the authorization, tap Sign agreement",
+          "next": "signed",
           "branches": [],
           "notes": "Signing without the tick is refused in words, and the message lifts clear of the very button it is about. Nothing was signed. The tick is kept the moment it is given.",
           "status": "ok",
@@ -6679,7 +6686,7 @@
             "sheetFit": [],
             "lowContrast": [
               "#tdSig.rp-signature Cheri Bridwell | #8b8a99 on #ffffff | 3.39:1, needs 4.5 | 13px",
-              "#tdSignGo.rp-primary Sign & start test drive | #ffffff on #ff5917 (gradient, worst under the text) | 3.14:1, needs 4.5 | 15px bold"
+              "#tdSignGo.rp-primary Sign agreement | #ffffff on #ff511c (gradient, worst under the text) | 3.25:1, needs 4.5 | 15px bold"
             ],
             "holes": [],
             "dupIds": [],
@@ -6698,28 +6705,25 @@
         },
         {
           "step": 13,
-          "key": "in-progress",
-          "screen": "Test drive in progress",
-          "screenshot": "current/07-test-drive/13-in-progress.png",
+          "key": "signed",
+          "screen": "Test drive agreement signed",
+          "screenshot": "current/07-test-drive/13-signed.png",
           "hash": "#/testdrive/d-demo1",
-          "action": "Tap End drive",
-          "next": "end-drive",
+          "action": "Tap Done — back to where the test drive was opened",
+          "next": null,
           "branches": [],
-          "notes": "Reduced chrome: the vehicle, the live status, the starting odometer, the mileage limit, an elapsed clock and one action. The signed agreement is already in the Deal Jacket — the badge in the context row counts it on this very screen.",
+          "notes": "The finish screen: the check mark, Thank you with the customer's first name, one line saying the agreement is signed and stored in the Deal Jacket, and Done. There is no timed drive, no End drive and no odometer sheet: the screen is ready, license needs attention, or signed.",
           "status": "ok",
           "reusedFrom": null,
           "checks": {
             "hOverflow": 0,
             "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20",
-              "#tdJacket.rp-filter__control.ch-hit 4 of 15 63x20"
-            ],
+            "tinyTargets": [],
             "clipped": [],
             "overlaps": [],
             "sheetFit": [],
             "lowContrast": [
-              "#tdEnd.rp-signoff__btn.rp-signoff__btn--on End drive | #ffffff on #ff650f (gradient, worst under the text) | 2.95:1, needs 4.5 | 14.5px bold"
+              "#tdDone.rp-primary Done | #ffffff on #ff4426 (gradient, worst under the text) | 3.44:1, needs 4.5 | 15px bold"
             ],
             "holes": [],
             "dupIds": [],
@@ -6738,229 +6742,14 @@
         },
         {
           "step": 14,
-          "key": "end-drive",
-          "screen": "End test drive — odometer",
-          "screenshot": "current/07-test-drive/14-end-drive.png",
-          "hash": "#/testdrive/d-demo1",
-          "action": "Type a reading below the start, tap Complete test drive",
-          "next": "odometer-refused",
-          "branches": [],
-          "notes": "One field, prefilled at the start reading plus the limit.",
-          "status": "ok",
-          "reusedFrom": null,
-          "checks": {
-            "hOverflow": 0,
-            "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20",
-              "#tdJacket.rp-filter__control.ch-hit 4 of 15 63x20",
-              ".rp-sheet__close  32x32"
-            ],
-            "clipped": [],
-            "overlaps": [
-              ".rp-signoff__label Session <> #tdComplete.rp-primary Complete test drive",
-              ".rp-signoff__state Test drive in progress <> #tdComplete.rp-primary Complete test drive",
-              "#tdEnd.rp-signoff__btn.rp-signoff__btn--on End drive <> #tdComplete.rp-primary Complete test drive"
-            ],
-            "sheetFit": [],
-            "lowContrast": [
-              "#tdComplete.rp-primary Complete test drive | #ffffff on #ff5619 (gradient, worst under the text) | 3.18:1, needs 4.5 | 15px bold"
-            ],
-            "holes": [],
-            "dupIds": [],
-            "brokenImages": [],
-            "unnamed": [],
-            "console": []
-          },
-          "error": null,
-          "size": {
-            "width": 390,
-            "height": 844,
-            "pageHeight": 844
-          },
-          "scrollShot": null,
-          "issues": []
-        },
-        {
-          "step": 15,
-          "key": "odometer-refused",
-          "screen": "End test drive — a reading below the start refused",
-          "screenshot": "current/07-test-drive/15-odometer-refused.png",
-          "hash": "#/testdrive/d-demo1",
-          "action": "Correct the reading, tap Complete test drive",
-          "next": "completed",
-          "branches": [],
-          "notes": "A reading lower than the car left with is refused on the field itself and spoken, and the message clears the button. The drive stays open.",
-          "status": "ok",
-          "reusedFrom": null,
-          "checks": {
-            "hOverflow": 0,
-            "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20",
-              "#tdJacket.rp-filter__control.ch-hit 4 of 15 63x20",
-              ".rp-sheet__close  32x32"
-            ],
-            "clipped": [],
-            "overlaps": [
-              ".rp-signoff__label Session <> #tdComplete.rp-primary Complete test drive",
-              ".rp-signoff__state Test drive in progress <> #tdComplete.rp-primary Complete test drive",
-              "#tdEnd.rp-signoff__btn.rp-signoff__btn--on End drive <> #tdComplete.rp-primary Complete test drive"
-            ],
-            "sheetFit": [],
-            "lowContrast": [
-              "#tdComplete.rp-primary Complete test drive | #ffffff on #ff5619 (gradient, worst under the text) | 3.18:1, needs 4.5 | 15px bold"
-            ],
-            "holes": [],
-            "dupIds": [],
-            "brokenImages": [],
-            "unnamed": [],
-            "console": []
-          },
-          "error": null,
-          "size": {
-            "width": 390,
-            "height": 844,
-            "pageHeight": 844
-          },
-          "scrollShot": null,
-          "issues": []
-        },
-        {
-          "step": 16,
-          "key": "completed",
-          "screen": "Test drive complete",
-          "screenshot": "current/07-test-drive/16-completed.png",
-          "hash": "#/testdrive/d-demo1",
-          "action": "Tap the one next step",
-          "next": "trade/trade-evaluation",
-          "branches": [
-            {
-              "action": "Calculate payment instead",
-              "to": "desking/huddle-gate"
-            }
-          ],
-          "notes": "The facts — who is back, the vehicle, start → end odometer, the signed agreement stored in the Deal Jacket, the miles driven — and one primary action chosen from the deal: this deal has a trade, so Start trade evaluation leads and the payment is the quiet link. No dock.",
-          "status": "ok",
-          "reusedFrom": null,
-          "checks": {
-            "hOverflow": 0,
-            "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20",
-              "#tdJacket.rp-filter__control.ch-hit 4 of 15 63x20"
-            ],
-            "clipped": [],
-            "overlaps": [],
-            "sheetFit": [],
-            "lowContrast": [
-              "#tdNext.rp-primary Start trade evaluation | #ffffff on #ff5c15 (gradient, worst under the text) | 3.09:1, needs 4.5 | 15px bold"
-            ],
-            "holes": [],
-            "dupIds": [],
-            "brokenImages": [],
-            "unnamed": [],
-            "console": []
-          },
-          "error": null,
-          "size": {
-            "width": 390,
-            "height": 844,
-            "pageHeight": 844
-          },
-          "scrollShot": null,
-          "issues": []
-        },
-        {
-          "step": 17,
-          "key": "completed-no-trade",
-          "screen": "Test drive complete — no trade on the deal",
-          "screenshot": "current/07-test-drive/17-completed-no-trade.png",
-          "hash": "#/testdrive/d-demo1",
-          "action": "Tap Calculate payment",
-          "next": "desking/huddle-gate",
-          "branches": [],
-          "notes": "Same screen, the other deal shape: with no trade, Calculate payment is the primary and 'Customer has a trade' is the quiet link. The navigating link moves the deal to Desking.",
-          "status": "ok",
-          "reusedFrom": null,
-          "checks": {
-            "hOverflow": 0,
-            "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20",
-              "#tdJacket.rp-filter__control.ch-hit 1 of 12 63x20"
-            ],
-            "clipped": [],
-            "overlaps": [],
-            "sheetFit": [],
-            "lowContrast": [
-              "#tdNext.rp-primary Calculate payment | #ffffff on #ff5818 (gradient, worst under the text) | 3.15:1, needs 4.5 | 15px bold"
-            ],
-            "holes": [],
-            "dupIds": [],
-            "brokenImages": [],
-            "unnamed": [],
-            "console": []
-          },
-          "error": null,
-          "size": {
-            "width": 390,
-            "height": 844,
-            "pageHeight": 844
-          },
-          "scrollShot": null,
-          "issues": []
-        },
-        {
-          "step": 18,
-          "key": "completed-over-limit",
-          "screen": "Test drive complete — returned past the limit",
-          "screenshot": "current/07-test-drive/18-completed-over-limit.png",
-          "hash": "#/testdrive/d-demo1",
-          "action": "Tap Start trade evaluation",
-          "next": "trade/trade-evaluation",
-          "branches": [],
-          "notes": "A return past the authorized distance is recorded and flagged Over limit — never refused, because refusing it would force a false number onto a signed record. (Reached here by setting the reading on the record; on the phone it is the odometer sheet.)",
-          "status": "ok",
-          "reusedFrom": null,
-          "checks": {
-            "hOverflow": 0,
-            "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20",
-              "#tdJacket.rp-filter__control.ch-hit 4 of 15 63x20"
-            ],
-            "clipped": [],
-            "overlaps": [],
-            "sheetFit": [],
-            "lowContrast": [
-              "#tdNext.rp-primary Start trade evaluation | #ffffff on #ff5c15 (gradient, worst under the text) | 3.09:1, needs 4.5 | 15px bold"
-            ],
-            "holes": [],
-            "dupIds": [],
-            "brokenImages": [],
-            "unnamed": [],
-            "console": []
-          },
-          "error": null,
-          "size": {
-            "width": 390,
-            "height": 844,
-            "pageHeight": 844
-          },
-          "scrollShot": null,
-          "issues": []
-        },
-        {
-          "step": 19,
           "key": "agreement-printable",
           "screen": "Printable Test Drive Agreement",
-          "screenshot": "current/07-test-drive/19-agreement-printable.png",
+          "screenshot": "current/07-test-drive/14-agreement-printable.png",
           "hash": "#/print/d-demo1/testdrive",
           "action": null,
           "next": null,
           "branches": [],
-          "notes": "The paper reads the frozen record: the license, the additional driver, the insurance company and the return odometer print from the snapshot taken when the customer signed — a signed document never recomputes.",
+          "notes": "The paper reads the frozen record: the license, the additional driver and the insurance company print from the snapshot taken when the customer signed — a signed document never recomputes.",
           "status": "ok",
           "standalone": true,
           "reusedFrom": null,
@@ -6970,7 +6759,6 @@
             "tinyTargets": [],
             "clipped": [],
             "overlaps": [
-              " I have a valid driver's lice <> #printNow.rp-primary Print / PDF",
               " I understand that this Test  <> #printNow.rp-primary Print / PDF"
             ],
             "sheetFit": [],
@@ -6989,35 +6777,32 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 1799
+            "pageHeight": 1764
           },
-          "scrollShot": "current/07-test-drive/19-agreement-printable.scroll.png",
+          "scrollShot": "current/07-test-drive/14-agreement-printable.scroll.png",
           "issues": []
         },
         {
-          "step": 20,
+          "step": 15,
           "key": "completed-seed-record",
-          "screen": "Test drive complete — a drive recorded before this screen",
-          "screenshot": "current/07-test-drive/20-completed-seed-record.png",
+          "screen": "Test drive recorded — a drive from before e-signing",
+          "screenshot": "current/07-test-drive/15-completed-seed-record.png",
           "hash": "#/testdrive/d-demo1",
-          "action": "Tap Start trade evaluation",
-          "next": "trade/trade-evaluation",
+          "action": "Tap Done",
+          "next": null,
           "branches": [],
-          "notes": "The demo's seeded drive, from before e-signing existed: the row says Test drive recorded and that the paper is in the Deal Jacket — it never claims a signature it did not take. Inside the limit, the odometer row is simply Recorded.",
+          "notes": "The demo's seeded drive, from before e-signing existed: the finish screen says Test drive recorded — it never claims a signature it did not take.",
           "status": "ok",
           "reusedFrom": null,
           "checks": {
             "hOverflow": 0,
             "offscreen": [],
-            "tinyTargets": [
-              "#tdDeal.ch-hit John Smith · 2022 Hyundai Sa 228x20",
-              "#tdJacket.rp-filter__control.ch-hit 4 of 15 63x20"
-            ],
+            "tinyTargets": [],
             "clipped": [],
             "overlaps": [],
             "sheetFit": [],
             "lowContrast": [
-              "#tdNext.rp-primary Start trade evaluation | #ffffff on #ff5c15 (gradient, worst under the text) | 3.09:1, needs 4.5 | 15px bold"
+              "#tdDone.rp-primary Done | #ffffff on #ff4426 (gradient, worst under the text) | 3.44:1, needs 4.5 | 15px bold"
             ],
             "holes": [],
             "dupIds": [],
@@ -7035,10 +6820,10 @@
           "issues": []
         },
         {
-          "step": 21,
+          "step": 16,
           "key": "license-exception",
           "screen": "License needs attention",
-          "screenshot": "current/07-test-drive/21-license-exception.png",
+          "screenshot": "current/07-test-drive/16-license-exception.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Tap Complete license",
           "next": "license-scan-mode",
@@ -7076,10 +6861,10 @@
           "issues": []
         },
         {
-          "step": 22,
+          "step": 17,
           "key": "license-scan-mode",
           "screen": "Scan license — opened from the test drive",
-          "screenshot": "current/07-test-drive/22-license-scan-mode.png",
+          "screenshot": "current/07-test-drive/17-license-scan-mode.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Capture both sides of the card",
           "next": "license-mismatch",
@@ -7113,10 +6898,10 @@
           "issues": []
         },
         {
-          "step": 23,
+          "step": 18,
           "key": "license-mismatch",
           "screen": "Verify — the card reads a different name",
-          "screenshot": "current/07-test-drive/23-license-mismatch.png",
+          "screenshot": "current/07-test-drive/18-license-mismatch.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Save — refused; the test drive stays on the exception",
           "next": null,
@@ -7151,10 +6936,10 @@
           "issues": []
         },
         {
-          "step": 24,
+          "step": 19,
           "key": "license-expired",
           "screen": "License needs attention — expired, with its date",
-          "screenshot": "current/07-test-drive/24-license-expired.png",
+          "screenshot": "current/07-test-drive/19-license-expired.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Tap Complete license",
           "next": "license-scan-mode",
@@ -7200,10 +6985,10 @@
           ]
         },
         {
-          "step": 25,
+          "step": 20,
           "key": "license-front-only",
           "screen": "License needs attention — review pending",
-          "screenshot": "current/07-test-drive/25-license-front-only.png",
+          "screenshot": "current/07-test-drive/20-license-front-only.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Tap Complete license",
           "next": "license-scan-mode",
@@ -7237,14 +7022,14 @@
             "height": 844,
             "pageHeight": 851
           },
-          "scrollShot": "current/07-test-drive/25-license-front-only.scroll.png",
+          "scrollShot": "current/07-test-drive/20-license-front-only.scroll.png",
           "issues": []
         },
         {
-          "step": 26,
+          "step": 21,
           "key": "license-no-expiry",
           "screen": "License needs attention — no expiration date",
-          "screenshot": "current/07-test-drive/26-license-no-expiry.png",
+          "screenshot": "current/07-test-drive/21-license-no-expiry.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Tap Complete license",
           "next": "license-scan-mode",
@@ -7282,10 +7067,10 @@
           "issues": []
         },
         {
-          "step": 27,
+          "step": 22,
           "key": "driver-upload-identified",
           "screen": "Customer identified — Add as driver",
-          "screenshot": "current/07-test-drive/27-driver-upload-identified.png",
+          "screenshot": "current/07-test-drive/22-driver-upload-identified.png",
           "hash": "#/visit",
           "action": "Tap Add as driver",
           "next": "driver-upload-attached",
@@ -7319,10 +7104,10 @@
           "issues": []
         },
         {
-          "step": 28,
+          "step": 23,
           "key": "driver-upload-attached",
           "screen": "Ready — the uploaded driver attached",
-          "screenshot": "current/07-test-drive/28-driver-upload-attached.png",
+          "screenshot": "current/07-test-drive/23-driver-upload-attached.png",
           "hash": "#/testdrive/d-demo1",
           "action": "Tap Add driver, then Scan physical license",
           "next": "driver-scan-door",
@@ -7359,14 +7144,14 @@
             "height": 844,
             "pageHeight": 1016
           },
-          "scrollShot": "current/07-test-drive/28-driver-upload-attached.scroll.png",
+          "scrollShot": "current/07-test-drive/23-driver-upload-attached.scroll.png",
           "issues": []
         },
         {
-          "step": 29,
+          "step": 24,
           "key": "driver-scan-door",
           "screen": "Scan physical license — the resolver's own scanner",
-          "screenshot": "current/07-test-drive/29-driver-scan-door.png",
+          "screenshot": "current/07-test-drive/24-driver-scan-door.png",
           "hash": "#/visit",
           "action": "Close — back to the test drive",
           "next": null,
@@ -7400,10 +7185,10 @@
           "issues": []
         },
         {
-          "step": 30,
+          "step": 25,
           "key": "driver-send-link",
           "screen": "Send secure upload link — the resolver's own send sheet",
-          "screenshot": "current/07-test-drive/30-driver-send-link.png",
+          "screenshot": "current/07-test-drive/25-driver-send-link.png",
           "hash": "#/visit",
           "action": "Send — the customer uploads from their phone",
           "next": "test-drive/driver-upload-identified",
@@ -7458,8 +7243,8 @@
         "from": "vehicles/next-steps",
         "action": "Tap Trade Appraisal"
       },
-      "capturedAt": "2026-11-30T01:52:12.477Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:50:21.364Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -8093,7 +7878,7 @@
           "key": "appraisal-empty",
           "screen": "The appraisal form before anyone has typed",
           "screenshot": "current/08-trade-in/14-appraisal-empty.png",
-          "hash": "#/trade/d-ejtjoib",
+          "hash": "#/trade/d-uu6zsyw",
           "action": "Type the vehicle, the VIN, the mileage and the payoff",
           "next": "appraisal-typed",
           "branches": [],
@@ -8134,7 +7919,7 @@
           "key": "appraisal-typed",
           "screen": "The appraisal form filled in, not yet evaluated",
           "screenshot": "current/08-trade-in/15-appraisal-typed.png",
-          "hash": "#/trade/d-ejtjoib",
+          "hash": "#/trade/d-uu6zsyw",
           "action": "Tap Run evaluation",
           "next": "appraisal-run",
           "branches": [],
@@ -8174,7 +7959,7 @@
           "key": "appraisal-run",
           "screen": "Trade value — the fresh trade evaluated",
           "screenshot": "current/08-trade-in/16-appraisal-run.png",
-          "hash": "#/trade/d-ejtjoib",
+          "hash": "#/trade/d-uu6zsyw",
           "action": "Tap Review ownership",
           "next": "ownership-roots",
           "branches": [],
@@ -8413,8 +8198,8 @@
         "from": "home/deals-queue",
         "action": "Tap the deal card (Continue)"
       },
-      "capturedAt": "2026-11-30T01:52:50.922Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:50:59.136Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -9713,7 +9498,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 4390
+            "pageHeight": 4471
           },
           "scrollShot": "current/09-desking/29-desk-no-vehicle.scroll.png",
           "issues": []
@@ -10411,15 +10196,7 @@
             "pageHeight": 1291
           },
           "scrollShot": "current/09-desking/45-lease-chose.scroll.png",
-          "issues": [
-            {
-              "id": "RP-UI-106",
-              "severity": "Minor",
-              "issue": "The lease's choice notice says \"$3,000 down\" where every other lease line says \"due at signing\".",
-              "observation": "\"Customer chose 39 months · $3,000 down · $292.56 / mo\" sits above a hero that reads \"$3,000 + $1,323.25 tax due at signing\". The notice uses the loan's word on a lease whose tax is paid at signing (with the tax in the lease it already says \"at signing\"). Older than the lease grid: the one-figure lease choice read \"$1,000 down\" too.",
-              "area": "app.js deskChoiceLine"
-            }
-          ]
+          "issues": []
         },
         {
           "step": 46,
@@ -10479,7 +10256,7 @@
             ],
             "clipped": [],
             "overlaps": [
-              ".rp-section Finance · 3.5% APR through N <> #dkSheetTitle.rp-sheet__title Change terms",
+              ".rp-section Finance · 3.5% APR through D <> #dkSheetTitle.rp-sheet__title Change terms",
               " Cash down <> .rp-sheet__sub John Smith · 2022 Hyundai Sa",
               " 48 mo <> .rp-sheet__sub John Smith · 2022 Hyundai Sa",
               " 60 mo <> .rp-sheet__sub John Smith · 2022 Hyundai Sa",
@@ -10736,8 +10513,8 @@
         "from": "desking/work-chose",
         "action": "Tap Submit for Team Lead approval; the Team Lead approves; then Continue"
       },
-      "capturedAt": "2026-11-30T01:55:16.179Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:52:56.250Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -11266,8 +11043,8 @@
         "from": "agreement/agreement-signed",
         "action": "Tap Continue"
       },
-      "capturedAt": "2026-11-30T01:55:46.525Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:53:35.389Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -12226,8 +12003,8 @@
         "from": "credit/joint-remote",
         "action": "Tap the Buyers row"
       },
-      "capturedAt": "2026-11-30T01:56:31.145Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:54:28.393Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -13075,8 +12852,8 @@
         "from": "finance-menu/options",
         "action": "Tap Present each product"
       },
-      "capturedAt": "2026-11-30T01:56:56.097Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:54:59.133Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -13169,10 +12946,10 @@
             "overlaps": [
               "#mpMileCopy.rp-card__line At 12,000 miles a year, the  <> .rp-gatenote Now presenting 2 of 6 · Vehi",
               "#mpMileCopy.rp-card__line At 12,000 miles a year, the  <> #mpNext.rp-primary Next: Maintenance",
-              " 7 years or 100,000 miles <>  November 2033",
+              " 7 years or 100,000 miles <>  December 2033",
               " 7 years or 100,000 miles <> .rp-gatenote Now presenting 2 of 6 · Vehi",
               " 7 years or 100,000 miles <> #mpNext.rp-primary Next: Maintenance",
-              " November 2033 <> #mpNext.rp-primary Next: Maintenance",
+              " December 2033 <> #mpNext.rp-primary Next: Maintenance",
               "#mpBudget.rp-button-navy Budget impact <> #mpNext.rp-primary Next: Maintenance"
             ],
             "sheetFit": [],
@@ -13231,10 +13008,10 @@
             "overlaps": [
               "#mpMileCopy.rp-card__line At 25,000 miles a year, the  <> .rp-gatenote Now presenting 2 of 6 · Vehi",
               "#mpMileCopy.rp-card__line At 25,000 miles a year, the  <> #mpNext.rp-primary Next: Maintenance",
-              " 7 years or 100,000 miles <>  November 2030",
+              " 7 years or 100,000 miles <>  December 2030",
               " 7 years or 100,000 miles <> .rp-gatenote Now presenting 2 of 6 · Vehi",
               " 7 years or 100,000 miles <> #mpNext.rp-primary Next: Maintenance",
-              " November 2030 <> #mpNext.rp-primary Next: Maintenance",
+              " December 2030 <> #mpNext.rp-primary Next: Maintenance",
               "#mpBudget.rp-button-navy Budget impact <> #mpNext.rp-primary Next: Maintenance"
             ],
             "sheetFit": [],
@@ -13864,8 +13641,8 @@
         "from": "credit/approved-agreed-rate",
         "action": "Continue → Manager sign-off"
       },
-      "capturedAt": "2026-11-30T01:57:15.452Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:55:19.163Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -15072,8 +14849,8 @@
         "from": "desking/pencil-finance",
         "action": "Tap the Jacket chip"
       },
-      "capturedAt": "2026-11-30T01:58:00.842Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:56:05.149Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -15946,7 +15723,7 @@
             "overlaps": [
               ".rp-ready__note 3 items need the customer. T <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-bucket__title Waiting on customer <>  Link sent",
-              ".rp-bucket__badge 3 needed <>  Nov 29, 8:58 PM",
+              ".rp-bucket__badge 3 needed <>  Dec 4, 11:56 AM",
               ".rp-doc__why John Smith: both sides neede <>  Customer opened",
               ".rp-doc__state Needed <>  Waiting",
               ".rp-doc__name Auto Insurance Card (Binder) <>  Documents uploaded",
@@ -16117,8 +15894,8 @@
         "from": "deal-jacket/jacket-overview",
         "action": "Tap Request N documents"
       },
-      "capturedAt": "2026-11-30T01:58:49.654Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:56:50.975Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -16340,8 +16117,8 @@
               ".rp-doc__name Driver's License <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-doc__why John Smith: both sides neede <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-doc__name Auto Insurance Card (Binder) <>  Link sent",
-              ".rp-doc__name Auto Insurance Card (Binder) <>  Nov 29, 8:58 PM",
-              ".rp-doc__state Requested <>  Nov 29, 8:58 PM",
+              ".rp-doc__name Auto Insurance Card (Binder) <>  Dec 4, 11:56 AM",
+              ".rp-doc__state Requested <>  Dec 4, 11:56 AM",
               ".rp-doc__name Proof of Income (Paystub) <>  Customer opened",
               ".rp-doc__state Requested <>  Waiting",
               "#jkRequest.rp-primary Resend the text to John (3) <> .rp-count The customer's phone is play"
@@ -16477,7 +16254,7 @@
             "overlaps": [
               ".rp-ready__note 2 items need the customer. T <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-bucket__title Waiting on customer <>  Link sent",
-              ".rp-bucket__badge 2 needed <>  Nov 29, 8:58 PM",
+              ".rp-bucket__badge 2 needed <>  Dec 4, 11:56 AM",
               ".rp-doc__why John Smith: both sides neede <>  Customer opened",
               ".rp-doc__state Requested <>  Opened",
               ".rp-doc__name Proof of Income (Paystub) <>  Documents uploaded",
@@ -16514,8 +16291,8 @@
         "from": "document-request/request-tracking",
         "action": "Open the customer's phone"
       },
-      "capturedAt": "2026-11-30T01:59:04.837Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:57:04.188Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -17368,8 +17145,8 @@
         "from": "deal-jacket/jacket-overview",
         "action": "Tap Capture all here instead"
       },
-      "capturedAt": "2026-11-30T01:59:35.979Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:57:32.447Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -18127,8 +17904,8 @@
         "from": "deal-jacket/completed-bucket",
         "action": "Tap a received customer document, then View"
       },
-      "capturedAt": "2026-11-30T02:00:04.584Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:57:58.772Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -18557,8 +18334,8 @@
         "from": "finance-menu/final-review",
         "action": "Tap Open on Print center"
       },
-      "capturedAt": "2026-11-30T02:00:36.148Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:58:29.257Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
@@ -19391,7 +19168,7 @@
           "size": {
             "width": 390,
             "height": 844,
-            "pageHeight": 4390
+            "pageHeight": 4471
           },
           "scrollShot": "current/20-print-center/19-documents-open-vehicle-gone.scroll.png",
           "issues": []
@@ -19407,8 +19184,8 @@
         "from": "home/more-sheet",
         "action": "Tap Tester switches"
       },
-      "capturedAt": "2026-11-30T02:01:12.913Z",
-      "appCommit": "614dde25530bd0a789e8534492f63fb9c33499fd",
+      "capturedAt": "2026-12-04T16:59:02.165Z",
+      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
       "screens": [
         {
           "step": 1,
