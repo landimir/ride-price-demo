@@ -1,8 +1,8 @@
 {
   "library": "Ride Price Mobile UI Library",
   "viewport": "390x844",
-  "capturedAt": "2026-12-04T16:43:26.122Z",
-  "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+  "capturedAt": "2026-12-05T04:05:41.155Z",
+  "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
   "flows": [
     {
       "id": "home",
@@ -10,8 +10,8 @@
       "title": "Home — Active Floor & Navigation",
       "description": "The portal opens on the queue, rebuilt to the owner's home v3 package (2026-08-28). Showroom visits are their own section — an active visit is not a deal stage — and a visit with no vehicle yet shows only the name and arrival time, never a placeholder (the owner's standing rule, reasserted on the v3 reference). Stage vocabulary is three everywhere: DESKING, F&I, DONE. The Advisor reads My deals with a Next line per row; the Team Lead reads Active floor with All / Desking / F&I chips and a manager-only date control that governs the funded history, never the live floor. Both roles keep the four identifiers on every deal row — name, VIN, stock, stage. There is no login: the role sheet stands in for authentication, and it opens only in Customer Onboarding (owner ruling B, 2026-09-18) — Home's top bar carries no role control.",
       "entry": null,
-      "capturedAt": "2026-12-04T16:43:26.190Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:05:41.206Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -844,7 +844,7 @@
             "overlaps": [
               ".rp-badge Discovery <> .rp-card__name Cheri Bridwell",
               ".rp-card__meta.dq-advisor Not assigned <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
-              ".rp-card__next Next: Discovery Interview In <> .rp-sheet__sub Arrived 11:44 · Discovery · ",
+              ".rp-card__next Next: Discovery Interview In <> .rp-sheet__sub Arrived 23:06 · Discovery · ",
               ".rp-badge Desking <> .rp-card__name John Smith",
               ".rp-badge Desking <> #dqVisitOpen.rp-primary Open deal",
               ".rp-card__name John Smith <> #dqVisitOpen.rp-primary Open deal",
@@ -998,7 +998,7 @@
               ".rp-badge Desking <> .rp-card__name John Smith",
               ".rp-card__meta.dq-ids VIN 5NMS4DAL4NH457995 · STK  <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
               ".rp-card__next Next: Game Plan With the Tea <> #dqSheetTitle.rp-sheet__title Cheri Bridwell",
-              ".rp-card__next Next: Game Plan With the Tea <> .rp-sheet__sub Arrived 11:44 · Discovery",
+              ".rp-card__next Next: Game Plan With the Tea <> .rp-sheet__sub Arrived 23:06 · Discovery",
               ".rp-tab.rp-tab--active Deals <> #dqVisitEnd.rp-link.ch-hit Left the showroom",
               ".rp-tab Inventory <> #dqVisitEnd.rp-link.ch-hit Left the showroom",
               ".rp-tab Customers <> #dqVisitEnd.rp-link.ch-hit Left the showroom"
@@ -1467,8 +1467,8 @@
         "from": "home/deals-queue",
         "action": "Tap New visit"
       },
-      "capturedAt": "2026-12-04T16:44:43.297Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:07:22.751Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -2685,8 +2685,8 @@
         "from": "onboarding/resolver-idle",
         "action": "Tap Scan physical license"
       },
-      "capturedAt": "2026-12-04T16:45:38.536Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:08:19.609Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -3800,10 +3800,10 @@
               " Address <> .rp-sheet__sub Enter the six-digit code sen",
               " 4102 Bell Blvd, Bayside, NY  <> #scSheetTitle.rp-sheet__title Verify the phone number",
               " 4102 Bell Blvd, Bayside, NY  <> .rp-sheet__sub Enter the six-digit code sen",
-              ".rp-kv__head Registration address <> .rp-code__box 3",
+              ".rp-kv__head Registration address <> .rp-code__box 4",
               ".rp-kv__head Registration address <> .rp-code__box 6",
-              ".rp-kv__head Registration address <> .rp-code__box 9",
-              ".rp-kv__head Registration address <> .rp-code__box 3"
+              ".rp-kv__head Registration address <> .rp-code__box 7",
+              ".rp-kv__head Registration address <> .rp-code__box 2"
             ],
             "sheetFit": [],
             "lowContrast": [
@@ -4183,8 +4183,8 @@
         "from": "home/more-sheet",
         "action": "Training documents"
       },
-      "capturedAt": "2026-12-04T16:48:31.712Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:11:14.389Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -4703,15 +4703,15 @@
         "from": "onboarding/customer-found",
         "action": "Confirm address & start visit"
       },
-      "capturedAt": "2026-12-04T16:48:45.255Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:11:27.969Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
           "key": "stage-intro",
           "screen": "Stage 1 — the sample slide",
           "screenshot": "current/05-discovery/01-stage-intro.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "stage-question",
           "branches": [
@@ -4771,7 +4771,7 @@
           "key": "stage-question",
           "screen": "Current vehicle — the sample reply as chips",
           "screenshot": "current/05-discovery/02-stage-question.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap the Sunroof chip",
           "next": "stage-chip-toggled",
           "branches": [],
@@ -4814,7 +4814,7 @@
           "key": "stage-chip-toggled",
           "screen": "Current vehicle — a chip turned on",
           "screenshot": "current/05-discovery/03-stage-chip-toggled.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "stage-skip",
           "branches": [],
@@ -4857,7 +4857,7 @@
           "key": "stage-skip",
           "screen": "Size & space — Skip this topic",
           "screenshot": "current/05-discovery/04-stage-skip.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap Skip this topic",
           "next": "stage-seating",
           "branches": [],
@@ -4898,7 +4898,7 @@
           "key": "stage-seating",
           "screen": "Seating & family",
           "screenshot": "current/05-discovery/05-stage-seating.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "stage-drivetrain",
           "branches": [],
@@ -4941,7 +4941,7 @@
           "key": "stage-drivetrain",
           "screen": "Drivetrain",
           "screenshot": "current/05-discovery/06-stage-drivetrain.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "stage-lane-support",
           "branches": [],
@@ -4980,7 +4980,7 @@
           "key": "stage-lane-support",
           "screen": "Lane support — the shared stage",
           "screenshot": "current/05-discovery/07-stage-lane-support.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "stage-reverse-safety",
           "branches": [],
@@ -5020,7 +5020,7 @@
           "key": "stage-reverse-safety",
           "screen": "Reverse safety — the shared stage, the other way",
           "screenshot": "current/05-discovery/08-stage-reverse-safety.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "profile",
           "branches": [],
@@ -5060,7 +5060,7 @@
           "key": "profile",
           "screen": "The profile — the hand-off",
           "screenshot": "current/05-discovery/09-profile.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Reload the page",
           "next": "profile-reload",
           "branches": [
@@ -5106,7 +5106,7 @@
           "key": "profile-reload",
           "screen": "The profile after a reload",
           "screenshot": "current/05-discovery/10-profile-reload.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ×",
           "next": "profile-change",
           "branches": [],
@@ -5143,7 +5143,7 @@
           "key": "profile-change",
           "screen": "× on the profile — back to the first question",
           "screenshot": "current/05-discovery/11-profile-change.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓ through every topic",
           "next": "profile-again",
           "branches": [],
@@ -5186,7 +5186,7 @@
           "key": "profile-again",
           "screen": "Confirmed through — the profile again",
           "screenshot": "current/05-discovery/12-profile-again.png",
-          "hash": "#/discovery/d-kkevjgg",
+          "hash": "#/discovery/d-lwnle18",
           "action": "Tap ✓",
           "next": "vehicles/inventory-from-discovery",
           "branches": [],
@@ -5311,8 +5311,8 @@
         "from": "discovery/profile",
         "action": "Tap ✓ on the profile"
       },
-      "capturedAt": "2026-12-04T16:49:07.698Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:11:47.467Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -6130,8 +6130,8 @@
         "from": "vehicles/next-steps",
         "action": "Tap Test Drive"
       },
-      "capturedAt": "2026-12-04T17:21:49.205Z",
-      "appCommit": "8f5c8670cc46b30010ce675f521bbd751345869e",
+      "capturedAt": "2026-12-05T04:12:14.842Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -7243,8 +7243,8 @@
         "from": "vehicles/next-steps",
         "action": "Tap Trade Appraisal"
       },
-      "capturedAt": "2026-12-04T16:50:21.364Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:12:52.501Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -7878,7 +7878,7 @@
           "key": "appraisal-empty",
           "screen": "The appraisal form before anyone has typed",
           "screenshot": "current/08-trade-in/14-appraisal-empty.png",
-          "hash": "#/trade/d-uu6zsyw",
+          "hash": "#/trade/d-jib15n4",
           "action": "Type the vehicle, the VIN, the mileage and the payoff",
           "next": "appraisal-typed",
           "branches": [],
@@ -7919,7 +7919,7 @@
           "key": "appraisal-typed",
           "screen": "The appraisal form filled in, not yet evaluated",
           "screenshot": "current/08-trade-in/15-appraisal-typed.png",
-          "hash": "#/trade/d-uu6zsyw",
+          "hash": "#/trade/d-jib15n4",
           "action": "Tap Run evaluation",
           "next": "appraisal-run",
           "branches": [],
@@ -7959,7 +7959,7 @@
           "key": "appraisal-run",
           "screen": "Trade value — the fresh trade evaluated",
           "screenshot": "current/08-trade-in/16-appraisal-run.png",
-          "hash": "#/trade/d-uu6zsyw",
+          "hash": "#/trade/d-jib15n4",
           "action": "Tap Review ownership",
           "next": "ownership-roots",
           "branches": [],
@@ -8198,8 +8198,8 @@
         "from": "home/deals-queue",
         "action": "Tap the deal card (Continue)"
       },
-      "capturedAt": "2026-12-04T16:50:59.136Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:13:28.526Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -10513,8 +10513,8 @@
         "from": "desking/work-chose",
         "action": "Tap Submit for Team Lead approval; the Team Lead approves; then Continue"
       },
-      "capturedAt": "2026-12-04T16:52:56.250Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:15:10.980Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -11043,8 +11043,8 @@
         "from": "agreement/agreement-signed",
         "action": "Tap Continue"
       },
-      "capturedAt": "2026-12-04T16:53:35.389Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:15:39.434Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -12003,8 +12003,8 @@
         "from": "credit/joint-remote",
         "action": "Tap the Buyers row"
       },
-      "capturedAt": "2026-12-04T16:54:28.393Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:16:21.921Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -12852,8 +12852,8 @@
         "from": "finance-menu/options",
         "action": "Tap Present each product"
       },
-      "capturedAt": "2026-12-04T16:54:59.133Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:16:45.893Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -13641,8 +13641,8 @@
         "from": "credit/approved-agreed-rate",
         "action": "Continue → Manager sign-off"
       },
-      "capturedAt": "2026-12-04T16:55:19.163Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:17:04.031Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -14849,8 +14849,8 @@
         "from": "desking/pencil-finance",
         "action": "Tap the Jacket chip"
       },
-      "capturedAt": "2026-12-04T16:56:05.149Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:17:47.772Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -15723,7 +15723,7 @@
             "overlaps": [
               ".rp-ready__note 3 items need the customer. T <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-bucket__title Waiting on customer <>  Link sent",
-              ".rp-bucket__badge 3 needed <>  Dec 4, 11:56 AM",
+              ".rp-bucket__badge 3 needed <>  Dec 4, 11:18 PM",
               ".rp-doc__why John Smith: both sides neede <>  Customer opened",
               ".rp-doc__state Needed <>  Waiting",
               ".rp-doc__name Auto Insurance Card (Binder) <>  Documents uploaded",
@@ -15894,8 +15894,8 @@
         "from": "deal-jacket/jacket-overview",
         "action": "Tap Request N documents"
       },
-      "capturedAt": "2026-12-04T16:56:50.975Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:18:41.437Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -16117,8 +16117,8 @@
               ".rp-doc__name Driver's License <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-doc__why John Smith: both sides neede <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-doc__name Auto Insurance Card (Binder) <>  Link sent",
-              ".rp-doc__name Auto Insurance Card (Binder) <>  Dec 4, 11:56 AM",
-              ".rp-doc__state Requested <>  Dec 4, 11:56 AM",
+              ".rp-doc__name Auto Insurance Card (Binder) <>  Dec 4, 11:18 PM",
+              ".rp-doc__state Requested <>  Dec 4, 11:18 PM",
               ".rp-doc__name Proof of Income (Paystub) <>  Customer opened",
               ".rp-doc__state Requested <>  Waiting",
               "#jkRequest.rp-primary Resend the text to John (3) <> .rp-count The customer's phone is play"
@@ -16254,7 +16254,7 @@
             "overlaps": [
               ".rp-ready__note 2 items need the customer. T <> #jkSheetTitle.rp-sheet__title Customer request",
               ".rp-bucket__title Waiting on customer <>  Link sent",
-              ".rp-bucket__badge 2 needed <>  Dec 4, 11:56 AM",
+              ".rp-bucket__badge 2 needed <>  Dec 4, 11:18 PM",
               ".rp-doc__why John Smith: both sides neede <>  Customer opened",
               ".rp-doc__state Requested <>  Opened",
               ".rp-doc__name Proof of Income (Paystub) <>  Documents uploaded",
@@ -16291,8 +16291,8 @@
         "from": "document-request/request-tracking",
         "action": "Open the customer's phone"
       },
-      "capturedAt": "2026-12-04T16:57:04.188Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:18:56.380Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -17145,8 +17145,8 @@
         "from": "deal-jacket/jacket-overview",
         "action": "Tap Capture all here instead"
       },
-      "capturedAt": "2026-12-04T16:57:32.447Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:19:24.965Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -17904,8 +17904,8 @@
         "from": "deal-jacket/completed-bucket",
         "action": "Tap a received customer document, then View"
       },
-      "capturedAt": "2026-12-04T16:57:58.772Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:19:53.648Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -18334,8 +18334,8 @@
         "from": "finance-menu/final-review",
         "action": "Tap Open on Print center"
       },
-      "capturedAt": "2026-12-04T16:58:29.257Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:20:27.371Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,
@@ -19184,8 +19184,8 @@
         "from": "home/more-sheet",
         "action": "Tap Tester switches"
       },
-      "capturedAt": "2026-12-04T16:59:02.165Z",
-      "appCommit": "ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4",
+      "capturedAt": "2026-12-05T04:21:21.001Z",
+      "appCommit": "60be894ad8c4647dc1c1e0cdaee38c14122406b9",
       "screens": [
         {
           "step": 1,

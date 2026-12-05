@@ -1,8 +1,8 @@
 # Ride Price Mobile UI Library
 
-Version: v054
-Captured: 2026-12-04T16:43:26.122Z
-App commit: ad372e1380dc30d1a3b2ba01a51d9cf3eb49fea4
+Version: v055
+Captured: 2026-12-05T04:05:41.155Z
+App commit: 60be894ad8c4647dc1c1e0cdaee38c14122406b9
 Viewport: 390 × 844 (long screens captured full-length)
 
 Flows discovered: 21
