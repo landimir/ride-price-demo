@@ -2295,3 +2295,6 @@ body:not([data-canvas="kit"]) { font-family: var(--app-font); font-feature-setti
    screen, out of reach. As the scanner's sheets do, a Finance Menu sheet stops 24px short of the phone and scrolls
    inside it. */
 #fmSheet { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+
+.rp-later { animation: rp-later 0s 3s; }
+@keyframes rp-later { from { --rp-later: 0; } to { --rp-later: 1; } }
