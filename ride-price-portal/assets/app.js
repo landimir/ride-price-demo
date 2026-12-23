@@ -1534,6 +1534,7 @@ function openBuyersSheet(dealId) {
   /* one body-level sheet, usable over any screen the Buyer chip lives on.
      The Escape listener and the hashchange teardown follow the jacket's
      discipline: a listener must never outlive the surface it serves. */
+  const opener = document.activeElement;
   const old = $("#byScrim"); if (old) old.remove();
   const scrim = document.createElement("div");
   scrim.className = "m-scrim show"; scrim.id = "byScrim";
@@ -1547,10 +1548,18 @@ function openBuyersSheet(dealId) {
     window.removeEventListener("hashchange", teardown);
     scrim.remove();
   }
-  function close() { teardown(); }
+  function close() {
+    teardown();
+    const buyersControls = `[data-buyers="${CSS.escape(deal.id)}"], [data-buyers-open]`;
+    const openerStillThere = opener instanceof HTMLElement && opener.isConnected && opener.matches(buyersControls);
+    const focusBack = openerStillThere ? opener : document.querySelector(buyersControls);
+    if (focusBack instanceof HTMLElement) focusBack.focus();
+  }
   document.addEventListener("keydown", onKey, true);
   window.addEventListener("hashchange", teardown);
-  scrim.onclick = (e) => { if (e.target === scrim) close(); };
+  scrim.onclick = (e) => { if (e.target === scrim || (e.target instanceof Element && e.target.closest("[data-sheet-close]"))) close(); };
+  /** @param {string} title */
+  const head = (title, link = "") => `<div class="by2-head"><h2>${title}</h2>${link}<button type="button" class="rp-sheet__close" data-sheet-close aria-label="Close">${rpGlyph("close")}</button></div>`;
 
   const initials = (c) => esc(((c.first || " ")[0] + (c.last || " ")[0]).toUpperCase());
   const digits = (v) => String(v || "").replace(/\D/g, "");
@@ -1570,7 +1579,7 @@ function openBuyersSheet(dealId) {
 
     if (state === "actions" && cb) {
       sheet.innerHTML = `<div class="m-handle"></div>
-        <div class="by2-head"><h2>${esc(cb.first + " " + cb.last)}</h2></div>
+        ${head(`${esc(cb.first + " " + cb.last)}`)}
         <p class="by2-sub">Co-buyer on this deal</p>
         <div class="by2-actions">
           <button type="button" class="by2-actionbtn" id="byView">View customer profile</button>
@@ -1590,7 +1599,7 @@ function openBuyersSheet(dealId) {
       const mustAsk = creditActivity(deal) && !isTeamLead();
       const req = deal.coBuyerRemoveRequest;
       sheet.innerHTML = `<div class="m-handle"></div>
-        <div class="by2-head"><h2>Remove ${esc(cb.first)} from this deal?</h2></div>
+        ${head(`Remove ${esc(cb.first)} from this deal?`)}
         <p class="by2-sub">${consequences.length
           ? (mustAsk ? `${esc(cb.first)} is on a submitted joint application — a Team Lead must approve this`
             : `Team Lead action${req ? ` · requested by the ${esc(req.byRole === "teamlead" ? "Team Lead" : "advisor")}` : ""}`)
@@ -1629,7 +1638,7 @@ function openBuyersSheet(dealId) {
       const ackWarn = deal.menu.ackSigned
         ? `<p class="by2-ackwarn">The benefits acknowledgement was signed with the buyers in their current positions. Changing roles clears it — <strong>the client must sign it again</strong>.</p>` : "";
       sheet.innerHTML = `<div class="m-handle"></div>
-        <div class="by2-head"><h2>Change buyer roles?</h2></div>
+        ${head(`Change buyer roles?`)}
         <p class="by2-sub">Team Lead action</p>
         <div class="by2-confirmcard"><strong>Make ${esc(cb.first + " " + cb.last)} the primary buyer</strong>
           <p>${esc(c.first + " " + c.last)} will become the co-buyer.<br>
@@ -1653,7 +1662,7 @@ function openBuyersSheet(dealId) {
 
     if (state === "add" && !cb) {
       sheet.innerHTML = `<div class="m-handle"></div>
-        <div class="by2-head"><h2>Add co-buyer</h2></div>
+        ${head(`Add co-buyer`)}
         <p class="by2-sub">Find or identify the customer. Ride Price checks duplicates before attaching.</p>
         <input type="search" class="by2-search" id="byQ" placeholder="Name, phone, or license #" aria-label="Search customers">
         <div id="byHits"></div>
@@ -1721,8 +1730,7 @@ function openBuyersSheet(dealId) {
 
     /* ---- the list ---- */
     sheet.innerHTML = `<div class="m-handle"></div>
-      <div class="by2-head"><h2>Buyers on this deal</h2>
-        ${cb && isTeamLead() ? `<button type="button" class="by2-roleslink" id="byRoles">Change roles</button>` : ""}</div>
+      ${head("Buyers on this deal", cb && isTeamLead() ? `<button type="button" class="by2-roleslink" id="byRoles">Change roles</button>` : "")}
       <p class="by2-sub">One primary buyer. Add a co-buyer only when the deal needs one.</p>
       <div class="by2-seclab">Primary buyer</div>
       ${row(c, "Primary", false, `id="byPrimary"`)}

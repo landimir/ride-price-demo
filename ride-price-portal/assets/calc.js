@@ -344,5 +344,5 @@ const RIDE_PRICE_CALC = (function () {
     return { labor: R.labor, parts: R.parts, systems: R.systems.slice(), days: tier.days, miles: tier.miles };
   }
 
-  return { nyHolidays, cancelDeadline, nyUsedWarranty, creditTier, accessoriesTotal, productsTotal, productById, totalTaxRate, taxPct, totalFees, docFee, taxBreakdown, taxableBase, finance, lease, cash, onePay, calc, menuColumn, money, money0, round2, amortize };
+  return { nyHolidays, cancelDeadline, nyUsedWarranty, creditTier, accessoriesTotal, productsTotal, productById, totalTaxRate, taxPct, totalFees, taxBreakdown, taxableBase, finance, lease, cash, onePay, calc, menuColumn, money, money0, round2, amortize };
 })();

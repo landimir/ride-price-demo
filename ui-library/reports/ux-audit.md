@@ -1,6 +1,6 @@
-# Ride Price Mobile UI — UX Audit (v057)
+# Ride Price Mobile UI — UX Audit (v058)
 
-Captured 2026-12-07T13:33:49.277Z · viewport 390×844 · app b4a13dff1324875846dba7965895c929e0cd600a
+Captured 2026-12-23T03:01:38.347Z · viewport 390×844 · app 91ed0547fa0354ce548413b6538454e8446f5346
 
 | Severity | Count |
 |---|---|
@@ -197,8 +197,8 @@ _None recorded._
 ### RP-UI-081 — Buyers on the Deal (Co-Buyer) · Back on the deal — the new co-buyer attached, the sheet reopened
 
 - **Screenshot:** `current/12-buyers-and-co-buyer/11-created-receipt.png`
-- **Issue:** The buyers sheet here opens with "One primary buyer. Add a co-buyer only when the deal needs one.", and is drawn in an older design: uppercase labels, bordered cards, a purple "Primary" pill and no close. The same sheet elsewhere in the flow is the kit's, with neither.
-- **Observation:** One sheet, two designs in one flow, and the older one has no way to close. The receipt should be the kit sheet showing the new co-buyer's row. Found by the v043 audit.
+- **Issue:** The buyers sheet here opens with "One primary buyer. Add a co-buyer only when the deal needs one.", and is drawn in an older design: uppercase labels, bordered cards and a purple "Primary" pill. The same sheet elsewhere in the flow is the kit's, with neither.
+- **Observation:** One sheet, two designs in one flow. The older one had no way to close until v058 (#359). The receipt should be the kit sheet showing the new co-buyer's row. Found by the v043 audit.
 - **Suggested area to investigate:** app.js — the buyers sheet reopened after a co-buyer is created by hand
 
 ### RP-UI-082 — Finance Menu — Sign-Off Gate and Four Stages · Custom package — figure withheld

@@ -305,8 +305,8 @@
     "flow": "Buyers on the Deal (Co-Buyer)",
     "screen": "Back on the deal — the new co-buyer attached, the sheet reopened",
     "screenshot": "current/12-buyers-and-co-buyer/11-created-receipt.png",
-    "issue": "The buyers sheet here opens with \"One primary buyer. Add a co-buyer only when the deal needs one.\", and is drawn in an older design: uppercase labels, bordered cards, a purple \"Primary\" pill and no close. The same sheet elsewhere in the flow is the kit's, with neither.",
-    "observation": "One sheet, two designs in one flow, and the older one has no way to close. The receipt should be the kit sheet showing the new co-buyer's row. Found by the v043 audit.",
+    "issue": "The buyers sheet here opens with \"One primary buyer. Add a co-buyer only when the deal needs one.\", and is drawn in an older design: uppercase labels, bordered cards and a purple \"Primary\" pill. The same sheet elsewhere in the flow is the kit's, with neither.",
+    "observation": "One sheet, two designs in one flow. The older one had no way to close until v058 (#359). The receipt should be the kit sheet showing the new co-buyer's row. Found by the v043 audit.",
     "area": "app.js — the buyers sheet reopened after a co-buyer is created by hand"
   },
   {

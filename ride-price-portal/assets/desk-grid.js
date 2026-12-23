@@ -117,5 +117,5 @@ const RIDE_PRICE_GRID = (function () {
       || offered.find(x => x.down === 1000 && x.term === (lease ? 36 : 60)) || offered[0];
   }
 
-  return { TERMS, DOWNS, LEASE_DOWNS, bankApproval, terms, downs, cell, cells, recommended };
+  return { TERMS, DOWNS, bankApproval, terms, downs, cell, cells, recommended };
 })();

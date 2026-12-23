@@ -69,6 +69,7 @@ const RIDE_PRICE_PRESENT = (function () {
     document.body.dataset.screen = "present";
     document.body.dataset.canvas = "kit";
 
+    /** @param {string} b */
     const benefitHtml = (b) => `<div class="rp-product" style="padding:6px 0"><span class="rp-product__tick">${rpGlyph("check")}</span><span class="rp-product__name" style="font-weight:600">${esc(b)}</span></div>`;
 
     function rateRows() {

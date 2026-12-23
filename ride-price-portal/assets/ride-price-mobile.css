@@ -859,4 +859,4 @@ svg { display: block; }
    darker one), so every button in the app is one look, the bright one since 2026-10-06. */
 #scAddressChoice { border: 0; padding: 12px 16px; min-width: 0; }
 #scAddressChoice .rp-check { margin: 12px 0; }
-#scanBody .rp-sheet { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.rp-sheet { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }

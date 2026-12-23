@@ -10,7 +10,7 @@ const SEED_FUNDED_AT = (() => { const d = new Date(); d.setDate(d.getDate() - 15
 /* the incentive runs through the end of the month the demo runs in (Desking's DK-040), as the funded contract's
    date rolls (KA-031): your kit's box names Sep 30, 2026, which ages out, and a deadline shown to a customer
    has to be a real one (chrome rule §15). A local date, so the evening never moves it a day. */
-const INCENTIVE_THROUGH = (() => { const d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0), p = (n) => String(n).padStart(2, "0"); return `${end.getFullYear()}-${p(end.getMonth() + 1)}-${p(end.getDate())}`; })();
+const INCENTIVE_THROUGH = (() => { const d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0), p = /** @param {number} n */ (n) => String(n).padStart(2, "0"); return `${end.getFullYear()}-${p(end.getMonth() + 1)}-${p(end.getDate())}`; })();
 
 const RIDE_PRICE_DATA = {
 
