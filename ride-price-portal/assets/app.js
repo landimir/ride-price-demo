@@ -1906,6 +1906,7 @@ function router() {
         routerReplacing = false;
       }
       if (changed && !booting) { Store.dismissNotKept(); document.querySelector("[data-not-kept]")?.remove(); }
+      releaseSheetsBeforeRedraw();
       r.fn(params); window.scrollTo(0, 0); sayNotKept();
       if (changed && !booting) chFocusScreen();
       return;
@@ -2206,6 +2207,8 @@ function chLinkHelp(sheets, advisor) {
    scrim, Escape, a data-sheet-close control or close() itself — so a screen
    whose state follows the sheet (the training hub's print set) has one place
    to hear it. Not on a navigation: the route change only detaches. */
+const sheetsInUse = new Set();
+const releaseSheetsBeforeRedraw = () => sheetsInUse.forEach((release) => release());
 function chSheetOpener(scrimId, sheetId, onClose) {
   const scrim = () => $("#" + scrimId), sheet = () => $("#" + sheetId);
   /* what opened it, and the two listeners that are bound only while it is up */
@@ -2214,7 +2217,9 @@ function chSheetOpener(scrimId, sheetId, onClose) {
     if (restoreBackground) { restoreBackground(); restoreBackground = null; }
     if (onKey) { document.removeEventListener("keydown", onKey); onKey = null; }
     if (onHash) { window.removeEventListener("hashchange", onHash); onHash = null; }
+    sheetsInUse.delete(release);
   };
+  const release = () => { if (sheet() && !view().contains(sheet())) return; detach(); opener = null; };
   const close = () => {
     detach();
     /* the router can replace #view while a sheet is open — the More sheet's
@@ -2268,6 +2273,7 @@ function chSheetOpener(scrimId, sheetId, onClose) {
        takes them off itself. */
     onHash = () => { detach(); opener = null; };
     window.addEventListener("hashchange", onHash);
+    sheetsInUse.add(release);
     /* a sheet whose work starts in a field marks it autofocus (inert on
        inserted markup, so it is only a marker) — the code and search sheets;
        otherwise the first control, which is the close */
@@ -9744,7 +9750,7 @@ function migrateMenuV5(deal) {
    there, and a deal is never pushed twice. menuEntry is the visit of the
    Finance Menu that is on screen now. */
 const dmsPushes = new Map();
-let menuEntry = /** @type {{ id: string, ui: { sheet: string | null }, draw: () => void, closeSheet: () => void } | null} */ (null);
+let menuEntry = /** @type {{ id: string, ui: { sheet: string | null }, draw: () => void } | null} */ (null);
 /* a push waiting for a connection goes by itself once the connection is
    back, on the Finance Menu or not ("It pushes by itself when you are back
    online"); a push left over from before a reset is dropped */
@@ -9784,10 +9790,9 @@ route("menu/:id", ({ id }) => {
      visit when one is still out */
   const held = dmsPushes.get(deal.id);
   const push = held && held.deal === deal ? held : { deal, busy: false, slow: false, error: null, pending: null, resume: null };
-  const before = menuEntry && menuEntry.id === deal.id && $("#fmSheet:not([hidden])") ? menuEntry : null;
-  const openSheet = before && before.ui.sheet;
-  if (before) before.closeSheet();
-  menuEntry = { id: deal.id, ui, draw: () => draw(), closeSheet: () => sheets.close() };
+  const openSheet = menuEntry && menuEntry.id === deal.id && $("#fmSheet:not([hidden])") ? menuEntry.ui.sheet : null;
+  const typedReason = $("#fmSheet #fmReason, #fmSheet #fmFinReason")?.value;
+  menuEntry = { id: deal.id, ui, draw: () => draw() };
   /* the visit of this deal's Finance Menu on screen now, if any */
   const menuNow = () => menuEntry && menuEntry.id === deal.id && location.hash === `#/menu/${deal.id}` ? menuEntry : null;
   const redraw = () => { const e = menuNow(); if (e) e.draw(); };
@@ -10596,8 +10601,10 @@ route("menu/:id", ({ id }) => {
   /* ---------- the frame ---------- */
   function paint(content, dockHtml, cls) {
     if (!ui.sheet) sheets.close();
+    const pressedId = document.activeElement?.id;
     view().innerHTML = chShell({ template: "task", title: custName, closeId: "fmClose", cls: cls || "" },
       content, dockHtml, { scrim: "fmScrim", sheet: "fmSheet" });
+    if (ui.sheet) ($(`[data-sheet-open="${ui.sheet}"]`) || (pressedId ? $(`#${pressedId}`) : null))?.focus({ preventScroll: true });
     /* D-PI1 reaches the Finance Menu (PI-008, the owner's answer B of 2026-10-04): Close returns to the screen that opened it (Documents, the
        agreement, the jacket, Vehicle selection's chip, the board's card); opened by a reload or a typed address it has no opener and goes Home, as it did */
     $("#fmClose").onclick = () => navigate(launcherOf("#/deals"));
@@ -10622,7 +10629,7 @@ route("menu/:id", ({ id }) => {
   }
   draw();
   const opener = openSheet === "override" ? $('[data-sheet-open="override"]') : openSheet === "finalize-override" ? $("#fmOverrideFinal") : null;
-  if (opener) { opener.focus(); opener.click(); }
+  if (opener) { opener.focus(); opener.click(); $("#fmReason, #fmFinReason").value = typedReason; }
 });
 
 /* ============================================================

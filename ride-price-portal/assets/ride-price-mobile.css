@@ -860,3 +860,5 @@ svg { display: block; }
 #scAddressChoice { border: 0; padding: 12px 16px; min-width: 0; }
 #scAddressChoice .rp-check { margin: 12px 0; }
 .rp-sheet { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.rp-voice__bar { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+.rp-voice__dots { gap: 0; justify-content: space-between; width: 100%; max-width: 236px; margin: 0 auto; }

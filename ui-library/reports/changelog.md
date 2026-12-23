@@ -1,5 +1,77 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v060 — 2026-12-23
+
+App commit: a378ab9 · 21 flows · 434 screens · previous: v059
+
+What changed, in words: Discovery's voice bar (#368). The blue ✓ sits inside its bar, and the dots beside it draw a little closer together. These pictures are 390 wide, where the ✓ used to touch the bar's edge; on a 360 phone it was cut off by the screen, and at 320 it was off the screen. The other pictures listed below differ only by a time, a random code, the test log's own run and build lines, or a blinking cursor.
+
+### Added
+- none
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Customer Onboarding — the Customer Resolver · Send secure upload link — a number that cannot receive it
+- Customer Onboarding — the Customer Resolver · Find customer — a secure upload is open
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Discovery — the guided consultation · Stage 1 — the sample slide
+- Discovery — the guided consultation · Current vehicle — the sample reply as chips
+- Discovery — the guided consultation · Current vehicle — a chip turned on
+- Discovery — the guided consultation · Size & space — Skip this topic
+- Discovery — the guided consultation · Seating & family
+- Discovery — the guided consultation · Drivetrain
+- Discovery — the guided consultation · Lane support — the shared stage
+- Discovery — the guided consultation · Reverse safety — the shared stage, the other way
+- Discovery — the guided consultation · The profile — the hand-off
+- Discovery — the guided consultation · The profile after a reload
+- Discovery — the guided consultation · × on the profile — back to the first question
+- Discovery — the guided consultation · Confirmed through — the profile again
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Discovery — the guided consultation · A visit with a vehicle already chosen
+- Vehicle Selection · Close — back to the visit in Discovery
+- Trade-In Evaluation & Proof of Ownership · View answers (sheet) — the recorded review
+- Credit Application (Lending Lane) · Step 1 — Individual application, the record row open
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Documents — Print Center & Printables · Preview — Saved Quote
+- Documents — Print Center & Printables · Funded deal whose vehicle left the catalog — lands on the jacket
+- Documents — Print Center & Printables · Open deal whose vehicle left the catalog — sent to choose one
+
+### Removed
+- none
+
+### New issues
+- none
+
+### Resolved issues
+- none
+
+### Amended issues (kept, but re-filed or reworded)
+- none
+
+_Note: a 'changed' screen means the pixels differ between captures — re-read the two screenshots to say what changed; issues are only new/resolved if reports/issues.json says so._
+
 ## v059 — 2026-12-23
 
 App commit: 0236d5c · 21 flows · 434 screens · previous: v058
