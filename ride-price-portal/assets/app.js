@@ -9744,7 +9744,7 @@ function migrateMenuV5(deal) {
    there, and a deal is never pushed twice. menuEntry is the visit of the
    Finance Menu that is on screen now. */
 const dmsPushes = new Map();
-let menuEntry = null;
+let menuEntry = /** @type {{ id: string, ui: { sheet: string | null }, draw: () => void, closeSheet: () => void } | null} */ (null);
 /* a push waiting for a connection goes by itself once the connection is
    back, on the Finance Menu or not ("It pushes by itself when you are back
    online"); a push left over from before a reset is dropped */
@@ -9784,7 +9784,10 @@ route("menu/:id", ({ id }) => {
      visit when one is still out */
   const held = dmsPushes.get(deal.id);
   const push = held && held.deal === deal ? held : { deal, busy: false, slow: false, error: null, pending: null, resume: null };
-  menuEntry = { id: deal.id, ui, draw: () => draw() };
+  const before = menuEntry && menuEntry.id === deal.id && $("#fmSheet:not([hidden])") ? menuEntry : null;
+  const openSheet = before && before.ui.sheet;
+  if (before) before.closeSheet();
+  menuEntry = { id: deal.id, ui, draw: () => draw(), closeSheet: () => sheets.close() };
   /* the visit of this deal's Finance Menu on screen now, if any */
   const menuNow = () => menuEntry && menuEntry.id === deal.id && location.hash === `#/menu/${deal.id}` ? menuEntry : null;
   const redraw = () => { const e = menuNow(); if (e) e.draw(); };
@@ -10498,7 +10501,7 @@ route("menu/:id", ({ id }) => {
         ${consequences("What this records", led.blocking.map(d => `${esc(d.label)} — still missing after finalizing`)
           .concat(["The closeout screen will say the deal was finalized with documents outstanding, and name them"]))}
         <div class="rp-field"><label class="rp-field__label" for="fmFinReason">Reason</label>
-          <input class="rp-field__input" id="fmFinReason" autofocus placeholder="Why the deal is finalized without these"></div>
+          <input class="rp-field__input" id="fmFinReason" placeholder="Why the deal is finalized without these"></div>
         <button type="button" class="rp-primary" id="fmFinGo">Finalize with documents outstanding</button>`;
     }
     /* the sign-off override */
@@ -10508,7 +10511,7 @@ route("menu/:id", ({ id }) => {
       ${consequences("The documents stay missing", led.blocking.map(d => `${esc(d.label)} — ${esc(d.why || "outstanding")}`)
         .concat(["An override records a reason; it does not supply the documents"]))}
       <div class="rp-field"><label class="rp-field__label" for="fmReason">Reason</label>
-        <input class="rp-field__input" id="fmReason" autofocus placeholder="Why the deal proceeds without these"></div>
+        <input class="rp-field__input" id="fmReason" placeholder="Why the deal proceeds without these"></div>
       <button type="button" class="rp-primary" id="fmReasonGo">Record override</button>`;
   }
 
@@ -10618,6 +10621,8 @@ route("menu/:id", ({ id }) => {
     ({ 0: termsScreen, 1: optionsScreen, 2: formsScreen, 3: finalizeScreen }[stageOf(M.step)] || termsScreen)();
   }
   draw();
+  const opener = openSheet === "override" ? $('[data-sheet-open="override"]') : openSheet === "finalize-override" ? $("#fmOverrideFinal") : null;
+  if (opener) { opener.focus(); opener.click(); }
 });
 
 /* ============================================================

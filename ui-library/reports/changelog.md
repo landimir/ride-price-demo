@@ -1,5 +1,97 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v059 — 2026-12-23
+
+App commit: 0236d5c · 21 flows · 434 screens · previous: v058
+
+What changed, in words: two sheets of the Finance Menu (#362). Resolve the Deal Jacket blocker and Finalize with documents outstanding open at their top: the cursor no longer starts in the reason box, so the dark ring around the box is gone from both pictures. On a small phone those sheets used to open scrolled past their title and their list. Tap the box to type. The other pictures listed below differ only by the day's date, a time, a random code, the test log's own run and build lines, or a blinking cursor.
+
+### Added
+- none
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Date range / history sheet
+- Home — Active Floor & Navigation · Funded history in range
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · New customer — contact required
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Training Documents · Training payoff statement — preview
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Test Drive Agreement · Printable Test Drive Agreement
+- Trade-In Evaluation & Proof of Ownership · View answers (sheet) — the recorded review
+- Trade-In Evaluation & Proof of Ownership · Payoff statement read
+- Desking — Calculate Payments · Game plan — Lease chosen
+- Desking — Calculate Payments · Game plan — no trade on the deal
+- Base Payment Agreement · Agreement — ready to sign
+- Base Payment Agreement · Agreement — signed
+- Base Payment Agreement · Agreement — Lease
+- Base Payment Agreement · Agreement — Cash
+- Base Payment Agreement · Agreement — One Pay
+- Base Payment Agreement · Printable — Base Payment Agreement
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Buyers on the Deal (Co-Buyer) · Add co-buyer — an old name finds her
+- Finance Menu — Sign-Off Gate and Four Stages · Resolve Deal Jacket blocker
+- Finance Menu — Sign-Off Gate and Four Stages · Finalize with documents outstanding
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Completed — already in the jacket
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Insurance taken — the row says why it needs attention
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Paystub — second stub still needed
+- Client Document Upload (customer's phone) · Every row ready — the license still awaiting review
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Snap All — burst capture · Auto-sort results
+- Snap All — burst capture · Results — the exception declined
+- Snap All — burst capture · The license now complete
+- Snap All — burst capture · Results — two documents still needed
+- Snap All — burst capture · John's sorted batch — Ready
+- Document Review (advisor) · Auto Insurance Card — pages, not sides
+- Documents — Print Center & Printables · Preview — Base Payment Agreement
+- Documents — Print Center & Printables · Preview — MV-82 (training sample)
+- Documents — Print Center & Printables · Preview — Repayment Options
+- Documents — Print Center & Printables · Preview — Deal Cover Sheet
+- Documents — Print Center & Printables · Preview — Test Drive Agreement
+- Documents — Print Center & Printables · Preview — Delivery Checklist
+- Documents — Print Center & Printables · Preview — Applied Rebates
+- Documents — Print Center & Printables · Preview — Privacy Policy (additional form)
+- Documents — Print Center & Printables · Preview — the full packet
+- Documents — Print Center & Printables · Preview — Saved Quote
+- Documents — Print Center & Printables · Preview — the packet on a cash deal
+- Documents — Print Center & Printables · Funded deal whose vehicle left the catalog — lands on the jacket
+- Documents — Print Center & Printables · Open deal whose vehicle left the catalog — sent to choose one
+
+### Removed
+- none
+
+### New issues
+- none
+
+### Resolved issues
+- none
+
+### Amended issues (kept, but re-filed or reworded)
+- none
+
+_Note: a 'changed' screen means the pixels differ between captures — re-read the two screenshots to say what changed; issues are only new/resolved if reports/issues.json says so._
+
 ## v058 — 2026-12-23
 
 App commit: 91ed054 · 21 flows · 434 screens · previous: v057
