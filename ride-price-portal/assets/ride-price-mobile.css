@@ -862,3 +862,10 @@ svg { display: block; }
 .rp-sheet { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .rp-voice__bar { grid-template-columns: 48px minmax(0, 1fr) 48px; }
 .rp-voice__dots { gap: 0; justify-content: space-between; width: 100%; max-width: 236px; margin: 0 auto; }
+.rp-chip::before { inset: -5px 0; }
+.rp-chips--rail { margin: -4px calc(-1 * var(--rp-inset)) 10px; padding: 4px var(--rp-inset); }
+.rp-chipf { position: relative; }
+.rp-chipf::before { content: ""; position: absolute; inset: -3px 0; }
+.rp-row__action { min-width: 40px; justify-content: flex-end; }
+.rp-sheet__close { flex: none; }
+.rp-search__input { align-self: stretch; }

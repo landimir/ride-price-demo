@@ -1,5 +1,90 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v061 — 2026-12-24
+
+App commit: 7458134 · 21 flows · 434 screens · previous: v060
+
+What changed, in words: every tap target reaches 40 points (#376). The touch areas grew and the drawing stayed, so one picture shows it: the × on "Finalize with documents outstanding", which its long title used to squash, is a full circle. The New visit keyboard fix (#371) shows on no picture. The other pictures listed below differ only by a time, a random code, a barcode, the test log's own lines, a turning spinner or a blinking cursor; each was looked at.
+
+### Added
+- none
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Search in use — matches as you type
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Customer Onboarding — the Customer Resolver · Send secure upload link — a number that cannot receive it
+- Customer Onboarding — the Customer Resolver · Find customer — a secure upload is open
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Vehicle Selection · Arrived from Discovery — the musts stated, 1 of 1
+- Vehicle Selection · Discovery filters off — the whole lot
+- Vehicle Selection · Vehicle search — inventory
+- Vehicle Selection · Inventory — price low to high
+- Vehicle Selection · Inventory — Used only
+- Vehicle Selection · Inventory — no vehicles match
+- Vehicle Selection · Quote — follow-up only
+- Trade-In Evaluation & Proof of Ownership · Update the payoff (sheet) — scan or by hand
+- Desking — Calculate Payments · Blocked — no vehicle on the deal
+- Base Payment Agreement · Sign panel — the typed name paints the signature
+- Credit Application (Lending Lane) · Step 2 — Residence
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Buyers on the Deal (Co-Buyer) · Add co-buyer — the resolver's entries
+- Buyers on the Deal (Co-Buyer) · Add co-buyer — an old name finds her
+- F&I Product Presentation · Presentation — Rate
+- F&I Product Presentation · Vehicle service contract
+- F&I Product Presentation · Mileage changes the warranty window
+- F&I Product Presentation · Monthly / daily budget (sheet)
+- F&I Product Presentation · More product details (sheet)
+- F&I Product Presentation · Presentation — Term
+- F&I Product Presentation · See why this rate is credible (sheet)
+- F&I Product Presentation · Pre-Paid Maintenance
+- F&I Product Presentation · Tire and Wheel
+- F&I Product Presentation · GAP Coverage — the last product, 6 of 6
+- F&I Product Presentation · Rate — before the credit approval
+- F&I Product Presentation · Lease rail — Lease-End Protection
+- F&I Product Presentation · Cash rail — no Rate or Term tile
+- Finance Menu — Sign-Off Gate and Four Stages · Finalize with documents outstanding
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Snap All — burst capture · Sorting the batch
+- Document Review (advisor) · Add back of driver's license
+- Documents — Print Center & Printables · Preview — Saved Quote
+- Documents — Print Center & Printables · Open deal whose vehicle left the catalog — sent to choose one
+
+### Removed
+- none
+
+### New issues
+- none
+
+### Resolved issues
+- none
+
+### Amended issues (kept, but re-filed or reworded)
+- none
+
+_Note: a 'changed' screen means the pixels differ between captures — re-read the two screenshots to say what changed; issues are only new/resolved if reports/issues.json says so._
+
 ## v060 — 2026-12-23
 
 App commit: a378ab9 · 21 flows · 434 screens · previous: v059

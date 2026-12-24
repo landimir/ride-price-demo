@@ -3581,7 +3581,7 @@ route("visit", () => {
     /* OB-059: a spent entry with no errand left is Home's, not the resolver's */
     if (r === "stale" && !Store.s.mission && !scannerHasCompletion(Store.s.licenseDrafts?.unassigned)) { redirect("#/deals"); return; }
     if (!r) { st.mode = "idle"; st.results = null; st.found = null; st.q = ""; st.forceNew = false; st.dupe = null; st.whose = null; st.sessionResolving = false; }
-    render(); window.scrollTo(0, 0);
+    releaseSheetsBeforeRedraw(); render(); window.scrollTo(0, 0);
   };
   const stepBack = () => { if (liveStep()) history.back(); else { st.mode = "idle"; st.results = null; st.found = null; st.q = ""; st.forceNew = false; st.dupe = null; st.sessionResolving = false; render(); } };
 

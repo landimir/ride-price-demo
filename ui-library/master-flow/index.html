@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ride Price Mobile UI Flow Library — v060</title>
+<title>Ride Price Mobile UI Flow Library — v061</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--chrome:#071b49;--chrome-2:#0b255d;--navy:#262254;--ink:#34314e;--muted:#6f6c88;--bg:#f2f2f8;--line:#e3e1ef;--card:#fff;--radius:14px;
@@ -80,7 +80,7 @@ a{color:inherit}
   <input id="q" type="search" placeholder="Filter screens, flows, issues…" aria-label="Filter">
   <div class="dlwrap dlwrap--all"><button type="button" class="dl dl--all" aria-haspopup="menu" aria-expanded="false" aria-label="All: download the whole library" title="Download the whole library">⬇ All</button>
     <div class="dlmenu" role="menu" hidden><button type="button" role="menuitem" data-dl="all">Whole library (ZIP)</button></div></div>
-  <span class="ver">v060 · captured 2026-12-23 14:36 · viewport 390×844 · app a378ab9</span></header>
+  <span class="ver">v061 · captured 2026-12-24 04:43 · viewport 390×844 · app 7458134</span></header>
 <div class="layout">
   <nav class="side"><h4>Product areas</h4><a href="#home">Home — Active Floor &amp; Navigation<small>30</small></a><a href="#onboarding">Customer Onboarding — the Customer Resolver<small>29</small></a><a href="#license-scan">Scan Driver&#39;s License<small>34</small></a><a href="#training">Training Documents<small>10</small></a><a href="#discovery">Discovery — the guided consultation<small>14</small></a><a href="#vehicles">Vehicle Selection<small>17</small></a><a href="#test-drive">Test Drive Agreement<small>25</small></a><a href="#trade">Trade-In Evaluation &amp; Proof of Ownership<small>21</small></a><a href="#desking">Desking — Calculate Payments<small>52</small></a><a href="#agreement">Base Payment Agreement<small>11</small></a><a href="#credit">Credit Application (Lending Lane)<small>22</small></a><a href="#buyers">Buyers on the Deal (Co-Buyer)<small>18</small></a><a href="#presentation">F&amp;I Product Presentation<small>13</small></a><a href="#finance-menu">Finance Menu — Sign-Off Gate and Four Stages<small>28</small></a><a href="#deal-jacket">Deal Jacket &amp; Compliance<small>23</small></a><a href="#document-request">Customer document request (from the jacket)<small>8</small></a><a href="#client-upload">Client Document Upload (customer&#39;s phone)<small>20</small></a><a href="#snap-all">Snap All — burst capture<small>17</small></a><a href="#doc-review">Document Review (advisor)<small>10</small></a><a href="#print-center">Documents — Print Center &amp; Printables<small>19</small></a><a href="#services">Service states — the tester switches<small>13</small></a><h4>Reports</h4><a href="../reports/ux-audit.md">UX audit</a><a href="../reports/flow-manifest.json">Flow manifest</a><a href="../reports/changelog.md">Changelog</a><a href="../reports/library-summary.md">Summary</a></nav>
   <main class="main">
@@ -361,7 +361,7 @@ text contrast under the floor (1): .rp-pill-primary.dq-newvisit New visit | #fff
     <p class="notes">The Team Lead&#39;s sheet for an unassigned visit: Open deal, Assign to an advisor (it reads Reassign once assigned), and Left the showroom, which checks the customer out (HN-019).</p>
     <ul class="branches"><li>Open deal → <a href="#discovery-stage-intro">Discovery — the guided consultation · 01 Stage 1 — the sample slide</a></li><li>Left the showroom → <a href="#home-team-lead-floor">Home — Active Floor &amp; Navigation · 04 Active floor (Team Lead)</a></li></ul>
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-badge Discovery &lt;&gt; .rp-card__name Cheri Bridwell; .rp-card__meta.dq-advisor Not assigned &lt;&gt; #dqSheetTitle.rp-sheet__title Cheri Bridwell; .rp-card__next Next: Discovery Interview In &lt;&gt; .rp-sheet__sub Arrived 09:37 · Discovery · ; .rp-badge Desking &lt;&gt; .rp-card__name John Smith; .rp-badge Desking &lt;&gt; #dqVisitOpen.rp-primary Open deal; .rp-card__name John Smith &lt;&gt; #dqVisitOpen.rp-primary Open deal; .rp-card__meta.dq-advisor Ashley Collins &lt;&gt; #dqVisitOpen.rp-primary Open deal; .rp-card__meta.dq-advisor Ashley Collins &lt;&gt; #dqAssign.rp-link.ch-hit Assign to an advisor
+    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-badge Discovery &lt;&gt; .rp-card__name Cheri Bridwell; .rp-card__meta.dq-advisor Not assigned &lt;&gt; #dqSheetTitle.rp-sheet__title Cheri Bridwell; .rp-card__next Next: Discovery Interview In &lt;&gt; .rp-sheet__sub Arrived 23:44 · Discovery · ; .rp-badge Desking &lt;&gt; .rp-card__name John Smith; .rp-badge Desking &lt;&gt; #dqVisitOpen.rp-primary Open deal; .rp-card__name John Smith &lt;&gt; #dqVisitOpen.rp-primary Open deal; .rp-card__meta.dq-advisor Ashley Collins &lt;&gt; #dqVisitOpen.rp-primary Open deal; .rp-card__meta.dq-advisor Ashley Collins &lt;&gt; #dqAssign.rp-link.ch-hit Assign to an advisor
 small targets &lt;36px (6): .rp-wordmark Ride Price 116x23; #dqDateBtn.rp-filter__control Today 58x20; .rp-chip.dq-chipbtn All 2 54x32; .rp-chip.dq-chipbtn Desking 2 103x32; .rp-chip.dq-chipbtn F&amp;I 0 72x32; .rp-sheet__close  32x32
 text contrast under the floor (1): #dqVisitOpen.rp-primary Open deal | #ffffff on #ff4a21 (gradient, worst under the text) | 3.36:1, needs 4.5 | 15px bold</div></details>
     
@@ -408,7 +408,7 @@ text contrast under the floor (1): .rp-pill-primary.dq-newvisit New visit | #fff
     <p class="notes">An advisor&#39;s own visit sheet has Open deal and Left the showroom only — assigning is the Team Lead&#39;s act (DS-026 control).</p>
     
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-badge Discovery &lt;&gt; .rp-card__name Cheri Bridwell; .rp-badge Desking &lt;&gt; .rp-card__name John Smith; .rp-card__meta.dq-ids VIN 5NMS4DAL4NH457995 · STK  &lt;&gt; #dqSheetTitle.rp-sheet__title Cheri Bridwell; .rp-card__next Next: Game Plan With the Tea &lt;&gt; #dqSheetTitle.rp-sheet__title Cheri Bridwell; .rp-card__next Next: Game Plan With the Tea &lt;&gt; .rp-sheet__sub Arrived 09:37 · Discovery; .rp-tab.rp-tab--active Deals &lt;&gt; #dqVisitEnd.rp-link.ch-hit Left the showroom; .rp-tab Inventory &lt;&gt; #dqVisitEnd.rp-link.ch-hit Left the showroom; .rp-tab Customers &lt;&gt; #dqVisitEnd.rp-link.ch-hit Left the showroom
+    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-badge Discovery &lt;&gt; .rp-card__name Cheri Bridwell; .rp-badge Desking &lt;&gt; .rp-card__name John Smith; .rp-card__meta.dq-ids VIN 5NMS4DAL4NH457995 · STK  &lt;&gt; #dqSheetTitle.rp-sheet__title Cheri Bridwell; .rp-card__next Next: Game Plan With the Tea &lt;&gt; #dqSheetTitle.rp-sheet__title Cheri Bridwell; .rp-card__next Next: Game Plan With the Tea &lt;&gt; .rp-sheet__sub Arrived 23:44 · Discovery; .rp-tab.rp-tab--active Deals &lt;&gt; #dqVisitEnd.rp-link.ch-hit Left the showroom; .rp-tab Inventory &lt;&gt; #dqVisitEnd.rp-link.ch-hit Left the showroom; .rp-tab Customers &lt;&gt; #dqVisitEnd.rp-link.ch-hit Left the showroom
 small targets &lt;36px (2): .rp-wordmark Ride Price 116x23; .rp-sheet__close  32x32
 text contrast under the floor (1): #dqVisitOpen.rp-primary Open deal | #ffffff on #ff4a21 (gradient, worst under the text) | 3.36:1, needs 4.5 | 15px bold</div></details>
     
@@ -1377,7 +1377,7 @@ text contrast under the floor (2): #scSaveLater.rp-primary Save and return | #ff
     <p class="notes">LS-071, the owner&#39;s answer A of 2026-09-28: a guest who can&#39;t get texts gets the code by email. Marcus picked under Possible duplicate, then Same person: the code goes to the phone on file, and because the profile has an email the sheet also offers Email the code instead, to the email on the profile, never the one typed in this scan. The sheet does not show the address (LS-068).</p>
     
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8):  Address &lt;&gt; #scSheetTitle.rp-sheet__title Verify the phone number;  Address &lt;&gt; .rp-sheet__sub Enter the six-digit code sen;  4102 Bell Blvd, Bayside, NY  &lt;&gt; #scSheetTitle.rp-sheet__title Verify the phone number;  4102 Bell Blvd, Bayside, NY  &lt;&gt; .rp-sheet__sub Enter the six-digit code sen; .rp-kv__head Registration address &lt;&gt; .rp-code__box 1; .rp-kv__head Registration address &lt;&gt; .rp-code__box 3; .rp-kv__head Registration address &lt;&gt; .rp-code__box 0; .rp-kv__head Registration address &lt;&gt; .rp-code__box 7
+    <details><summary>automated checks (3)</summary><div class="auto">overlap (8):  Address &lt;&gt; #scSheetTitle.rp-sheet__title Verify the phone number;  Address &lt;&gt; .rp-sheet__sub Enter the six-digit code sen;  4102 Bell Blvd, Bayside, NY  &lt;&gt; #scSheetTitle.rp-sheet__title Verify the phone number;  4102 Bell Blvd, Bayside, NY  &lt;&gt; .rp-sheet__sub Enter the six-digit code sen; .rp-kv__head Registration address &lt;&gt; .rp-code__box 8; .rp-kv__head Registration address &lt;&gt; .rp-code__box 7; .rp-kv__head Registration address &lt;&gt; .rp-code__box 5; .rp-kv__head Registration address &lt;&gt; .rp-code__box 9
 small targets &lt;36px (2): .rp-sheet__close  32x32; #svCodeInput.sr-only  1x1
 text contrast under the floor (1): .rp-primary Verify &amp; link | #ffffff on #ff4d20 (gradient, worst under the text) | 3.32:1, needs 4.5 | 15px bold</div></details>
     
@@ -1677,10 +1677,10 @@ text contrast under the floor (3): .pay-legend TRAINING SAMPLE — NOT A LEND | 
     <div class="frame">
       <span class="n">01</span>
       <span class="flags"><span class="sev sev--Major">Major</span></span>
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Stage 1 — the sample slide" data-cap="Discovery — the guided consultation · 01 Stage 1 — the sample slide · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/01-stage-intro.png" alt="Stage 1 — the sample slide"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Stage 1 — the sample slide" data-cap="Discovery — the guided consultation · 01 Stage 1 — the sample slide · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/01-stage-intro.png" alt="Stage 1 — the sample slide"></button>
     </div>
     <h3>Stage 1 — the sample slide</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Opens here — no session screen, no switches, no Start. The top bar is the customer&#39;s name and the ×; the stage carries the question and Tap to play (a sample slide, no video supplied). The voice bar&#39;s dots are decoration and say so to assistive tech. Kit gap on file (D-SM3 = A): the kit names .rp-stage twice and the second rule clips the question at the edge.</p>
     <ul class="branches"><li>Tap × → <a href="#home-deals-queue">Home — Active Floor &amp; Navigation · 01 My deals (landing — Advisor)</a></li></ul>
     <details open><summary>2 issues</summary><div class="issue issue--Major"><b><span class="sev sev--Major">Major</span> RP-UI-073</b><p>The stage headline runs past the stage&#39;s right edge and is cut mid-word: &quot;Let&#39;s start with the SUV you d&quot;, &quot;How much more room do you&quot;, &quot;Comfort for everyone on boar&quot;. On Size &amp; space the cut headline is the only place the question appears.</p><p><em>Filed on the kit gap the owner ruled on (D-SM3 = A: a second .rp-stage rule clips). The advisor cannot read what is being asked; the headline should wrap. Found by the v043 audit.</em></p></div><div class="issue issue--Minor"><b><span class="sev sev--Minor">Minor</span> RP-UI-078</b><p>Every Discovery stage ends with a line explaining its two controls: &quot;Tap ✓ when they&#39;re done, × to redo&quot;, &quot;Tap ✓ to keep, × to redo&quot;, &quot;Tap ✓ to see the options&quot;. The first calls the customer named in the top bar &quot;they&quot;.</p><p><em>Helper text under the owner&#39;s rule, and a pronoun where the owner&#39;s style is a name. If ✓ and × need names, they belong in the controls&#39; accessible labels. Found by the v043 audit.</em></p></div></details>
@@ -1692,10 +1692,10 @@ text contrast under the floor (2): #dcQuestion.rp-stage__q Let’s start with th
     <div class="frame">
       <span class="n">02</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Current vehicle — the sample reply as chips" data-cap="Discovery — the guided consultation · 02 Current vehicle — the sample reply as chips · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/02-stage-question.png" alt="Current vehicle — the sample reply as chips"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Current vehicle — the sample reply as chips" data-cap="Discovery — the guided consultation · 02 Current vehicle — the sample reply as chips · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/02-stage-question.png" alt="Current vehicle — the sample reply as chips"></button>
     </div>
     <h3>Current vehicle — the sample reply as chips</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">The sample reply becomes chips the advisor can toggle with the customer; Skip this topic appears here, not on the intro. Kit gap: the feature chips are 34 px tall against the 40 px touch floor.</p>
     
     
@@ -1707,10 +1707,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q What would you keep? 
     <div class="frame">
       <span class="n">03</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Current vehicle — a chip turned on" data-cap="Discovery — the guided consultation · 03 Current vehicle — a chip turned on · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/03-stage-chip-toggled.png" alt="Current vehicle — a chip turned on"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Current vehicle — a chip turned on" data-cap="Discovery — the guided consultation · 03 Current vehicle — a chip turned on · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/03-stage-chip-toggled.png" alt="Current vehicle — a chip turned on"></button>
     </div>
     <h3>Current vehicle — a chip turned on</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Sunroof is on. The toggle saved the moment it was tapped — this picture is taken after a reload, and the same question comes back with the choice kept. ✓ records the reply (marked simulated) and moves on.</p>
     
     
@@ -1722,10 +1722,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q What would you keep? 
     <div class="frame">
       <span class="n">04</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Size &amp; space — Skip this topic" data-cap="Discovery — the guided consultation · 04 Size &amp; space — Skip this topic · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/04-stage-skip.png" alt="Size &amp; space — Skip this topic"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Size &amp; space — Skip this topic" data-cap="Discovery — the guided consultation · 04 Size &amp; space — Skip this topic · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/04-stage-skip.png" alt="Size &amp; space — Skip this topic"></button>
     </div>
     <h3>Size &amp; space — Skip this topic</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Skip lives on the stage itself: the topic is recorded as skipped, not answered, and nothing from it reaches the profile.</p>
     
     
@@ -1737,10 +1737,10 @@ text contrast under the floor (3): #dcQuestion.rp-stage__q How much more room do
     <div class="frame">
       <span class="n">05</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Seating &amp; family" data-cap="Discovery — the guided consultation · 05 Seating &amp; family · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/05-stage-seating.png" alt="Seating &amp; family"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Seating &amp; family" data-cap="Discovery — the guided consultation · 05 Seating &amp; family · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/05-stage-seating.png" alt="Seating &amp; family"></button>
     </div>
     <h3>Seating &amp; family</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">The chips are labeled words (Second row space, Third row access), never the keys the app stores.</p>
     
     
@@ -1753,10 +1753,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q Comfort for everyone 
     <div class="frame">
       <span class="n">06</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Drivetrain" data-cap="Discovery — the guided consultation · 06 Drivetrain · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/06-stage-drivetrain.png" alt="Drivetrain"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Drivetrain" data-cap="Discovery — the guided consultation · 06 Drivetrain · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/06-stage-drivetrain.png" alt="Drivetrain"></button>
     </div>
     <h3>Drivetrain</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Confirming this topic puts AWD among the musts that Vehicle selection filters by.</p>
     
     
@@ -1767,10 +1767,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q Comfort for everyone 
     <div class="frame">
       <span class="n">07</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Lane support — the shared stage" data-cap="Discovery — the guided consultation · 07 Lane support — the shared stage · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/07-stage-lane-support.png" alt="Lane support — the shared stage"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Lane support — the shared stage" data-cap="Discovery — the guided consultation · 07 Lane support — the shared stage · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/07-stage-lane-support.png" alt="Lane support — the shared stage"></button>
     </div>
     <h3>Lane support — the shared stage</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Lane support and Reverse safety share one stage. Here the Reverse braking chip is disabled — it is not this topic — though the kit draws a disabled chip no differently, so the picture cannot tell the two apart.</p>
     
     
@@ -1782,10 +1782,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q Support for the road 
     <div class="frame">
       <span class="n">08</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Reverse safety — the shared stage, the other way" data-cap="Discovery — the guided consultation · 08 Reverse safety — the shared stage, the other way · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/08-stage-reverse-safety.png" alt="Reverse safety — the shared stage, the other way"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Reverse safety — the shared stage, the other way" data-cap="Discovery — the guided consultation · 08 Reverse safety — the shared stage, the other way · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/08-stage-reverse-safety.png" alt="Reverse safety — the shared stage, the other way"></button>
     </div>
     <h3>Reverse safety — the shared stage, the other way</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">The same stage with the roles swapped: now Lane centering is the disabled chip, and only the sample line under the stage tells the two topics apart.</p>
     
     
@@ -1797,10 +1797,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q Support for the road 
     <div class="frame">
       <span class="n">09</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: The profile — the hand-off" data-cap="Discovery — the guided consultation · 09 The profile — the hand-off · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/09-profile.png" alt="The profile — the hand-off"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: The profile — the hand-off" data-cap="Discovery — the guided consultation · 09 The profile — the hand-off · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/09-profile.png" alt="The profile — the hand-off"></button>
     </div>
     <h3>The profile — the hand-off</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Every confirmed preference as a chip — Blind spot warning, AWD, Sunroof, Seats 5+ — and nothing from the skipped topic. No Skip here; the voice label says what ✓ does. The visit is still in discovery until ✓.</p>
     <ul class="branches"><li>Tap ✓ → <a href="#vehicles-inventory-from-discovery">Vehicle Selection · 01 Arrived from Discovery — the musts stated, 1 of 1</a></li><li>Tap × → <a href="#discovery-profile-change">Discovery — the guided consultation · 11 × on the profile — back to the first question</a></li></ul>
     
@@ -1811,10 +1811,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q Support for the road 
     <div class="frame">
       <span class="n">10</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: The profile after a reload" data-cap="Discovery — the guided consultation · 10 The profile after a reload · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/10-profile-reload.png" alt="The profile after a reload"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: The profile after a reload" data-cap="Discovery — the guided consultation · 10 The profile after a reload · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/10-profile-reload.png" alt="The profile after a reload"></button>
     </div>
     <h3>The profile after a reload</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Closing the browser and coming back lands on the profile, not on question one — the consultation is kept until ✓ hands it off.</p>
     
     
@@ -1825,10 +1825,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q Support for the road 
     <div class="frame">
       <span class="n">11</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: × on the profile — back to the first question" data-cap="Discovery — the guided consultation · 11 × on the profile — back to the first question · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/11-profile-change.png" alt="× on the profile — back to the first question"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: × on the profile — back to the first question" data-cap="Discovery — the guided consultation · 11 × on the profile — back to the first question · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/11-profile-change.png" alt="× on the profile — back to the first question"></button>
     </div>
     <h3>× on the profile — back to the first question</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">Change something: the first question comes back with every answer kept — Sunroof is still on — so the advisor changes only what the customer wants changed.</p>
     
     
@@ -1840,10 +1840,10 @@ text contrast under the floor (1): #dcQuestion.rp-stage__q What would you keep? 
     <div class="frame">
       <span class="n">12</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Confirmed through — the profile again" data-cap="Discovery — the guided consultation · 12 Confirmed through — the profile again · #/discovery/d-tkyuwr2"><img loading="lazy" src="../current/05-discovery/12-profile-again.png" alt="Confirmed through — the profile again"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Confirmed through — the profile again" data-cap="Discovery — the guided consultation · 12 Confirmed through — the profile again · #/discovery/d-rota2rb"><img loading="lazy" src="../current/05-discovery/12-profile-again.png" alt="Confirmed through — the profile again"></button>
     </div>
     <h3>Confirmed through — the profile again</h3>
-    <div class="hash">#/discovery/d-tkyuwr2</div>
+    <div class="hash">#/discovery/d-rota2rb</div>
     <p class="notes">✓ through the topics returns to the same profile. ✓ here moves the visit to the vehicle stage, records discovery done and the filters, and opens Vehicle selection filtered by what was confirmed.</p>
     
     
@@ -2165,7 +2165,7 @@ text contrast under the floor (1): .rp-pill-primary.dq-newvisit New visit | #fff
     <p class="notes">The license row reads the customer profile and calls it Ready. There is no test-drive license form and no second scanner. Insurance reads Not on file until someone asks, the drivers row names the customer, the terms card states the limit and where the agreement is stored, and the one primary — Review &amp; sign — sits in the dock. No deal number on the page.</p>
     <ul class="branches"><li>Review &amp; sign → <a href="#test-drive-review-sign">Test Drive Agreement · 11 Review &amp; sign</a></li><li>Add (insurance) → <a href="#test-drive-insurance-sheet">Test Drive Agreement · 03 Insurance company (sheet)</a></li><li>Add driver → <a href="#test-drive-add-driver">Test Drive Agreement · 05 Add another driver</a></li><li>Complete license (when the profile&#39;s license is missing) → <a href="#test-drive-license-exception">Test Drive Agreement · 16 License needs attention</a></li></ul>
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdSign.rp-signoff__btn.rp-signoff__btn--on Review &amp; sign | #ffffff on #ff6a0b (gradient, worst under the text) | 2.87:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2181,7 +2181,7 @@ text contrast under the floor (1): #tdSign.rp-signoff__btn.rp-signoff__btn--on R
     
     
     <details><summary>automated checks (2)</summary><div class="auto">overlap (6):  Return condition &lt;&gt; #tdSheetTitle.rp-sheet__title Deal details;  Agreement storage &lt;&gt;  Customer;  Deal Jacket &lt;&gt;  Cheri Bridwell; .rp-signoff__label Next &lt;&gt; .rp-link.ch-hit Done; .rp-signoff__state Agreement review &lt;&gt; .rp-link.ch-hit Done; #tdSign.rp-signoff__btn.rp-signoff__btn--on Review &amp; sign &lt;&gt; .rp-link.ch-hit Done
-small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40; .rp-sheet__close  32x32</div></details>
+small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; .rp-sheet__close  32x32</div></details>
     
     
   </article><div class="arrow"><div class="line"></div><div class="act">Done, then tap Add on the insurance row</div></div><article class="scr" id="test-drive-insurance-sheet" data-search="test drive agreement insurance company (sheet) one field, nothing else. a tap on the dimmed page behind it cancels. the test drive&#39;s sheets describe themselves: &quot;one field, carried onto the agreement.&quot;, &quot;identify the driver through the customer resolver.&quot;, &quot;one final odometer reading closes the session.&quot;; the license exception adds &quot;nothing else about the customer is asked again.&quot;">
@@ -2196,7 +2196,7 @@ small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20;
     
     <details open><summary>1 issue</summary><div class="issue issue--Minor"><b><span class="sev sev--Minor">Minor</span> RP-UI-079</b><p>The test drive&#39;s sheets describe themselves: &quot;One field, carried onto the agreement.&quot;, &quot;Identify the driver through the Customer Resolver.&quot;, &quot;One final odometer reading closes the session.&quot;; the license exception adds &quot;Nothing else about the customer is asked again.&quot;</p><p><em>Explanations of the app, not labels or statuses; the titles and field labels already say what each sheet is for. Found by the v043 audit.</em></p></div></details>
     <details><summary>automated checks (3)</summary><div class="auto">overlap (6):  Return condition &lt;&gt; #tdSheetTitle.rp-sheet__title Insurance company;  Agreement storage &lt;&gt; .rp-field__label Company;  Deal Jacket &lt;&gt; .rp-field__label Company; .rp-signoff__label Next &lt;&gt; .rp-link.ch-hit Cancel; .rp-signoff__state Agreement review &lt;&gt; .rp-link.ch-hit Cancel; #tdSign.rp-signoff__btn.rp-signoff__btn--on Review &amp; sign &lt;&gt; .rp-link.ch-hit Cancel
-small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40; .rp-sheet__close  32x32
+small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; .rp-sheet__close  32x32
 text contrast under the floor (1): #tdInsSave.rp-primary Save | #ffffff on #ff4326 (gradient, worst under the text) | 3.45:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -2211,7 +2211,7 @@ text contrast under the floor (1): #tdInsSave.rp-primary Save | #ffffff on #ff43
     <p class="notes">Save puts the company on the row and the link becomes Edit. It is kept on the deal&#39;s test drive and printed on the agreement.</p>
     
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdSign.rp-signoff__btn.rp-signoff__btn--on Review &amp; sign | #ffffff on #ff6a0b (gradient, worst under the text) | 2.87:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2227,7 +2227,7 @@ text contrast under the floor (1): #tdSign.rp-signoff__btn.rp-signoff__btn--on R
     <ul class="branches"><li>Scan physical license → <a href="#test-drive-driver-scan-door">Test Drive Agreement · 24 Scan physical license — the resolver&#39;s own scanner</a></li><li>Send secure upload link → <a href="#test-drive-driver-send-link">Test Drive Agreement · 25 Send secure upload link — the resolver&#39;s own send sheet</a></li></ul>
     
     <details><summary>automated checks (2)</summary><div class="auto">overlap (5):  Maximum distance &lt;&gt; #tdSheetTitle.rp-sheet__title Add another driver;  Agreement storage &lt;&gt; .rp-row__sub Search by name, phone, email;  Deal Jacket &lt;&gt; .rp-row__sub Search by name, phone, email; .rp-signoff__label Next &lt;&gt; .rp-row__sub The customer uploads directl; #tdSign.rp-signoff__btn.rp-signoff__btn--on Review &amp; sign &lt;&gt; .rp-row__sub The customer uploads directl
-small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40; .rp-sheet__close  32x32</div></details>
+small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; .rp-sheet__close  32x32</div></details>
     
     
   </article><div class="arrow"><div class="line"></div><div class="act">Tap Find existing customer</div></div><article class="scr" id="test-drive-driver-resolver" data-search="test drive agreement customer resolver — on a driver mission the same resolver new visit uses, with one difference: the context notice says it is adding a test-drive driver, so the person picked here joins the drive rather than starting a visit. ">
@@ -2269,7 +2269,7 @@ small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20;
     <p class="notes">Confirming returns to the test drive with both names on the drivers row. The driver is stored as a customer record, never as typed text, and picking the same person again does not double them. Every driver is checked like the buyer (LS-117): John has no license on file, so his row reads Incomplete, the title reads License needs attention, and the dock asks for John&#39;s license instead of Review &amp; sign.</p>
     
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license | #ffffff on #ff6c0a (gradient, worst under the text) | 2.83:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2284,7 +2284,7 @@ text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn
     <p class="notes">With John&#39;s license on file both license rows read Ready and Review &amp; sign is back in the dock. (Reached here by putting John&#39;s license on his record; on the phone it is Complete license, which opens John&#39;s own scan, and only John&#39;s card can finish it.)</p>
     
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdSign.rp-signoff__btn.rp-signoff__btn--on Review &amp; sign | #ffffff on #ff6a0b (gradient, worst under the text) | 2.87:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2300,7 +2300,7 @@ text contrast under the floor (1): #tdSign.rp-signoff__btn.rp-signoff__btn--on R
     
     
     <details><summary>automated checks (2)</summary><div class="auto">overlap (8): .rp-row__sub Ride Price Insurance &lt;&gt; #tdSheetTitle.rp-sheet__title Add another driver; .rp-row__title Drivers &lt;&gt; .rp-sheet__sub Identify the driver through ; #tdAddDriver.rp-row__action Add driver &lt;&gt; .rp-sheet__sub Identify the driver through ; .rp-kv__head Test drive terms &lt;&gt; .rp-row__sub Search by name, phone, email;  2022 Hyundai Santa Fe &lt;&gt; .rp-row__title Scan physical license;  2022 Hyundai Santa Fe &lt;&gt; .rp-row__sub Scan, then confirm.;  Maximum distance &lt;&gt; .rp-row__title Send secure upload link;  20 miles &lt;&gt; .rp-row__title Send secure upload link
-small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40; .rp-sheet__close  32x32</div></details>
+small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; .rp-sheet__close  32x32</div></details>
     
     
   </article><div class="arrow"><div class="line"></div><div class="act">Close, then tap Review &amp; sign</div></div><article class="scr" id="test-drive-review-sign" data-search="test drive agreement review &amp; sign one sheet: the agreement&#39;s own terms, the electronic-signature authorization and the customer signature. nothing is typed — the signature is the customer on the deal. ">
@@ -2315,7 +2315,7 @@ small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20;
     <ul class="branches"><li>View full agreement → <a href="#test-drive-agreement-printable">Test Drive Agreement · 14 Printable Test Drive Agreement</a></li></ul>
     
     <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-row__title John Smith’s license &lt;&gt; #tdSheetTitle.rp-sheet__title Review &amp; sign; .rp-row__title John Smith’s license &lt;&gt; .rp-sheet__sub Cheri Bridwell · 2022 Hyunda; .rp-row__sub NY · ending 0101 · expires 0 &lt;&gt; .rp-sheet__sub Cheri Bridwell · 2022 Hyunda; .rp-tag.rp-tag--match Ready &lt;&gt; .rp-sheet__sub Cheri Bridwell · 2022 Hyunda; .rp-row__title Insurance company &lt;&gt;  I have requested that the De; .rp-row__sub Ride Price Insurance &lt;&gt;  I have requested that the De; #tdInsurance.rp-row__action Edit &lt;&gt;  I have requested that the De; .rp-row__title Drivers &lt;&gt;  I have a valid driver&#39;s lice
-small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40; .rp-sheet__close  32x32
+small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; .rp-sheet__close  32x32
 text contrast under the floor (2): #tdSig.rp-signature Cheri Bridwell | #8b8a99 on #ffffff | 3.39:1, needs 4.5 | 13px; #tdSignGo.rp-primary Sign agreement | #ffffff on #ff511c (gradient, worst under the text) | 3.25:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -2331,7 +2331,7 @@ text contrast under the floor (2): #tdSig.rp-signature Cheri Bridwell | #8b8a99 
     
     
     <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-row__title John Smith’s license &lt;&gt; #tdSheetTitle.rp-sheet__title Review &amp; sign; .rp-row__title John Smith’s license &lt;&gt; .rp-sheet__sub Cheri Bridwell · 2022 Hyunda; .rp-row__sub NY · ending 0101 · expires 0 &lt;&gt; .rp-sheet__sub Cheri Bridwell · 2022 Hyunda; .rp-tag.rp-tag--match Ready &lt;&gt; .rp-sheet__sub Cheri Bridwell · 2022 Hyunda; .rp-row__title Insurance company &lt;&gt;  I have requested that the De; .rp-row__sub Ride Price Insurance &lt;&gt;  I have requested that the De; #tdInsurance.rp-row__action Edit &lt;&gt;  I have requested that the De; .rp-row__title Drivers &lt;&gt;  I have a valid driver&#39;s lice
-small targets &lt;36px (4): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40; .rp-sheet__close  32x32
+small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; .rp-sheet__close  32x32
 text contrast under the floor (2): #tdSig.rp-signature Cheri Bridwell | #8b8a99 on #ffffff | 3.39:1, needs 4.5 | 13px; #tdSignGo.rp-primary Sign agreement | #ffffff on #ff511c (gradient, worst under the text) | 3.25:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -2389,7 +2389,7 @@ text contrast under the floor (3):  Ride Price Motors — demo doc | #999999 on 
     <p class="notes">The exact missing item is named — No license on file — with one action. No form, and no Review &amp; sign until the license is complete.</p>
     
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit John Smith · 2022 Hyundai Sa 228x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit John Smith · 2022 Hyundai Sa 228x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license | #ffffff on #ff6c0a (gradient, worst under the text) | 2.83:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2432,7 +2432,7 @@ text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn
     <p class="notes">An expired license is named with the date it expired, and the dock says License expired.</p>
     
     <details open><summary>1 issue</summary><div class="issue issue--Minor"><b><span class="sev sev--Minor">Minor</span> RP-UI-090</b><p>The row says &quot;Expired 01/01/2020&quot; and the dock &quot;License expired&quot;, but the row&#39;s badge says &quot;Incomplete&quot;. On the driver mission&#39;s third step the top bar reads &quot;New visit&quot; and the &quot;Adding a test-drive driver&quot; notice is gone.</p><p><em>The badge should agree with the row, and the mission should keep its own name to the end. Found by the v043 audit.</em></p></div></details>
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license | #ffffff on #ff6c0a (gradient, worst under the text) | 2.83:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2447,7 +2447,7 @@ text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn
     <p class="notes">Only one side captured: the row says another side or a review is needed, and the dock says License review pending.</p>
     
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license | #ffffff on #ff6c0a (gradient, worst under the text) | 2.83:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2462,7 +2462,7 @@ text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn
     <p class="notes">A license with no usable expiration date cannot be called unexpired, so it is not ready either — the row says the date is not on file.</p>
     
     
-    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Add 34x40
+    <details><summary>automated checks (2)</summary><div class="auto">small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license | #ffffff on #ff6c0a (gradient, worst under the text) | 2.83:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2492,7 +2492,7 @@ text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn
     
     
     <details><summary>automated checks (3)</summary><div class="auto">overlap (2):  Return condition &lt;&gt; .rp-signoff__label Required before drive;  Return at agreed time &lt;&gt; #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license
-small targets &lt;36px (3): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20; #tdInsurance.rp-row__action Edit 32x40
+small targets &lt;36px (2): #tdDeal.ch-hit Cheri Bridwell · 2022 Hyunda 245x20; #tdJacket.rp-filter__control.ch-hit 4 of 15 63x20
 text contrast under the floor (1): #tdFixLicense.rp-signoff__btn.rp-signoff__btn--on Complete license | #ffffff on #ff6c0a (gradient, worst under the text) | 2.83:1, needs 4.5 | 14.5px bold</div></details>
     
     
@@ -2739,10 +2739,10 @@ text contrast under the floor (1): #toDesk2.rp-signoff__btn.rp-signoff__btn--on 
     <div class="frame tall">
       <span class="n">14</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: The appraisal form before anyone has typed" data-cap="Trade-In Evaluation &amp; Proof of Ownership · 14 The appraisal form before anyone has typed · #/trade/d-zqmpo1n"><img loading="lazy" src="../current/08-trade-in/14-appraisal-empty.png" alt="The appraisal form before anyone has typed"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: The appraisal form before anyone has typed" data-cap="Trade-In Evaluation &amp; Proof of Ownership · 14 The appraisal form before anyone has typed · #/trade/d-ga13xyn"><img loading="lazy" src="../current/08-trade-in/14-appraisal-empty.png" alt="The appraisal form before anyone has typed"></button>
     </div>
     <h3>The appraisal form before anyone has typed</h3>
-    <div class="hash">#/trade/d-zqmpo1n · <a href="../current/08-trade-in/14-appraisal-empty.scroll.png" target="_blank">full length ↓</a></div>
+    <div class="hash">#/trade/d-ga13xyn · <a href="../current/08-trade-in/14-appraisal-empty.scroll.png" target="_blank">full length ↓</a></div>
     <p class="notes">A trade nobody has described yet, on a deal that is not the demo&#39;s: the details state, with Run evaluation as the one action and no value anywhere. Every box is empty, and the gray ghost text in them states a SHAPE (YYYY, 17 characters) or names a SOURCE (Odometer) — never an example vehicle, and never the deal&#39;s own values, which at a glance are indistinguishable from a filled box. Vehicle carries no ghost at all: its label already says year make model. Model year and Mileage used to arrive pre-filled with a hard-coded 2018 and 60,000, left over from an older demo vehicle; the year is now read back out of what the advisor types in Vehicle (year make model), the mileage can be read from nothing and so is asked for, and Run evaluation names whatever is still missing rather than appraising a car whose age or use it guessed. The context row carries no vehicle because this visit has not selected one.</p>
     
     
@@ -2754,10 +2754,10 @@ text contrast under the floor (1): #evalDock.rp-signoff__btn.rp-signoff__btn--on
     <div class="frame tall">
       <span class="n">15</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: The appraisal form filled in, not yet evaluated" data-cap="Trade-In Evaluation &amp; Proof of Ownership · 15 The appraisal form filled in, not yet evaluated · #/trade/d-zqmpo1n"><img loading="lazy" src="../current/08-trade-in/15-appraisal-typed.png" alt="The appraisal form filled in, not yet evaluated"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: The appraisal form filled in, not yet evaluated" data-cap="Trade-In Evaluation &amp; Proof of Ownership · 15 The appraisal form filled in, not yet evaluated · #/trade/d-ga13xyn"><img loading="lazy" src="../current/08-trade-in/15-appraisal-typed.png" alt="The appraisal form filled in, not yet evaluated"></button>
     </div>
     <h3>The appraisal form filled in, not yet evaluated</h3>
-    <div class="hash">#/trade/d-zqmpo1n · <a href="../current/08-trade-in/15-appraisal-typed.scroll.png" target="_blank">full length ↓</a></div>
+    <div class="hash">#/trade/d-ga13xyn · <a href="../current/08-trade-in/15-appraisal-typed.scroll.png" target="_blank">full length ↓</a></div>
     <p class="notes">The year is read out of what was typed in Vehicle and shown in the Model year box — it is paint, not a record, until someone types a year of their own. The card title follows the description. Still no value: Run evaluation is the one action, in the card and in the dock.</p>
     
     
@@ -2769,10 +2769,10 @@ text contrast under the floor (1): #evalDock.rp-signoff__btn.rp-signoff__btn--on
     <div class="frame tall">
       <span class="n">16</span>
       
-      <button type="button" class="zoom" aria-label="Enlarge screenshot: Trade value — the fresh trade evaluated" data-cap="Trade-In Evaluation &amp; Proof of Ownership · 16 Trade value — the fresh trade evaluated · #/trade/d-zqmpo1n"><img loading="lazy" src="../current/08-trade-in/16-appraisal-run.png" alt="Trade value — the fresh trade evaluated"></button>
+      <button type="button" class="zoom" aria-label="Enlarge screenshot: Trade value — the fresh trade evaluated" data-cap="Trade-In Evaluation &amp; Proof of Ownership · 16 Trade value — the fresh trade evaluated · #/trade/d-ga13xyn"><img loading="lazy" src="../current/08-trade-in/16-appraisal-run.png" alt="Trade value — the fresh trade evaluated"></button>
     </div>
     <h3>Trade value — the fresh trade evaluated</h3>
-    <div class="hash">#/trade/d-zqmpo1n · <a href="../current/08-trade-in/16-appraisal-run.scroll.png" target="_blank">full length ↓</a></div>
+    <div class="hash">#/trade/d-ga13xyn · <a href="../current/08-trade-in/16-appraisal-run.scroll.png" target="_blank">full length ↓</a></div>
     <p class="notes">2018, 61,200 miles, Good: $9,850 against a $10,750 payoff — negative equity $900 — computed, never typed. The value card appears with the ownership card under it, and the dock now reads the evaluated value with Review ownership as the action.</p>
     
     
@@ -3165,8 +3165,7 @@ text contrast under the floor (2): .rp-grid__tag Recommended | #ffffff on #ff7a0
     <p class="notes">The rebate names its kind — customer cash — with a source note saying it applies to any deal type. Accessories list what is on the car with an Edit row; both accordions carry their own Edit.</p>
     
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-price__label Monthly payment &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-price__amount $701.79/ mo &lt;&gt; #dkHeroPresent.rp-price__action Present;  All-Season Floor Mats &lt;&gt; #dkPresent.rp-primary Present to customer;  $195.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  Window Tint &lt;&gt; #dkPresent.rp-primary Present to customer;  $399.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  Change accessories &lt;&gt; #dkCompare.rp-link Compare finance and lease; .rp-row__action Edit &lt;&gt; #dkCompare.rp-link Compare finance and lease
-small targets &lt;36px (2): .rp-row__action Edit 32x40; .rp-row__action Edit 32x40
+    <details><summary>automated checks (2)</summary><div class="auto">overlap (8): .rp-price__label Monthly payment &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-price__amount $701.79/ mo &lt;&gt; #dkHeroPresent.rp-price__action Present;  All-Season Floor Mats &lt;&gt; #dkPresent.rp-primary Present to customer;  $195.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  Window Tint &lt;&gt; #dkPresent.rp-primary Present to customer;  $399.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  Change accessories &lt;&gt; #dkCompare.rp-link Compare finance and lease; .rp-row__action Edit &lt;&gt; #dkCompare.rp-link Compare finance and lease
 text contrast under the floor (1): #dkPresent.rp-primary Present to customer | #ffffff on #ff5718 (gradient, worst under the text) | 3.17:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -3182,7 +3181,7 @@ text contrast under the floor (1): #dkPresent.rp-primary Present to customer | #
     
     <details open><summary>1 issue</summary><div class="issue issue--Observation"><b><span class="sev sev--Observation">Observation</span> RP-UI-101</b><p>Every kit sheet&#39;s close is a 32 px circle (the library&#39;s check reads &quot;.rp-sheet__close 32x32&quot; on 60 screens), under the owner&#39;s 40 px floor though its ::before reaches 40; the stage chips and the presentation&#39;s product chips are 32 px tall; the presentation&#39;s &quot;Buyer&quot; control is 55 × 20.</p><p><em>Kit components, so a kit matter, alongside RP-UI-031 and RP-UI-050. Found by the v043 audit.</em></p></div></details>
     <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-topbar__title John Smith &lt;&gt; #dkSheetTitle.rp-sheet__title Accessories; .rp-eyebrow Desking &lt;&gt; .rp-sheet__sub 2022 Hyundai Santa Fe · Stoc; .rp-title Calculate payments &lt;&gt; .rp-option__title All-Season Floor Mats; .rp-chip Buyers · 1 &lt;&gt; .rp-option__sub $195; .rp-chip Jacket · 4 of 15 &lt;&gt; .rp-option__sub $195; .rp-choice__title 2022 Santa Fe Limited &lt;&gt; .rp-option__title Window Tint; .rp-choice__title 2022 Santa Fe Limited &lt;&gt; .rp-option__sub $399; .rp-segment__item.rp-segment__item--on Finance &lt;&gt; .rp-option__title Wireless Charger
-small targets &lt;36px (3): .rp-row__action Edit 32x40; .rp-row__action Edit 32x40; .rp-sheet__close  32x32
+small targets &lt;36px (1): .rp-sheet__close  32x32
 text contrast under the floor (1): .rp-primary Done | #ffffff on #ff4426 (gradient, worst under the text) | 3.44:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -3214,7 +3213,7 @@ text contrast under the floor (1): #dkTermsSave.rp-primary Save terms | #ffffff 
     
     
     <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-segment__item Finance &lt;&gt; .rp-sheet__sub John Smith · 2022 Hyundai Sa; .rp-segment__item.rp-segment__item--on Lease &lt;&gt; .rp-sheet__sub John Smith · 2022 Hyundai Sa; .rp-segment__item Cash &lt;&gt; .rp-sheet__sub John Smith · 2022 Hyundai Sa; .rp-segment__item One Pay &lt;&gt; .rp-sheet__sub John Smith · 2022 Hyundai Sa; .rp-price__label Monthly payment &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-price__label Monthly payment &lt;&gt; .rp-segment__item 24 mo; .rp-price__label Monthly payment &lt;&gt; .rp-segment__item.rp-segment__item--on 36 mo; .rp-price__label Monthly payment &lt;&gt; .rp-segment__item 39 mo
-small targets &lt;36px (3): .rp-row__action Edit 32x40; .rp-row__action Edit 32x40; .rp-sheet__close  32x32
+small targets &lt;36px (1): .rp-sheet__close  32x32
 text contrast under the floor (1): #dkTermsSave.rp-primary Save terms | #ffffff on #ff4c20 (gradient, worst under the text) | 3.34:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -3229,8 +3228,7 @@ text contrast under the floor (1): #dkTermsSave.rp-primary Save terms | #ffffff 
     <p class="notes">The residual as a dollar figure and a percent of MSRP, then the two lease-only fees: acquisition, and the disposition fee marked as charged at lease end so nobody reads it into the payment. New York&#39;s tax is named at signing, on the payments, the money down and the rebate, never the trade, and &quot;Change how the tax is paid · Edit&quot; opens Change terms, where it can go into the lease instead.</p>
     
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (7):  Disposition Fee (at lease en &lt;&gt; #dkPresent.rp-primary Present to customer;  $350.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  New York sales tax, at signi &lt;&gt; #dkPresent.rp-primary Present to customer;  New York sales tax, at signi &lt;&gt; #dkCompare.rp-link Compare finance and lease;  $1,202.30 &lt;&gt; #dkPresent.rp-primary Present to customer;  $1,202.30 &lt;&gt; #dkCompare.rp-link Compare finance and lease; .rp-kv__src 8.875% of the 36 payments, t &lt;&gt; #dkCompare.rp-link Compare finance and lease
-small targets &lt;36px (1): .rp-row__action Edit 32x40
+    <details><summary>automated checks (2)</summary><div class="auto">overlap (7):  Disposition Fee (at lease en &lt;&gt; #dkPresent.rp-primary Present to customer;  $350.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  New York sales tax, at signi &lt;&gt; #dkPresent.rp-primary Present to customer;  New York sales tax, at signi &lt;&gt; #dkCompare.rp-link Compare finance and lease;  $1,202.30 &lt;&gt; #dkPresent.rp-primary Present to customer;  $1,202.30 &lt;&gt; #dkCompare.rp-link Compare finance and lease; .rp-kv__src 8.875% of the 36 payments, t &lt;&gt; #dkCompare.rp-link Compare finance and lease
 text contrast under the floor (1): #dkPresent.rp-primary Present to customer | #ffffff on #ff5718 (gradient, worst under the text) | 3.17:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -3411,8 +3409,7 @@ text contrast under the floor (1): #dkContinue.rp-primary Continue — base paym
     <p class="notes">John chose and Ashley asked Jordan; then an accessory came off. The payment John agreed to is no longer the pencil&#39;s, so his choice comes off, the request to Jordan is withdrawn, and the notice says so.</p>
     
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (6): .rp-price__label Monthly payment &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-price__amount $697.92/ mo &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-acc__head Vehicle price$41,431.00 &lt;&gt; #dkPresent.rp-primary Present to customer; .rp-acc__sum $41,431.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  MSRP &lt;&gt; #dkCompare.rp-link Compare finance and lease;  $42,910.00 &lt;&gt; #dkCompare.rp-link Compare finance and lease
-small targets &lt;36px (1): .rp-row__action Edit 32x40
+    <details><summary>automated checks (2)</summary><div class="auto">overlap (6): .rp-price__label Monthly payment &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-price__amount $697.92/ mo &lt;&gt; #dkHeroPresent.rp-price__action Present; .rp-acc__head Vehicle price$41,431.00 &lt;&gt; #dkPresent.rp-primary Present to customer; .rp-acc__sum $41,431.00 &lt;&gt; #dkPresent.rp-primary Present to customer;  MSRP &lt;&gt; #dkCompare.rp-link Compare finance and lease;  $42,910.00 &lt;&gt; #dkCompare.rp-link Compare finance and lease
 text contrast under the floor (1): #dkPresent.rp-primary Present to customer | #ffffff on #ff5718 (gradient, worst under the text) | 3.17:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -4182,7 +4179,7 @@ text contrast under the floor (1): #byAdd.rp-primary Add co-buyer | #ffffff on #
     <ul class="branches"><li>Scan physical license → <a href="#license-scan-scan-front">Scan Driver&#39;s License · 01 Scan — front of license</a></li><li>Send secure upload link → <a href="#onboarding-send-link-sheet">Customer Onboarding — the Customer Resolver · 11 Send secure upload link (sheet)</a></li></ul>
     
     <details><summary>automated checks (2)</summary><div class="auto">overlap (3): .rp-option__title Cash &lt;&gt; #dkSheetTitle.rp-sheet__title Add co-buyer; #hConfirm.rp-primary Open the pencil &lt;&gt; .rp-row__title Send secure upload link; #hConfirm.rp-primary Open the pencil &lt;&gt; .rp-row__sub They upload from their own p
-small targets &lt;36px (2): .rp-sheet__close  32x32; #byQ.rp-search__input  220x25</div></details>
+small targets &lt;36px (1): .rp-sheet__close  32x32</div></details>
     
     
   </article><div class="arrow"><div class="line"></div><div class="act">Tap the CRM match</div></div><article class="scr" id="buyers-cobuyer-added" data-search="buyers on the deal (co-buyer) co-buyer attached the second row appearing is the feedback; add co-buyer disappears. an advisor still sees no role control. ">
@@ -4291,7 +4288,7 @@ text contrast under the floor (1): .rp-dialog__button Change roles | #ffffff on 
     
     
     <details><summary>automated checks (2)</summary><div class="auto">overlap (3): .rp-option__title Cash &lt;&gt; #dkSheetTitle.rp-sheet__title Add co-buyer; #hConfirm.rp-primary Open the pencil &lt;&gt; .rp-row__title Send secure upload link; #hConfirm.rp-primary Open the pencil &lt;&gt; .rp-row__sub They upload from their own p
-small targets &lt;36px (2): .rp-sheet__close  32x32; #byQ.rp-search__input  220x25</div></details>
+small targets &lt;36px (1): .rp-sheet__close  32x32</div></details>
     
     
   </article><div class="arrow" style="width:28px"></div><article class="scr" id="buyers-create-manual" data-search="buyers on the deal (co-buyer) customer resolver — manual entry, on the co-buyer mission create hands off to the one customer resolver at its manual entry rather than a second form. the mission rides on the session, so a reload still knows this person is being attached, not started as a visit. ">
@@ -4432,7 +4429,7 @@ text contrast under the floor (1): .rp-dialog__button Change roles | #ffffff on 
     
     
     <details><summary>automated checks (2)</summary><div class="auto">overlap (3): .rp-option__title Cash &lt;&gt; #dkSheetTitle.rp-sheet__title Add co-buyer; #hConfirm.rp-primary Open the pencil &lt;&gt; .rp-row__title Send secure upload link; #hConfirm.rp-primary Open the pencil &lt;&gt; .rp-row__sub They upload from their own p
-small targets &lt;36px (2): .rp-sheet__close  32x32; #byQ.rp-search__input  220x25</div></details>
+small targets &lt;36px (1): .rp-sheet__close  32x32</div></details>
     
     
   </article></div>
@@ -4933,7 +4930,7 @@ text contrast under the floor (1): #fmOverrideFinal.rp-primary Finalize with doc
     
     
     <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-title Final review &lt;&gt; #fmSheetTitle.rp-sheet__title Finalize with documents outs; .rp-count Deal #48201 · John Smith &lt;&gt; #fmSheetTitle.rp-sheet__title Finalize with documents outs; .rp-chip Buyers · 1 &lt;&gt; .rp-sheet__sub Deal #48201 · Team Lead acti; .rp-chip Jacket · 4 of 15 &lt;&gt; .rp-sheet__sub Deal #48201 · Team Lead acti; .rp-chip 7H21313 &lt;&gt; .rp-sheet__sub Deal #48201 · Team Lead acti; .rp-stage.rp-stage--done Terms &lt;&gt;  What this records; .rp-stage.rp-stage--done Terms &lt;&gt;  Driver&#39;s License — still mis; .rp-stage.rp-stage--done Options &lt;&gt;  What this records
-small targets &lt;36px (1): .rp-sheet__close  30x32
+small targets &lt;36px (1): .rp-sheet__close  32x32
 text contrast under the floor (1): #fmFinGo.rp-primary Finalize with documents outs | #ffffff on #ff6d09 (gradient, worst under the text) | 2.83:1, needs 4.5 | 15px bold</div></details>
     
     
@@ -5388,7 +5385,7 @@ text contrast under the floor (1): #jkRequest.rp-primary Request 3 documents | #
     <p class="notes">After a request went out and the advisor photographed the insurance card in the showroom, the tracking sheet still reports the customer: Waiting, and 0 uploads — an advisor capture is not the customer opening the link.</p>
     <ul class="branches"><li>Resend the text to John → <a href="#document-request-resend-sheet">Customer document request (from the jacket) · 06 Resend documents</a></li></ul>
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-ready__note 3 items need the customer. T &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-bucket__title Waiting on customer &lt;&gt;  Link sent; .rp-bucket__badge 3 needed &lt;&gt;  Dec 23, 9:47 AM; .rp-doc__why John Smith: both sides neede &lt;&gt;  Customer opened; .rp-doc__state Needed &lt;&gt;  Waiting; .rp-doc__name Auto Insurance Card (Binder) &lt;&gt;  Documents uploaded; .rp-doc__why Needed for delivery &lt;&gt; .rp-count The customer&#39;s phone is play; .rp-doc__name Proof of Income (Paystub) &lt;&gt; .rp-count The customer&#39;s phone is play
+    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-ready__note 3 items need the customer. T &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-bucket__title Waiting on customer &lt;&gt;  Link sent; .rp-bucket__badge 3 needed &lt;&gt;  Dec 23, 11:55 PM; .rp-doc__why John Smith: both sides neede &lt;&gt;  Customer opened; .rp-doc__state Needed &lt;&gt;  Waiting; .rp-doc__name Auto Insurance Card (Binder) &lt;&gt;  Documents uploaded; .rp-doc__why Needed for delivery &lt;&gt; .rp-count The customer&#39;s phone is play; .rp-doc__name Proof of Income (Paystub) &lt;&gt; .rp-count The customer&#39;s phone is play
 small targets &lt;36px (1): .rp-sheet__close  32x32
 text contrast under the floor (1): #jkOpenPhone.rp-primary Open the customer&#39;s phone | #ffffff on #ff6112 (gradient, worst under the text) | 3.02:1, needs 4.5 | 15px bold</div></details>
     
@@ -5518,7 +5515,7 @@ text contrast under the floor (1): #jkRequest.rp-primary Resend the text to John
     <p class="notes">Four lines: sent, delivered, whether the customer has opened it, and how many of the asked documents came back. Nothing has happened on the customer&#39;s side yet, so it reads Waiting and 0 of 3.</p>
     <ul class="branches"><li>Open the customer&#39;s phone → <a href="#client-upload-sms">Client Document Upload (customer&#39;s phone) · 01 Document request — what the link opens</a></li></ul>
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-doc__name Driver&#39;s License &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-doc__why John Smith: both sides neede &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-doc__name Auto Insurance Card (Binder) &lt;&gt;  Link sent; .rp-doc__name Auto Insurance Card (Binder) &lt;&gt;  Dec 23, 9:48 AM; .rp-doc__state Requested &lt;&gt;  Dec 23, 9:48 AM; .rp-doc__name Proof of Income (Paystub) &lt;&gt;  Customer opened; .rp-doc__state Requested &lt;&gt;  Waiting; #jkRequest.rp-primary Resend the text to John (3) &lt;&gt; .rp-count The customer&#39;s phone is play
+    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-doc__name Driver&#39;s License &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-doc__why John Smith: both sides neede &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-doc__name Auto Insurance Card (Binder) &lt;&gt;  Link sent; .rp-doc__name Auto Insurance Card (Binder) &lt;&gt;  Dec 23, 11:55 PM; .rp-doc__state Requested &lt;&gt;  Dec 23, 11:55 PM; .rp-doc__name Proof of Income (Paystub) &lt;&gt;  Customer opened; .rp-doc__state Requested &lt;&gt;  Waiting; #jkRequest.rp-primary Resend the text to John (3) &lt;&gt; .rp-count The customer&#39;s phone is play
 small targets &lt;36px (1): .rp-sheet__close  32x32
 text contrast under the floor (1): #jkOpenPhone.rp-primary Open the customer&#39;s phone | #ffffff on #ff6112 (gradient, worst under the text) | 3.02:1, needs 4.5 | 15px bold</div></details>
     
@@ -5565,7 +5562,7 @@ text contrast under the floor (1): #jkRequest.rp-primary Resend the text to John
     <p class="notes">The same four lines once the customer has acted: Opened, and 1 of 3 — only what the customer sent through the link counts, never a document the advisor captured in the showroom.</p>
     
     
-    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-ready__note 2 items need the customer. T &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-bucket__title Waiting on customer &lt;&gt;  Link sent; .rp-bucket__badge 2 needed &lt;&gt;  Dec 23, 9:48 AM; .rp-doc__why John Smith: both sides neede &lt;&gt;  Customer opened; .rp-doc__state Requested &lt;&gt;  Opened; .rp-doc__name Proof of Income (Paystub) &lt;&gt;  Documents uploaded; .rp-doc__why Bank requirement &lt;&gt; .rp-count The customer&#39;s phone is play; #jkRequest.rp-primary Resend the text to John (2) &lt;&gt; .rp-count The customer&#39;s phone is play
+    <details><summary>automated checks (3)</summary><div class="auto">overlap (8): .rp-ready__note 2 items need the customer. T &lt;&gt; #jkSheetTitle.rp-sheet__title Customer request; .rp-bucket__title Waiting on customer &lt;&gt;  Link sent; .rp-bucket__badge 2 needed &lt;&gt;  Dec 23, 11:55 PM; .rp-doc__why John Smith: both sides neede &lt;&gt;  Customer opened; .rp-doc__state Requested &lt;&gt;  Opened; .rp-doc__name Proof of Income (Paystub) &lt;&gt;  Documents uploaded; .rp-doc__why Bank requirement &lt;&gt; .rp-count The customer&#39;s phone is play; #jkRequest.rp-primary Resend the text to John (2) &lt;&gt; .rp-count The customer&#39;s phone is play
 small targets &lt;36px (1): .rp-sheet__close  32x32
 text contrast under the floor (1): #jkOpenPhone.rp-primary Open the customer&#39;s phone | #ffffff on #ff6112 (gradient, worst under the text) | 3.02:1, needs 4.5 | 15px bold</div></details>
     
