@@ -20,6 +20,12 @@ const RIDE_PRICE_VEHICLES = (function () {
       : ui.sort === "hi" ? b.selling - a.selling : a.selling - b.selling);
     return list;
   }
+  /** @param {ReturnType<typeof Store.deal>} deal */
+  function carLocked(deal) { return !!deal && (deal.stage === "complete" || dealFinalized(deal)); }
+  /** @param {ReturnType<typeof Store.deal>} deal @param {string} stock */
+  function stockChip(deal, stock) {
+    return carLocked(deal) ? `<span class="rp-chip">${esc(stock)}</span>` : `<a class="rp-chip" href="#/vehicles/${esc(deal.id)}">${esc(stock)}</a>`;
+  }
   function noteWorking(stock, deal) {
     workingDeals(stock, deal.id).filter(o => dealAdvisor(o) !== dealAdvisor(deal)).forEach(o => pushAlert({ kind: "working", stock, dealId: o.id, advisor: dealAdvisor(o), title: "Also selected",
       body: `${dealAdvisor(deal)} also selected ${vehicleLabel(stock)} · ${stock}, for ${custOf(deal)}. Your deal for ${custOf(o)} stays open.` }));
@@ -28,6 +34,8 @@ const RIDE_PRICE_VEHICLES = (function () {
     const home = location.hash;
     const deal = id === "browse" ? null : Store.deal(id);
     if (id !== "browse" && !deal) return redirect("#/deals");
+    const toJacket = () => redirect(`#/jacket/${deal.id}`);
+    if (carLocked(deal)) return toJacket();
     renderChrome(deal ? "Vehicle Selection" : "Inventory", "", "");
     document.body.dataset.canvas = "kit";
     document.body.dataset.screen = "vehicles";
@@ -146,6 +154,7 @@ const RIDE_PRICE_VEHICLES = (function () {
       const clearAllBtn = $("#mClearAll", sheet);
       if (clearAllBtn) clearAllBtn.onclick = () => { clearAll(); render(); };
       $$("[data-choose]", sheet).forEach(b => b.onclick = () => {
+        if (carLocked(deal)) return toJacket();
         const stock = b.dataset.choose;
         const vsel = Store.vehicle(stock);
         deal.stock = stock;
@@ -160,6 +169,7 @@ const RIDE_PRICE_VEHICLES = (function () {
       $$("[data-act]", sheet).forEach(btn => btn.onclick = () => {
         const stock = btn.dataset.stock, act = btn.dataset.act;
         if (!deal) return;
+        if (carLocked(deal)) return toJacket();
         if (act === "quote") { ui.sheet = { kind: "quote", stock }; render(); return; }
         if (act === "test") { deal.stage = "testdrive"; Store.save(); navigate(`#/testdrive/${deal.id}`); }
         else if (act === "trade") navigate(`#/trade/${deal.id}`);
@@ -181,5 +191,5 @@ const RIDE_PRICE_VEHICLES = (function () {
     }
     render();
   });
-  return { profileOf, pick };
+  return { profileOf, pick, stockChip };
 })();

@@ -7706,7 +7706,7 @@ function announceDecision(d) {
     body: `${c.first} ${c.last} · ${again ? "sent again" : "sent"} ${clockLabel(a.submitted)} · ${again ? "still approved" : "approved"}${rate}.${again ? moved : moved || (rate ? " That is the rate agreed." : "")}` });
 }
 /* the alerts for the advisor on this device — undismissed, on deals still on file */
-function myAlerts() { return (Store.s.alerts || []).filter(a => !a.dismissed && a.advisor === Store.s.advisor && Store.deal(a.dealId)); }
+function myAlerts() { return (Store.s.alerts || []).filter(a => !a.dismissed && a.advisor === Store.s.advisor && Store.deal(a.dealId) && (a.kind === "decision" || dealOpen(Store.deal(a.dealId)))); }
 /* the card's status line: Reserved outranks Working; nothing when neither */
 function vehicleStatusHtml(d) {
   if (!d.stock || !dealOpen(d)) return "";
@@ -9868,7 +9868,7 @@ route("menu/:id", ({ id }) => {
     return `<div class="rp-chiprow">
       <button type="button" class="rp-chip" data-sheet-open="buyers">Buyers · ${buyersN}</button>
       ${chJacketChip(deal)}
-      <a class="rp-chip" href="#/vehicles/${esc(deal.id)}">${esc(v.stock)}</a>
+      ${RIDE_PRICE_VEHICLES.stockChip(deal, v.stock)}
     </div>`;
   };
   const subLine = () => `<p class="rp-count" style="margin-bottom:12px">Deal #${esc(deal.dealNo)} · ${esc(custName)}</p>`;
@@ -12002,7 +12002,7 @@ function jacketView({ id, docId }) {
       <div class="rp-chiprow">
         <button type="button" class="rp-chip" data-sheet-open="buyers">Buyers · ${buyersN}</button>
         ${chJacketChip(deal)}
-        ${veh && veh.stock ? `<a class="rp-chip" href="#/vehicles/${esc(deal.id)}">${esc(veh.stock)}</a>` : ""}
+        ${veh && veh.stock ? RIDE_PRICE_VEHICLES.stockChip(deal, veh.stock) : ""}
       </div>
       <div class="rp-ready">
         <div class="rp-ready__head">
