@@ -1,6 +1,6 @@
-# Ride Price Mobile UI — UX Audit (v062)
+# Ride Price Mobile UI — UX Audit (v063)
 
-Captured 2026-12-25T05:25:31.601Z · viewport 390×844 · app e0d0a85624f5794c1f168067ee36d3db970da801
+Captured 2026-12-25T18:53:26.082Z · viewport 390×844 · app 2edf281fd97aafec21611a2fafb6b3c14bd6c83f
 
 | Severity | Count |
 |---|---|

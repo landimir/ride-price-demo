@@ -1,5 +1,61 @@
 # Ride Price Mobile UI Library — Changelog
 
+## v063 — 2026-12-25
+
+App commit: 2edf281 · 21 flows · 434 screens · previous: v062
+
+### Added
+- none
+
+### Changed (screenshot bytes differ from the previous version)
+- Home — Active Floor & Navigation · Active floor — a visit not yet assigned
+- Home — Active Floor & Navigation · Visit sheet — Assign to an advisor (Team Lead)
+- Home — Active Floor & Navigation · Assign — one row per advisor
+- Home — Active Floor & Navigation · Active floor — assigned to Ashley
+- Home — Active Floor & Navigation · Visit sheet — the advisor's own (no assign control)
+- Home — Active Floor & Navigation · Test log — off, nothing recorded
+- Home — Active Floor & Navigation · Test log — recording, events on the log
+- Home — Active Floor & Navigation · Clear the test log? — confirm
+- Home — Active Floor & Navigation · Test log — cleared and stopped
+- Home — Active Floor & Navigation · Active floor — Needs you · 1 approval
+- Home — Active Floor & Navigation · Active floor — Needs you · 2 requests
+- Customer Onboarding — the Customer Resolver · Use a different address (sheet)
+- Scan Driver's License · Verify the phone number (sheet)
+- Scan Driver's License · Unfinished scans
+- Scan Driver's License · Resume license scan
+- Scan Driver's License · Verify the phone number — Email the code instead
+- Scan Driver's License · Needs you — Jordan confirms the name
+- Scan Driver's License · Needs you — the signed agreement goes back
+- Discovery — the guided consultation · × in the top bar — back to the visits
+- Credit Application (Lending Lane) · Step 1 — Individual application, the record row open
+- Credit Application (Lending Lane) · Home — the lender's answer, a notice
+- Buyers on the Deal (Co-Buyer) · Add co-buyer — an old name finds her
+- Deal Jacket & Compliance · Optional document — Remove from this deal
+- Deal Jacket & Compliance · Request status — the customer's uploads, not the advisor's
+- Deal Jacket & Compliance · License reviewed and filed — the count moves by one
+- Customer document request (from the jacket) · Customer request — delivery status (waiting)
+- Customer document request (from the jacket) · Customer request — opened, 1 of 3 uploaded
+- Client Document Upload (customer's phone) · Receipt — partway through
+- Client Document Upload (customer's phone) · Receipt — your documents
+- Snap All — burst capture · Sorting the batch
+- Documents — Print Center & Printables · Preview — Saved Quote
+
+### Removed
+- none
+
+### New issues
+- none
+
+### Resolved issues
+- none
+
+### Amended issues (kept, but re-filed or reworded)
+- none
+
+_Note: a 'changed' screen means the pixels differ between captures — re-read the two screenshots to say what changed; issues are only new/resolved if reports/issues.json says so._
+
+**What changed:** more of a finished deal is closed (#386, #387, #389, #390, #392). Its pencil, agreement, credit application, trade and payoff scanner open its Deal Jacket instead, its Buyers sheet only shows who bought, and an unfinished co-buyer errand no longer opens New visit. No picture shows it: every changed picture was looked at, and only times, one-time codes, barcodes, the test log's own lines, a turning spinner and a blinking cursor differ, with a line of text wrapping one word later where a time is shorter.
+
 ## v062 — 2026-12-25
 
 App commit: e0d0a85 · 21 flows · 434 screens · previous: v061

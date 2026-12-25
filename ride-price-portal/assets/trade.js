@@ -77,6 +77,7 @@ const RIDE_PRICE_TRADE = (function () {
       <a class="rp-filter__control ch-hit" id="tvJacket" href="#/jacket/${esc(deal.id)}" aria-label="Deal Jacket — ${esc(jacketChipText(deal))} required documents complete${jkc.missing ? `, ${esc(jkc.missing)} still outstanding` : ""}">${rpIconGlyph("folder")}<b>${esc(jacketChipText(deal))}</b></a>
     </div>`;
     const setGood = (o, typed) => {
+      if (RIDE_PRICE_FINISHED.isFinished(deal)) return;
       const next = typed.trim() ? dateISO(typed.trim()) : "";
       if (next !== (o.payoffGoodThrough || "")) { o.payoffGoodThrough = next; stampPayoff(o); }
     };

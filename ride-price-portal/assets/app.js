@@ -1298,7 +1298,6 @@ function buyersKitSheet(deal, sheets, onChange) {
   /* picking: the row is one of a search's hits, which says "Formerly Cheri Bridwell" before the contact, as New visit's rows do (LS-047) */
   const buyerRow = (c, roleLabel, isCo, attrs, metaLines, picking) => `
     <button type="button" class="rp-buyer"${metaLines ? ` style="align-items:flex-start"` : ""} ${attrs || ""}>
-
       <span class="rp-row__body"><span class="rp-buyer__name">${esc(c.first + " " + c.last)}</span>
         <span class="rp-buyer__meta">${esc(picking ? formerSub(c, contactLine(c) || "no contact on file") : contactLine(c) || "no contact on file")}</span>
         ${(metaLines || []).map(m => `<span class="rp-buyer__meta">${esc(m)}</span>`).join("")}</span>
@@ -1337,6 +1336,7 @@ function buyersKitSheet(deal, sheets, onChange) {
     const cb = co();
     const removed = buyersLastRemoval(deal);
     const req = deal.coBuyerRemoveRequest;
+    if (RIDE_PRICE_FINISHED.isFinished(deal)) return RIDE_PRICE_FINISHED.buyers(c, cb, removed);
 
     if (ui.state === "add") {
       const hits = buyersFind(deal, ui.q);
@@ -1509,10 +1509,6 @@ function buyersKitSheet(deal, sheets, onChange) {
         return;
       }
       if (creditActivity(deal) && !isTeamLead()) {
-        /* the Advisor's ask: recorded on the deal, so the Team Lead's sheet
-           can say who asked and when */
-        /* the record keeps WHO asked; the Team Lead's sheet names the ROLE,
-           which is what tells them whose request this is to approve */
         deal.coBuyerRemoveRequest = { customerId: deal.coBuyerId, by: roleName(), byRole: isTeamLead() ? "teamlead" : "advisor", at: new Date().toISOString() };
         Store.save(); ui.state = "actions"; changed();
         return;
@@ -1521,6 +1517,7 @@ function buyersKitSheet(deal, sheets, onChange) {
       buyersRemove(deal, { requestedBy: req && req.by, requestedAt: req && req.at });
       ui.state = "list"; changed();
     };
+    $$("button", sheet).forEach(b => b.addEventListener("click", RIDE_PRICE_FINISHED.late(deal, open), true));
   }
 
   function open() { sheets.open(html(), wire); }
@@ -1541,7 +1538,7 @@ function openBuyersSheet(dealId) {
   scrim.innerHTML = `<div class="m-sheet" role="dialog" aria-modal="true" aria-label="Buyers on this deal" id="bySheet"></div>`;
   document.body.appendChild(scrim);
   const sheet = $("#bySheet");
-
+  sheet.addEventListener("click", RIDE_PRICE_FINISHED.late(deal, () => render("list")), true);
   const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } };
   function teardown() {
     document.removeEventListener("keydown", onKey, true);
@@ -1576,6 +1573,7 @@ function openBuyersSheet(dealId) {
   function render(state, arg) {
     const c = Store.customer(deal.customerId);
     const cb = deal.coBuyerId ? Store.customer(deal.coBuyerId) : null;
+    if (RIDE_PRICE_FINISHED.isFinished(deal)) { sheet.innerHTML = `<div class="m-handle"></div>${RIDE_PRICE_FINISHED.buyers(c, cb, buyersLastRemoval(deal))}`; $("[data-sheet-close]", sheet).focus(); return; }
 
     if (state === "actions" && cb) {
       sheet.innerHTML = `<div class="m-handle"></div>
@@ -1873,7 +1871,7 @@ function noteLaunch(from, to) {
   if (!from || !to || from === to || launchedFrom[from] === to) return;
   if (customerPage(from)) delete launchedFrom[to]; else launchedFrom[to] = from;
 }
-const launcherOf = (fallback) => launchedFrom[location.hash || "#/deals"] || fallback;
+const launcherOf = (fallback) => { const from = launchedFrom[location.hash || "#/deals"] || fallback; return RIDE_PRICE_FINISHED.isClosed(from) ? "#/deals" : from; };
 function router() {
   /* KA-008: an entry New visit pushed for one of its steps while it lived at #/customers (history.state.ob, written by
      New visit's step() alone, which since the move writes it at NEW_VISIT) is New visit's, not the Customers list's:
@@ -1895,7 +1893,7 @@ function router() {
       /* a navigation FROM a screen — not the first render at boot, where a
          focused title drew Chrome's focus ring on a cold load (there is no
          prior pointer input to tell it otherwise) and into every printed PDF */
-      const booting = routerCurHash === null, changed = hash !== routerCurHash;
+      const booting = routerCurHash === null, changed = hash !== routerCurHash, redirected = routerReplacing;
       if (changed) {
         /* arriving BY a redirect: the hash we are leaving was the alias, so
            keep whatever was behind it instead of recording the alias */
@@ -1905,9 +1903,9 @@ function router() {
         routerCurHash = hash;
         routerReplacing = false;
       }
-      if (changed && !booting) { Store.dismissNotKept(); document.querySelector("[data-not-kept]")?.remove(); }
+      if (changed && !booting && !redirected) { Store.dismissNotKept(); document.querySelector("[data-not-kept]")?.remove(); }
       releaseSheetsBeforeRedraw();
-      r.fn(params); window.scrollTo(0, 0); sayNotKept();
+      if (!RIDE_PRICE_FINISHED.leave(hash)) r.fn(params); window.scrollTo(0, 0); sayNotKept();
       if (changed && !booting) chFocusScreen();
       return;
     }
@@ -1925,7 +1923,7 @@ function router() {
    the viewport already. */
 function chFocusScreen() {
   const a = document.activeElement;
-  if (a && a !== document.body && document.contains(a)) return;
+  if (a && a !== document.body && document.contains(a) && a.getClientRects().length) return;
   const t = $("#view .rp-topbar__title, #view .rp-title, #view h1");
   if (!t) return;
   if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
@@ -2635,7 +2633,7 @@ function dealFigure(d, r) {
 }
 function setAsideSignature(d, why) {
   const bp = d.basePayment;
-  if (!(bp && bp.signedAt)) return false;
+  if (!(bp && bp.signedAt) || RIDE_PRICE_FINISHED.isFinished(d)) return false;
   const line = (e) => `${e.at}|${e.what}|${e.who}`;
   const before = dealHistory(d);
   const figure = bp.snapshot ? signedFigure(d) : null;
@@ -3356,10 +3354,10 @@ route("visit", () => {
      the dead-deal check below can clear it (OB-059 and the stale-session
      redirect both key on !Store.s.mission); only a draft's saved mission is
      filtered here, because clearMission() cannot remove that one */
-  const mission = missionCandidate && (missionCandidate === Store.s.mission || ((missionCandidate.kind === "cobuyer" || missionCandidate.kind === "driver") && (pendingCompletion || Store.deal(missionCandidate.dealId)))) ? missionCandidate : null;
+  const over = !pendingCompletion && RIDE_PRICE_FINISHED.errandOver(missionCandidate), mission = missionCandidate && !over && (missionCandidate === Store.s.mission || ((missionCandidate.kind === "cobuyer" || missionCandidate.kind === "driver") && (pendingCompletion || Store.deal(missionCandidate.dealId)))) ? missionCandidate : null;
   const openOnce = mission ? mission.open || null : null;
   if (mission && mission.open) { mission.open = null; saveSoft(); }
-  const clearMission = () => { if (Store.s.mission) { Store.s.mission = null; Store.save(); } stepsDone(); }; const deadMission = x => !!(x && (x.kind === "driver" || x.kind === "cobuyer") && !Store.deal(x.dealId)); const leaveDeadMission = () => { try { clearMission(); } catch (error) { /* leave anyway: a stale errand is refused again at the next door */ } redirect("#/deals"); };
+  const clearMission = () => { if (Store.s.mission) { Store.s.mission = null; Store.save(); } stepsDone(); }; const deadMission = x => !!(x && (x.kind === "driver" || x.kind === "cobuyer") && (!Store.deal(x.dealId) || RIDE_PRICE_FINISHED.errandOver(x))); const leaveDeadMission = () => { try { clearMission(); } catch (error) { /* leave anyway: a stale errand is refused again at the next door */ } redirect("#/deals"); };
   /* OB-054/055 (his second log, 2026-09-15): once the errand is over — a visit
      started, a link cancelled, the resolver closed — the steps pushed on the
      way there are spent. Each pushed entry carries the epoch it was made in;
@@ -3373,7 +3371,7 @@ route("visit", () => {
      exactly the same way; only what finish() does with them differs */
   const missionDeal = mission && (mission.kind === "cobuyer" || mission.kind === "driver") ? Store.deal(mission.dealId) : null;
   /* a mission whose deal is gone is no mission: forget it rather than carry it */
-  if (mission && !missionDeal) clearMission();
+  if (over && Store.s.mission) { toast(RIDE_PRICE_FINISHED.BUYERS_KEPT); clearMission(); } else if (mission && !missionDeal) clearMission();
   if (missionDeal && openOnce === "manual") st.mode = "manual";
   /* the test-drive door at the foot of this route taps #scanBtn, and only the
      idle screen has one. A finished upload session — which may belong to
@@ -3393,7 +3391,7 @@ route("visit", () => {
     const m = sessionMission || mission;
     const pending = Store.s.licenseDrafts?.unassigned;
     if (scannerHasCompletion(pending) && (!scannerValidCompletion(pending) || pending.completion.customerId !== customerId || !m || pending.mission.kind !== m.kind || pending.mission.dealId !== m.dealId)) {
-      toast("The pending attachment changed. Review it before continuing."); return false;
+      toast(RIDE_PRICE_FINISHED.errandOver(m) ? RIDE_PRICE_FINISHED.BUYERS_KEPT : "The pending attachment changed. Review it before continuing."); return false;
     }
     const retireMissionDraft = () => {
       const saved = Store.s.licenseDrafts?.unassigned?.mission;
@@ -3448,6 +3446,7 @@ route("visit", () => {
     }
     const mDeal = m && m.kind === "cobuyer" ? Store.deal(m.dealId) : null;
     if (mDeal) {
+      if (RIDE_PRICE_FINISHED.isFinished(mDeal)) { toast(RIDE_PRICE_FINISHED.BUYERS_KEPT); if (mustSave) return false; leaveDeadMission(); return; }
       if (customerId === mDeal.customerId) { toast("That's the primary buyer — a co-buyer must be a different person"); if (mustSave) return false; st.mode = "idle"; st.results = null; st.found = null; render(); return; }
       /* resolve the pointer, not the raw id: a dangling coBuyerId means "no
          co-buyer, never an error" (the documented contract every other
@@ -5330,11 +5329,11 @@ function scannerHasCompletion(draft) {
    written down, not built.
    Two answers wait for the owner (HOMEWORK.md, "LS-083's questions"); each default in force is ONE function here:
    - which scans count: scannerClearedKeys. Now the walk-ins' own, the ones Unfinished scans lists (scannerWalkinKeys). A
-     co-buyer's or a driver's errand, a pending attachment and a deal's own scan are held for a person or a deal and are
-     never cleared. The clearing (scannerEndedKeys) and the words of the Leave the scan? sheet both read it, so the sheet
-     never promises more than the clearing does. B would take every key here, and the secure-link upload (Store.s.idSession)
-     with them; the two taps that start the walk-in scanner clean (a row, Resume) would then need a twin for a deal's own
-     scanner;
+     driver's errand, an open deal's co-buyer, a pending attachment and a deal's own scan are held for a person or a deal
+     and are never cleared; a finished deal holds no co-buyer's scan (R-064). The clearing (scannerEndedKeys) and the
+     words of the Leave the scan? sheet both read it, so the sheet never promises more than the clearing does. B would
+     take every key here, and the secure-link upload (Store.s.idSession) with them; the two taps that start the walk-in
+     scanner clean (a row, Resume) would then need a twin for a deal's own scanner;
    - when the day ends: scannerDayBounds. Now the phone's own midnight, as Home's Today counts the day (rangeWin). B
      would end it at a closing hour the owner names.
    The clock is the page's own Date, the one every "Today" in the app reads, so a check moves the day by replacing Date
@@ -5363,9 +5362,9 @@ function scannerDayOver(draft, now = Date.now()) {
   return !(at >= day.start && at < day.end);
 }
 /* the keys of the scans the end of the day clears: the one place for which scans count (the owner's second open
-   question). Today they are the walk-ins' own, the same keys the Unfinished scans list holds */
+   question). Today they are the walk-ins' own, and the co-buyer scans of a finished deal */
 function scannerClearedKeys(all) {
-  return scannerWalkinKeys(all);
+  return scannerWalkinKeys(all).concat(RIDE_PRICE_FINISHED.coBuyerScans(all).filter((k) => !scannerHasCompletion(all[k])));
 }
 /* the keys of those whose day is over */
 function scannerEndedKeys(all, now = Date.now()) {
@@ -5412,7 +5411,7 @@ function scannerValidCompletion(draft) {
   const deal = Store.deal(m.dealId), customer = Store.customer(p.customerId);
   if (!deal || !customer || !Store.customer(p.primaryCustomerId) || deal.customerId !== p.primaryCustomerId || customer.id === deal.customerId) return false;
   const co = deal.coBuyerId && Store.customer(deal.coBuyerId);
-  return m.kind !== 'cobuyer' || !co || co.id === customer.id;
+  return m.kind !== 'cobuyer' || (!RIDE_PRICE_FINISHED.errandOver(m) && (!co || co.id === customer.id));
 }
 function openScanFlow(opts) {
   const o = Object.assign({ mode: "customer" }, opts);
@@ -5425,14 +5424,14 @@ function openScanFlow(opts) {
   const coAtOpen = o.mode === 'cobuyer' ? (o.deal.coBuyerId || null) : null;
   const coTarget = coAtOpen && Store.customer(coAtOpen) ? coAtOpen : null;
   function coBuyerAllowed(customer, mustExist = false) {
-    if (o.mode !== 'cobuyer') return true;
+    if (o.mode !== 'cobuyer') return !RIDE_PRICE_FINISHED.errandOver(o.mission) || renderBlock('finished', customer);
     if (customer.id === coPrimary) { renderBlock(undefined, customer); return false; }
     const current = Store.deal(o.deal.id);
-    if (current !== o.deal || current.customerId !== coPrimary || !Store.customer(coPrimary) || (current.coBuyerId || null) !== coAtOpen
+    if (current !== o.deal || RIDE_PRICE_FINISHED.isFinished(current) || current.customerId !== coPrimary || !Store.customer(coPrimary) || (current.coBuyerId || null) !== coAtOpen
       || (coTarget && customer.id !== coTarget)
       || (mustExist && Store.customer(customer.id) !== customer)
       || (Store.customer(customer.id) && Store.customer(customer.id) !== customer)) {
-      renderBlock('different', customer); return false;
+      renderBlock(RIDE_PRICE_FINISHED.isFinished(current) ? 'finished' : 'different', customer); return false;
     }
     return true;
   }
@@ -5758,7 +5757,7 @@ function openScanFlow(opts) {
     const retryMatch = st.matching;
     if (retryMatch) { st.matchGen += 1; st.matching = false; st.search = null; }   /* Keep scanning shows Continue, not a search nothing is running */
     /* LS-083: Save and return keeps a walk-in's scan until the end of the day, so its sheet says so (RULES §3: a fact where
-       the screen would otherwise mislead). A scan held for a customer, a co-buyer or an errand is never cleared, and its
+       the screen would otherwise mislead). A scan held for a customer, a driver or an open deal's co-buyer is never cleared, and its
        sheet keeps the old line. The words come from the rule that clears (scannerClearedKeys), so which scans count stays in
        one place; "on this browser" stays for LS-089 */
     const clearsAtDayEnd = scannerClearedKeys({ [draftKey]: { mission: o.mission || null } }).length > 0;
@@ -6395,12 +6394,13 @@ function openScanFlow(opts) {
   /* hard block, no override: the scan resolved to a person already on this deal */
   function renderBlock(kind, customer = st.persona) {
     st.stage = "block";
-    screen(`${hero(kind === "different" ? "Co-buyer does not match" : "That&rsquo;s the primary buyer")}
-      <div class="rp-notice rp-notice--conflict"><strong>${esc(fullName(customer))}</strong>${kind === "different"
+    const over = kind === "finished";
+    screen(`${hero(over ? "This deal is finalized" : kind === "different" ? "Co-buyer does not match" : "That&rsquo;s the primary buyer")}
+      <div class="rp-notice rp-notice--conflict"><strong>${esc(fullName(customer))}</strong>${over ? "Its buyers can’t change, so this license was not added." : kind === "different"
         ? "The co-buyer on this deal has not been changed. Reopen the scanner from Buyers to continue."
         : "A person can&rsquo;t co-sign their own loan — the co-buyer must be a different guest."}</div>`,
-      chDock(primary("data-rescan", "Scan a different license"), link("data-cancel", "Cancel")));
-    $("[data-rescan]", body).onclick = () => { if (persistDraft(true)) { resetGuest(); renderScan("front"); } };
+      chDock(over ? primary("data-cancel", "Close") : primary("data-rescan", "Scan a different license"), over ? "" : link("data-cancel", "Cancel")));
+    if (!over) $("[data-rescan]", body).onclick = () => { if (persistDraft(true)) { resetGuest(); renderScan("front"); } };
     $("[data-cancel]", body).onclick = () => done();
     wire(() => renderBlock(kind, customer));
   }
@@ -7706,7 +7706,7 @@ function announceDecision(d) {
     body: `${c.first} ${c.last} · ${again ? "sent again" : "sent"} ${clockLabel(a.submitted)} · ${again ? "still approved" : "approved"}${rate}.${again ? moved : moved || (rate ? " That is the rate agreed." : "")}` });
 }
 /* the alerts for the advisor on this device — undismissed, on deals still on file */
-function myAlerts() { return (Store.s.alerts || []).filter(a => !a.dismissed && a.advisor === Store.s.advisor && Store.deal(a.dealId) && (a.kind === "decision" || dealOpen(Store.deal(a.dealId)))); }
+function myAlerts() { return (Store.s.alerts || []).filter(a => !a.dismissed && a.advisor === Store.s.advisor && Store.deal(a.dealId) && !RIDE_PRICE_FINISHED.isFinished(Store.deal(a.dealId))); }
 /* the card's status line: Reserved outranks Working; nothing when neither */
 function vehicleStatusHtml(d) {
   if (!d.stock || !dealOpen(d)) return "";
@@ -10316,8 +10316,8 @@ route("menu/:id", ({ id }) => {
       };
       if (outstandingIds.length) { deal.forms.finalizedOutstanding = true; deal.forms.finalizedReason = reason || ""; }
       try { Store.save(); }
-      catch (e) { if (!isStorageError(e)) throw e; redraw(); setTimeout(notSaved, 0); return; }
-      redraw();
+      catch (e) { if (!isStorageError(e)) throw e; if (RIDE_PRICE_FINISHED.leave(location.hash)) window.addEventListener("hashchange", () => notSaved(), { once: true }); else { redraw(); setTimeout(notSaved, 0); } return; }
+      if (!RIDE_PRICE_FINISHED.leave(location.hash)) redraw();
     }, (err) => {
       clearTimeout(slow);
       push.busy = false; push.slow = false; push.error = (err && err.kind) || "failed";
@@ -15260,7 +15260,7 @@ window.addEventListener("storage", (e) => {
      screen holds stays the same object and a later save here carries both
      tabs' changes); the screen is repainted only when nobody is typing in it. */
   Store.load();
-  if (document.readyState === "loading") return;
+  if (document.readyState === "loading" || RIDE_PRICE_FINISHED.leave(location.hash)) return;
   const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   router();
 });
